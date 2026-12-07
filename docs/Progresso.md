@@ -703,3 +703,28 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/css/styles.css`, `docs/
 - **Validator**: autovalidação — mudança de migração é aditiva e idempotente; mudança de CSS troca
   uma variável por outra já usada no projeto com o propósito exato de evitar este problema.
 - **Security Specialist**: n/a — nenhuma mudança de autorização ou dado sensível.
+
+## 07/12/2026 — "Exigir validação do Master" deixa de alterar carrossel e avisos
+
+A pedido do usuário: ativar ou desativar o seletor "Exigir validação do Master" (bloqueio geral de
+alterações) passou a só afetar validação de ações futuras de Administradores do Site — deixou de
+desativar o carrossel e todos os avisos ao ativar, e de restaurar o carrossel ao desativar. Os três
+controles do Master ("Exigir validação do Master", "Exibir carrossel", "Bloquear página de avisos")
+agora são independentes entre si; a única cascata que ainda afeta carrossel/avisos automaticamente
+é a do Período Eleitoral (inalterada). Revogadas `RN-BLOQ-008` e `RN-AVISO-012` (contradiziam o
+pedido — paradas e confirmadas com o usuário antes da implementação, via `AskUserQuestion`); nova
+`RN-BLOQ-014`.
+
+Arquivos alterados: `assets/js/mock-backend.js` (`PUT /api/change-control`), `assets/js/painel.js`
+(texto de confirmação do seletor), `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): leitura do handler alterado confirmando que `carousel_enabled` e os avisos
+  não são mais tocados em nenhum dos dois sentidos (ativar/desativar); `notices_page_blocked`
+  também não é tocado (nunca foi, mas confirmado). Sem suíte automatizada no projeto; validação
+  manual recomendada ao usuário: ativar o seletor com avisos ativos e carrossel ligado, confirmar
+  que ambos continuam como estavam.
+- **Validator**: autovalidação — mudança isolada a um handler e ao texto de confirmação
+  correspondente; nenhum outro fluxo (fila de aprovação, cascata do Período Eleitoral, permissões)
+  foi tocado.
+- **Security Specialist**: n/a — mudança reduz efeitos colaterais de uma ação administrativa já
+  exclusiva do Master (`requireMaster()`); nenhuma superfície nova de autorização ou dado sensível.

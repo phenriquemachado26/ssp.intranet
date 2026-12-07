@@ -12,6 +12,15 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   scripts existentes (`main.js`, `admin.js`, `painel.js`, `avisos.js`) não precisassem ser
   reescritos — eles continuam chamando `fetch('/api/...')` normalmente.
 
+- **07/12/2026 — "Exigir validação do Master" não mexe mais em carrossel/avisos.** Decisão
+  explícita do usuário, que revogou uma regra `confirmada` (`RN-BLOQ-008`): antes, ativar o
+  seletor desativava carrossel e todos os avisos (e desativar o seletor restaurava o carrossel).
+  Agora o seletor só liga/desliga a exigência de validação para ações futuras de Administradores
+  do Site — nada no site é alterado no momento do toggle. A cascata do Período Eleitoral
+  (`RN-PERFIL-013`) continua existindo e **não foi tocada**: ao ativar aquele perfil específico,
+  carrossel/avisos ainda são desativados automaticamente — não confundir as duas cascatas ao ler
+  `mock-backend.js`.
+
 ## Armadilhas / pontos não óbvios
 
 - **Resolução de banner é um manifesto estático**, não mais uma listagem de diretório: o antigo

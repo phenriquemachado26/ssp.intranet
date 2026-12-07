@@ -1206,8 +1206,7 @@
       const locked = !!data.locked;
       const pending = db.pending_changes.filter((c) => c.status === 'pending').length;
       if (!locked && pending) return [409, { error: `Existem ${pending} alterações pendentes. Valide-as antes de desmarcar o bloqueio.`, pending_count: pending }];
-      Object.assign(db.change_control, { locked, note: '', carousel_enabled: !locked, updated_at: nowStamp() });
-      if (locked) db.notices.forEach((n) => { n.active = false; n.active_carousel = false; });
+      Object.assign(db.change_control, { locked, note: '', updated_at: nowStamp() });
       return [200, { message: 'Controle de alterações atualizado.' }];
     }
 

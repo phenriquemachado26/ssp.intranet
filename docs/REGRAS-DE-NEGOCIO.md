@@ -230,9 +230,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 - **RN-OVERVIEW-004** `E-CONTROLE` `confirmada`: Três controles exclusivos do Master, cada um
   apresentado como seletor "Não/Sim" com confirmação antes de aplicar (cancelar restaura o estado
   anterior): "Exigir validação do Master" (ver **T-09**), "Exibir carrossel" e "Bloquear página de
-  avisos". Os dois últimos também podem ser alterados automaticamente por outras regras (cascata do
-  bloqueio geral e cascata do Período Eleitoral — ver `RN-BLOQ-008` e `RN-BLOQ-012`), mas continuam
-  editáveis manualmente pelo Master a qualquer momento.
+  avisos". Os três são independentes entre si (`RN-BLOQ-014`); "Exibir carrossel" e "Bloquear página
+  de avisos" também podem ser alterados automaticamente pela cascata do Período Eleitoral (ver
+  `RN-BLOQ-012`), mas continuam editáveis manualmente pelo Master a qualquer momento.
 - **RN-OVERVIEW-005** `confirmada`: Ao marcar "Sim" em "Exigir validação do Master", um pop-up
   mostra apenas a regra principal ("Todas as alterações feitas por Administradores do Site
   precisarão da validação de um Administrador Master.") seguida de "Deseja continuar?" — as demais
@@ -450,11 +450,10 @@ Administrador do Site.
   é alternado por botão dedicado).
 - **RN-AVISO-011** `confirmada`: Não pode haver dois avisos com a mesma ordem de exibição
   (checado em memória, inclusive na aprovação de pendências).
-- **RN-AVISO-012** `E-CONTROLE` `confirmada`: Ao ativar o bloqueio geral de alterações, o mock
-  desativa `active` e `active_carousel` de **todos** os avisos, ocultando-os imediatamente; a partir
-  daí, um Master pode reativar/aprovar avisos individualmente mesmo com o bloqueio ligado. Ao
-  desativar o bloqueio, as flags não são alteradas — permanecem ativos somente os avisos que já
-  estavam ativos.
+- **RN-AVISO-012** `E-CONTROLE` `revogada` (07/12/2026): Ao ativar o bloqueio geral de alterações, o
+  mock desativava `active` e `active_carousel` de **todos** os avisos, ocultando-os imediatamente.
+  Ao desativar o bloqueio, as flags não eram alteradas. **Motivo da revogação**: mesma de
+  `RN-BLOQ-008` — ativar/desativar o bloqueio não deve mais alterar avisos. Ver `RN-BLOQ-014`.
 - **RN-AVISO-013** `confirmada`: São semeados 6 avisos de demonstração, nesta ordem: Consulta ao
   Conselho de Usuários (primeiro — também o escolhido para o pop-up de destaque), São Paulo por
   Todas, Programa Casa Paulista, O que é uma Hospitalidade no Serviço Público, Campanha de
@@ -492,10 +491,17 @@ Item e view ocultos para Administrador do Site — exclusivo do Master.
   delegado em "Validações Pendentes" aprove a própria solicitação, esvaziando o propósito da fila.
 - **RN-BLOQ-007** `confirmada`: O bloqueio **não pode ser desativado** enquanto existir qualquer
   alteração pendente; o sistema informa isso em pop-up com a contagem de pendências.
-- **RN-BLOQ-008** `E-AVISO` `confirmada`: Ao **ativar** o bloqueio, o carrossel global muda
-  automaticamente para "Não" e todos os avisos são desativados (ver `RN-AVISO-012`). Ao
-  **desativar** o bloqueio (só possível sem pendências), o carrossel global volta para "Sim",
-  respeitando as flags individuais dos avisos (que não foram alteradas na desativação).
+- **RN-BLOQ-008** `revogada` (07/12/2026): Ao **ativar** o bloqueio, o carrossel global mudava
+  automaticamente para "Não" e todos os avisos eram desativados. Ao **desativar** o bloqueio (só
+  possível sem pendências), o carrossel global voltava para "Sim". **Motivo da revogação**: a
+  pedido do usuário — ativar/desativar "Exigir validação do Master" não deve alterar nada no site
+  publicado; só passa a exigir (ou deixa de exigir) validação para ações futuras de Administradores
+  do Site. Substituída por `RN-BLOQ-014`.
+- **RN-BLOQ-014** `E-CONTROLE` `confirmada`: Ativar ou desativar "Exigir validação do Master" não
+  altera carrossel, bloqueio da página de avisos nem o status de nenhum aviso — os três controles
+  do Master (`RN-OVERVIEW-004`) são independentes entre si. A única cascata que ainda afeta
+  carrossel/avisos automaticamente é a do Período Eleitoral (`RN-PERFIL-013`), que é disparada pela
+  ativação de um perfil visual específico, não pelo bloqueio geral.
 
 ### Fila de aprovação
 
@@ -634,6 +640,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 07/12/2026: a pedido do usuário, ativar ou desativar "Exigir validação do Master" deixou de
+  disparar qualquer alteração no site — não desativa mais o carrossel nem os avisos ao ativar, nem
+  os restaura ao desativar. Revogadas: `RN-BLOQ-008`, `RN-AVISO-012`. Nova: `RN-BLOQ-014`. Texto de
+  `RN-OVERVIEW-004` ajustado (a cascata restante sobre carrossel/avisos é só a do Período
+  Eleitoral). Implementado em `assets/js/mock-backend.js` (`PUT /api/change-control`) e
+  `assets/js/painel.js` (texto de confirmação do seletor).
 - 17/11/2026: nova regra **`RN-AUDIT-009`** — tabela de Logs de Auditoria paginada no cliente
   (10/20/50/100 por página, navegação primeira/anterior/próxima/última), a pedido do usuário.
   `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
