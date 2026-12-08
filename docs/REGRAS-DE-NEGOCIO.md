@@ -478,9 +478,12 @@ Administrador do Site.
   30 avisos e, se já os tinham com o carrossel ligado (versão com o bug corrigido por esta mesma
   regra), têm o carrossel desligado numa migração automática única.
 - **RN-AVISO-016** `confirmada`: A tabela de avisos do painel é paginada no cliente (sobre a lista
-  já ordenada por `display_order`): 10, 20, 50 ou 100 avisos por página (seletor, padrão 10), com
-  navegação primeira/anterior/próxima/última página (`«`/`‹`/`›`/`»`) e indicador "Página X de Y" —
-  mesmo padrão de `RN-AUDIT-009`. Diferença proposital: ao carregar a tela ou após qualquer ação
+  já ordenada por `display_order`): 10, 20, 50, 100 ou **Todos** avisos por página (seletor, padrão
+  10), com navegação primeira/anterior/próxima/última página (`«`/`‹`/`›`/`»`) e indicador "Página X
+  de Y" — mesmo padrão de `RN-AUDIT-009`, com um seletor a mais, exclusivo deste painel (não
+  existe em `RN-AVISO-017`, a paginação da página pública): "Todos", que vira a lista inteira numa
+  única página e desabilita os 4 botões de navegação. Diferença proposital: ao carregar a tela ou
+  após qualquer ação
   (criar, editar, excluir, ativar/inativar, reordenar), a paginação sempre volta para a **última**
   página (os avisos mais recentes pela ordem de exibição), em vez da primeira; trocar o tamanho de
   página também recalcula para a última página do novo tamanho. Arrastar para reordenar dentro de
@@ -666,6 +669,10 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 08/12/2026: a pedido do usuário, seletor "Todos" adicionado ao "Por página" da paginação do
+  painel (`RN-AVISO-016`), além de 10/20/50/100 — mostra a lista inteira numa única página.
+  Exclusivo do painel; a paginação da página pública (`RN-AVISO-017`) não ganhou essa opção.
+  `painel.html`, `assets/js/painel.js`.
 - 08/12/2026: a paginação pedida pelo usuário era para a página **pública** de avisos
   (`avisos.html`), não para o painel — mal-entendido corrigido na mesma tarefa. Nova regra
   `RN-AVISO-017`: paginação cliente (10/20/50/100), página padrão **primeira** (diferente do

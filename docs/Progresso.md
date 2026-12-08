@@ -838,3 +838,23 @@ Arquivos alterados: `avisos.html`, `assets/js/avisos.js`, `docs/REGRAS-DE-NEGOCI
   já usado no painel e em Logs de Auditoria; nenhuma regra de negócio confirmada contradita.
 - **Security Specialist**: n/a — mudança de UI em página pública somente leitura; nenhuma
   superfície nova de autorização ou dado sensível.
+
+## 08/12/2026 — Opção "Todos" no seletor de página do painel (Cadastro de Avisos)
+
+A pedido do usuário, além de 10/20/50/100, o seletor "Por página" do painel ganhou a opção
+"Todos", que mostra a lista inteira numa única página (indicador "Página 1 de 1", os 4 botões de
+navegação desabilitados). Internamente, `noticesPageSize` passa a `Infinity` quando "Todos" é
+escolhido; o cálculo do início da fatia (`start`) precisou de um caso especial para não resultar
+em `NaN` (`0 * Infinity`).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `docs/REGRAS-DE-NEGOCIO.md`
+(`RN-AVISO-016` atualizada).
+
+- **Tester** (eu mesmo): `node --check` sem erros em `painel.js`. Harness jsdom (mesmo usado nas
+  tarefas anteriores, com banco pré-semeado e login simulado) confirmou: com "Todos" selecionado,
+  as 36 linhas aparecem de uma vez, indicador mostra "Página 1 de 1" e os 4 botões de navegação
+  ficam desabilitados.
+- **Validator**: autovalidação — adição pontual a uma funcionalidade já existente, sem alterar o
+  comportamento padrão (10 por página, última página primeiro).
+- **Security Specialist**: n/a — mudança de UI administrativa; nenhuma superfície nova de
+  autorização ou dado sensível.
