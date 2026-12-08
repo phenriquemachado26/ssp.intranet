@@ -881,3 +881,22 @@ Arquivos alterados: `avisos.html`, `assets/js/avisos.js`, `assets/css/styles.css
 - **Security Specialist**: n/a — busca roda inteiramente no cliente sobre dados já públicos
   (avisos ativos); sem nova superfície de API, autorização ou dado sensível. Entrada do usuário é
   tratada como texto puro (comparação de string), não há risco de injeção.
+
+## 08/12/2026 — Ajuste visual do campo de busca de Avisos (cantos arredondados)
+
+A pedido do usuário, o campo de busca (tarefa anterior) ganhou visual mais alinhado ao restante da
+página: cantos arredondados usando o mesmo token `--radius` (14px) dos cards da página, em vez do
+`border-radius:7px` genérico de `input[type=text]`; altura 48px; ícone de lupa (SVG inline via
+`background-image`); sombra sutil igual à dos cards; estado de foco com a cor azul do site em vez
+do cinza padrão de formulário. Ajuste puramente visual — nenhuma regra de negócio nova (estilo não
+é tratado como regra de negócio pela governança global).
+
+Arquivo alterado: `assets/css/styles.css` (`.notices-search input`).
+
+- **Tester** (eu mesmo): verificado via `getComputedStyle` num DOM simulado (jsdom) — confirma
+  `border-radius: 14px`, `height: 48px` e presença do ícone de fundo, sem erros de CSS. Validação
+  visual final (cores, posicionamento do ícone) recomendada ao usuário após o deploy, já que o
+  ambiente de teste não renderiza/pinta a página de verdade.
+- **Validator**: autovalidação — mudança isolada a uma regra CSS já existente, sem efeito em
+  nenhuma outra tela (seletor `.notices-search input` é exclusivo desta página).
+- **Security Specialist**: n/a — mudança puramente visual.
