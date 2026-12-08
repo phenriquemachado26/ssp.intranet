@@ -728,3 +728,35 @@ Arquivos alterados: `assets/js/mock-backend.js` (`PUT /api/change-control`), `as
   foi tocado.
 - **Security Specialist**: n/a — mudança reduz efeitos colaterais de uma ação administrativa já
   exclusiva do Master (`requireMaster()`); nenhuma superfície nova de autorização ou dado sensível.
+
+## 08/12/2026 — Corrige vírgula no texto de boas-vindas; compacta hero; 30 avisos de teste
+
+Três mudanças pequenas e independentes a pedido do usuário:
+
+1. Removida vírgula indevida em "Acesse, sistemas, Serviços..." na faixa de apresentação da home
+   (`index.html`).
+2. Commit de um ajuste de CSS que já estava pendente no working tree (não feito pelo Coder nesta
+   sessão, apenas identificado e commitado a pedido do usuário): compacta a faixa "hero" da home
+   (`min-height`, `gap`, `padding`, tamanho do título e do brasão, inclusive no breakpoint mobile).
+3. Adicionados 30 avisos de demonstração/teste ao `DEMO_NOTICES` (`assets/js/mock-backend.js`),
+   todos usando o novo banner `images_banner/teste-banner.png` (imagem com o texto "TEST" enviada
+   pelo usuário, registrada em `BANNER_FILES`). Títulos únicos por aviso, cada um nomeando um
+   aspecto do Cadastro de Avisos a validar (paginação, ordenação, carrossel, botão com link
+   externo, acentuação, etc.). Descrições com 5 a 15 linhas, variando por aviso. A cada 3 avisos
+   (3, 6, 9, ... 30), um botão aponta para `https://phenriquemachado26.github.io/ssp.intranet/index.html`;
+   os demais ficam sem botão (`button_name`/`button_url` vazios). O loop de seed existente em
+   `mock-backend.js` adiciona esses avisos também a instalações (`localStorage`) já existentes,
+   sem duplicar nem apagar avisos que o usuário já tinha.
+
+Arquivos alterados: `index.html`, `assets/css/styles.css`, `assets/js/mock-backend.js`,
+`images_banner/teste-banner.png` (novo).
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` sem erros de sintaxe. Servidor
+  HTTP local confirmou 200 em `index.html` e em `images_banner/teste-banner.png`. Sem suíte
+  automatizada no projeto; validação manual recomendada ao usuário: abrir o painel > Cadastro de
+  Avisos e conferir os 30 novos avisos (títulos, descrições, banner e botões), e a home para o
+  texto sem a vírgula e para a faixa "hero" mais compacta.
+- **Validator**: autovalidação — mudanças aditivas e isoladas; nenhuma regra de negócio
+  confirmada foi alterada (dado de demonstração, não comportamento); nenhum outro fluxo tocado.
+- **Security Specialist**: n/a — apenas texto estático e dados de demonstração; nenhuma superfície
+  nova de autorização ou dado sensível/pessoal real.
