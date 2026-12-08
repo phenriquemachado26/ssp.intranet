@@ -3,6 +3,9 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# jsdom instalado localmente só para depuração pontual (projeto não usa Node/npm em produção).
+/node_modules/
+
 # Resíduos do antigo backend Python (app.py), removido nesta migração para protótipo estático.
 # Mantidos no disco local apenas como lixo inofensivo; nunca commitados.
 /data/

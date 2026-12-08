@@ -176,6 +176,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   quem desabilitar JavaScript ou inspecionar a resposta simulada ainda vê a página. Ver `docs/Auth.md`.
 - **RN-AVISO-003** `confirmada`: Sem nenhum aviso ativo, exibe o estado vazio "Nenhum aviso ativo no
   momento."
+- **RN-AVISO-017** `confirmada`: A lista é paginada no cliente (sobre o resultado já filtrado por
+  ativo): 10, 20, 50 ou 100 avisos por página (seletor, padrão 10), com navegação primeira/
+  anterior/próxima/última (`«`/`‹`/`›`/`»`) e indicador "Página X de Y" — mesmo padrão de
+  `RN-AUDIT-009` e `RN-AVISO-016`. Diferente do painel administrativo (`RN-AVISO-016`), aqui a
+  página padrão ao carregar é a **primeira** (ordem de exibição curada, ex.: Conselho de Usuários
+  primeiro), não a última — decisão do usuário, por ser tela de leitura pública. Trocar o tamanho
+  de página ou navegar rola a lista de volta para o topo (`#all-notices`).
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -659,6 +666,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 08/12/2026: a paginação pedida pelo usuário era para a página **pública** de avisos
+  (`avisos.html`), não para o painel — mal-entendido corrigido na mesma tarefa. Nova regra
+  `RN-AVISO-017`: paginação cliente (10/20/50/100), página padrão **primeira** (diferente do
+  painel, que abre na última — `RN-AVISO-016`). `avisos.html`, `assets/js/avisos.js`. A paginação
+  do painel administrativo (`RN-AVISO-016`) permanece como ganho adicional.
 - 08/12/2026: a pedido do usuário, 30 avisos de teste adicionados ao seed (banner `teste-banner`,
   imagem enviada pelo usuário), inicialmente com o carrossel ligado; depois, também a pedido,
   corrigido para carrossel desligado nesses 30 avisos (com migração automática para quem já os

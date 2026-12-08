@@ -801,3 +801,40 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `painel.
   real introduzida na tarefa anterior, verificada via harness antes e depois do incremento.
 - **Security Specialist**: n/a — mudança de UI administrativa e de dados de demonstração; nenhuma
   superfície nova de autorização ou dado sensível.
+
+## 08/12/2026 — Paginação na página pública de Avisos (`avisos.html`)
+
+O usuário reportou que a paginação "não refletiu" na tela de avisos. Investigação (detalhada
+abaixo) revelou um mal-entendido: o pedido original ("na tela de avisos, precisamos paginar") era
+para a página **pública** `avisos.html`, não para o painel administrativo, onde a paginação havia
+sido implementada na tarefa anterior. `avisos.html`/`assets/js/avisos.js` nunca tinham recebido
+paginação — por isso não aparecia, mesmo após deploy e hard refresh (Ctrl+F5) do usuário.
+
+Processo de investigação (para registro, já que consumiu a maior parte da tarefa): confirmei via
+`curl` que o deploy do GitHub Pages já refletia o código novo do painel (bytes idênticos ao
+repositório local); escrevi um harness Node.js simulando `localStorage`/`fetch` que provou a lógica
+de paginação do painel funcionando corretamente; só então, ao perguntar ao usuário o que
+exatamente aparecia na tela, ele indicou a URL `avisos.html` — a página pública, nunca tocada.
+Para confirmar a nova implementação, instalei `jsdom` temporariamente (`npm install --no-save
+jsdom`, removido ao final, `/node_modules/` adicionado ao `.gitignore`) e carreguei
+`avisos.html`/`avisos.js` reais num DOM simulado, com um banco já semeado (gerado via Node usando
+o `crypto.subtle` real, para não esbarrar numa limitação de WebCrypto do jsdom) injetado no
+`localStorage` antes da execução dos scripts.
+
+Implementado: paginação no cliente em `avisos.html`/`assets/js/avisos.js`, mesmo padrão de
+10/20/50/100 por página e navegação `«`/`‹`/`›`/`»` do painel — mas com página **padrão = primeira**
+(decisão do usuário, via `AskUserQuestion`: a página pública deve mostrar a ordem curada desde o
+início, diferente do painel, que abre na última). Rola a lista para o topo ao trocar de página.
+
+Arquivos alterados: `avisos.html`, `assets/js/avisos.js`, `docs/REGRAS-DE-NEGOCIO.md` (nova
+`RN-AVISO-017`), `.gitignore` (`/node_modules/`).
+
+- **Tester** (eu mesmo): `node --check` sem erros em `avisos.js`. Harness jsdom com banco
+  pré-semeado confirmou: página 1 mostra 10 avisos ("Página 1 de 4"), botão "primeira página"
+  desabilitado corretamente na página 1, clicar em "próxima" avança para a página 2 (10 avisos),
+  escolher 100 por página mostra os 36 de uma vez ("Página 1 de 1"). Validação manual recomendada
+  ao usuário: abrir `avisos.html` publicado e conferir a paginação depois do deploy.
+- **Validator**: autovalidação — implementação isolada à página pública de avisos, no mesmo padrão
+  já usado no painel e em Logs de Auditoria; nenhuma regra de negócio confirmada contradita.
+- **Security Specialist**: n/a — mudança de UI em página pública somente leitura; nenhuma
+  superfície nova de autorização ou dado sensível.
