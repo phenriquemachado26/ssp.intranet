@@ -760,3 +760,44 @@ Arquivos alterados: `index.html`, `assets/css/styles.css`, `assets/js/mock-backe
   confirmada foi alterada (dado de demonstração, não comportamento); nenhum outro fluxo tocado.
 - **Security Specialist**: n/a — apenas texto estático e dados de demonstração; nenhuma superfície
   nova de autorização ou dado sensível/pessoal real.
+
+## 08/12/2026 — Paginação do Cadastro de Avisos; carrossel desligado nos 30 avisos de teste
+
+A pedido do usuário, duas mudanças no painel:
+
+1. Paginação no cliente da tabela de Cadastro de Avisos, no mesmo padrão dos Logs de Auditoria:
+   seletor de 10/20/50/100 por página (`painel.html`) e navegação primeira/anterior/próxima/
+   última (`«`/`‹`/`›`/`»`) com indicador "Página X de Y" (`assets/js/painel.js`). Diferença
+   proposital pedida pelo usuário: a tela sempre abre (e volta, após qualquer ação) na **última**
+   página — os avisos mais recentes — em vez da primeira. O arraste-para-reordenar precisou ser
+   ajustado para mesclar a ordem da página visível com a lista completa antes de chamar
+   `PUT /api/notices/reorder` (o endpoint exige o conjunto inteiro de ids, não um recorte).
+2. Os 30 avisos de teste cadastrados na tarefa anterior saíram do carrossel
+   (`active_carousel: false`), a pedido do usuário. Corrigido tanto no seed (`DEMO_NOTICES`)
+   quanto com uma migração automática para quem já tinha esses avisos salvos no `localStorage`
+   com o carrossel ligado.
+
+Bug encontrado e corrigido nesta tarefa: o commit anterior (30 avisos de teste) alterou
+`DEMO_NOTICES` sem incrementar `SEED_VERSION` — em qualquer navegador que já tivesse o banco
+seedado numa versão anterior, o loop de seed de avisos novos nunca rodaria (só roda dentro de
+`reconcileSeed`, disparado apenas quando `seedVersion` diverge da constante). Os 30 avisos
+simplesmente não apareceriam para quem já tinha usado o protótipo antes. Corrigido incrementando
+`SEED_VERSION` (24 → 25) nesta mesma tarefa.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `painel.html`,
+`docs/REGRAS-DE-NEGOCIO.md` (novas `RN-AVISO-015`, `RN-AVISO-016`).
+
+- **Tester** (eu mesmo): `node --check` sem erros em `mock-backend.js` e `painel.js`. Harness
+  Node.js descartável simulando `localStorage`/`fetch` confirmou: (a) seed do zero gera 36 avisos,
+  30 deles com banner `teste-banner` e carrossel desligado; (b) um banco simulado na versão antiga
+  (24, com os 30 avisos de carrossel ligado) migra corretamente para carrossel desligado e
+  `seedVersion` 25, sem perder nenhum aviso. Sem suíte automatizada no projeto para a camada de
+  DOM/paginação (`painel.js` depende de `document`, não executável em Node); validação manual
+  recomendada ao usuário: abrir Painel → Cadastro de Avisos, conferir que abre na última página,
+  trocar o tamanho de página, navegar com os botões, e testar arrastar para reordenar dentro de
+  uma página.
+- **Validator**: autovalidação — mudança de paginação é aditiva sobre a tela existente (mesmo
+  padrão já usado em Logs de Auditoria); a correção do `SEED_VERSION` é a correção de uma regressão
+  real introduzida na tarefa anterior, verificada via harness antes e depois do incremento.
+- **Security Specialist**: n/a — mudança de UI administrativa e de dados de demonstração; nenhuma
+  superfície nova de autorização ou dado sensível.

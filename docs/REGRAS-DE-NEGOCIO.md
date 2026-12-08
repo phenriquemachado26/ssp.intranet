@@ -462,6 +462,25 @@ Administrador do Site.
   continua no carrossel e na listagem completa de `avisos.html`.
 - **RN-AVISO-014** `confirmada`: Os banners do Conselho de Usuários e de Hospitalidade usam imagens
   largas (2560×397), formato pensado para o carrossel.
+- **RN-AVISO-015** `confirmada`: Além dos 6 avisos de demonstração de `RN-AVISO-013`, são semeados
+  30 avisos de teste ("Aviso de Teste 01" a "Aviso de Teste 30"), todos usando o banner
+  `teste-banner` (imagem com o texto "TEST", enviada pelo usuário). Todos ficam ativos (`active`),
+  mas **fora do carrossel** (`active_carousel: false`); a cada 3 avisos (3, 6, 9... 30) um botão
+  aponta para a própria Intranet (`https://phenriquemachado26.github.io/ssp.intranet/index.html`),
+  os demais ficam sem botão. Navegadores com banco de uma versão anterior a esta regra recebem os
+  30 avisos e, se já os tinham com o carrossel ligado (versão com o bug corrigido por esta mesma
+  regra), têm o carrossel desligado numa migração automática única.
+- **RN-AVISO-016** `confirmada`: A tabela de avisos do painel é paginada no cliente (sobre a lista
+  já ordenada por `display_order`): 10, 20, 50 ou 100 avisos por página (seletor, padrão 10), com
+  navegação primeira/anterior/próxima/última página (`«`/`‹`/`›`/`»`) e indicador "Página X de Y" —
+  mesmo padrão de `RN-AUDIT-009`. Diferença proposital: ao carregar a tela ou após qualquer ação
+  (criar, editar, excluir, ativar/inativar, reordenar), a paginação sempre volta para a **última**
+  página (os avisos mais recentes pela ordem de exibição), em vez da primeira; trocar o tamanho de
+  página também recalcula para a última página do novo tamanho. Arrastar para reordenar dentro de
+  uma página só reordena os avisos visíveis nela; os avisos das demais páginas mantêm a posição
+  relativa (a chamada a `PUT /api/notices/reorder` sempre envia a lista completa de ids,
+  reconstruída a partir da ordem atual mais o trecho reordenado da página — a API exige o conjunto
+  inteiro, ver `RN-AVISO-011`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -640,6 +659,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 08/12/2026: a pedido do usuário, 30 avisos de teste adicionados ao seed (banner `teste-banner`,
+  imagem enviada pelo usuário), inicialmente com o carrossel ligado; depois, também a pedido,
+  corrigido para carrossel desligado nesses 30 avisos (com migração automática para quem já os
+  tinha com o valor antigo). Também a pedido, a tabela de avisos do painel passou a ser paginada
+  no cliente (10/20/50/100 por página), sempre voltando para a última página por padrão — diferente
+  do padrão de `RN-AUDIT-009`, que volta para a primeira. Novas regras: `RN-AVISO-015`,
+  `RN-AVISO-016`. `assets/js/mock-backend.js`, `assets/js/painel.js`, `painel.html`,
+  `images_banner/teste-banner.png` (novo).
 - 07/12/2026: a pedido do usuário, ativar ou desativar "Exigir validação do Master" deixou de
   disparar qualquer alteração no site — não desativa mais o carrossel nem os avisos ao ativar, nem
   os restaura ao desativar. Revogadas: `RN-BLOQ-008`, `RN-AVISO-012`. Nova: `RN-BLOQ-014`. Texto de

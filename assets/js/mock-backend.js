@@ -169,6 +169,7 @@
       title: "Aviso de Teste 01 — Validação de Layout do Card",
       description: "Este aviso foi cadastrado para validar o layout do card de avisos no painel administrativo e na página inicial.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -176,6 +177,7 @@
       title: "Aviso de Teste 02 — Teste de Paginação da Listagem",
       description: "Este aviso foi cadastrado para validar o comportamento de paginação da listagem de avisos no Cadastro de Avisos.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -183,6 +185,7 @@
       title: "Aviso de Teste 03 — Teste de Ordenação por Prioridade",
       description: "Este aviso foi cadastrado para validar a ordenação dos avisos por prioridade de exibição (display_order).\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Acessar Intranet",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -190,6 +193,7 @@
       title: "Aviso de Teste 04 — Teste de Botão com Link Externo",
       description: "Este aviso foi cadastrado para validar o comportamento do botão de ação quando aponta para um link externo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -197,6 +201,7 @@
       title: "Aviso de Teste 05 — Teste de Descrição Curta",
       description: "Este aviso foi cadastrado para validar a exibição de uma descrição curta, com poucas linhas de texto.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -204,6 +209,7 @@
       title: "Aviso de Teste 06 — Teste de Descrição Longa",
       description: "Este aviso foi cadastrado para validar a exibição de uma descrição longa, com muitas linhas de texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Ver na Intranet",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -211,6 +217,7 @@
       title: "Aviso de Teste 07 — Teste de Acentuação e Caracteres Especiais",
       description: "Este aviso foi cadastrado para validar a exibição de acentuação e caracteres especiais: ç, ã, õ, é, ü, º, ª.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -218,6 +225,7 @@
       title: "Aviso de Teste 08 — Teste do Carrossel da Página Inicial",
       description: "Este aviso foi cadastrado para validar o comportamento do carrossel de destaque na página inicial.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -225,6 +233,7 @@
       title: "Aviso de Teste 09 — Teste de Aviso Sem Botão",
       description: "Este aviso foi cadastrado para validar o comportamento de um aviso sem botão de ação configurado.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Abrir Portal",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -232,6 +241,7 @@
       title: "Aviso de Teste 10 — Teste de Quebra de Linha Múltipla",
       description: "Este aviso foi cadastrado para validar a quebra de linha múltipla dentro do texto de descrição.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -239,6 +249,7 @@
       title: "Aviso de Teste 11 — Teste de Banner Compartilhado",
       description: "Este aviso foi cadastrado para validar o reaproveitamento do mesmo arquivo de banner em avisos distintos.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -246,6 +257,7 @@
       title: "Aviso de Teste 12 — Teste de Título Longo em Múltiplas Palavras",
       description: "Este aviso foi cadastrado para validar a exibição de um título longo, com várias palavras, no card e no modal.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Conferir Aqui",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -253,6 +265,7 @@
       title: "Aviso de Teste 13 — Teste de Ordem de Exibição",
       description: "Este aviso foi cadastrado para validar a ordem de exibição dos avisos na página inicial e no painel.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -260,6 +273,7 @@
       title: "Aviso de Teste 14 — Teste de Status Ativo e Inativo",
       description: "Este aviso foi cadastrado para validar a alternância entre os estados ativo e inativo de um aviso.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -267,6 +281,7 @@
       title: "Aviso de Teste 15 — Teste de Validação pelo Master",
       description: "Este aviso foi cadastrado para validar o fluxo de validação de alterações pelo perfil Master.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Saiba Mais",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -274,6 +289,7 @@
       title: "Aviso de Teste 16 — Teste de Fila de Aprovação",
       description: "Este aviso foi cadastrado para validar o comportamento da fila de aprovação de alterações pendentes.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -281,6 +297,7 @@
       title: "Aviso de Teste 17 — Teste de Edição Simultânea",
       description: "Este aviso foi cadastrado para validar o comportamento do sistema diante de edições simultâneas no mesmo aviso.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -288,6 +305,7 @@
       title: "Aviso de Teste 18 — Teste de Exclusão de Aviso",
       description: "Este aviso foi cadastrado para validar o fluxo de exclusão de um aviso já publicado.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Acessar Intranet",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -295,6 +313,7 @@
       title: "Aviso de Teste 19 — Teste de Link para a Própria Intranet",
       description: "Este aviso foi cadastrado para validar um botão de ação apontando para a própria Intranet SSP.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -302,6 +321,7 @@
       title: "Aviso de Teste 20 — Teste de Responsividade Mobile",
       description: "Este aviso foi cadastrado para validar a responsividade do card de aviso em telas de dispositivos móveis.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -309,6 +329,7 @@
       title: "Aviso de Teste 21 — Teste de Acessibilidade",
       description: "Este aviso foi cadastrado para validar aspectos de acessibilidade na leitura do aviso por tecnologia assistiva.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Ver na Intranet",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -316,6 +337,7 @@
       title: "Aviso de Teste 22 — Teste de Performance de Carregamento",
       description: "Este aviso foi cadastrado para validar o tempo de carregamento do banner associado ao aviso.\nTrata-se de um dado de demonstração, sem valor informativo real para o cidadão.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -323,6 +345,7 @@
       title: "Aviso de Teste 23 — Teste de Compatibilidade de Navegador",
       description: "Este aviso foi cadastrado para validar a compatibilidade de exibição entre diferentes navegadores.\nO conteúdo deste aviso pode ser editado, reordenado ou excluído livremente pelo painel administrativo.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -330,6 +353,7 @@
       title: "Aviso de Teste 24 — Teste de Upload de Imagem",
       description: "Este aviso foi cadastrado para validar o fluxo de upload de uma nova imagem de banner pelo painel.\nEste registro integra o lote de avisos de teste criados para validar o Cadastro de Avisos.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Abrir Portal",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -337,6 +361,7 @@
       title: "Aviso de Teste 25 — Teste de Redimensionamento de Banner",
       description: "Este aviso foi cadastrado para validar o redimensionamento automático do banner em diferentes resoluções.\nNenhuma informação sensível ou dado pessoal real foi utilizado na composição deste texto.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -344,6 +369,7 @@
       title: "Aviso de Teste 26 — Teste de Texto com Lista Numerada",
       description: "Este aviso foi cadastrado para validar a exibição de uma lista numerada dentro do texto de descrição.\nO banner associado a este aviso é compartilhado entre vários avisos deste mesmo lote de teste.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -351,6 +377,7 @@
       title: "Aviso de Teste 27 — Teste de Texto com Parágrafos Múltiplos",
       description: "Este aviso foi cadastrado para validar a exibição de múltiplos parágrafos dentro do texto de descrição.\nA Secretaria da Segurança Pública do Estado de São Paulo (SSP) não publicou este conteúdo oficialmente.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Conferir Aqui",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -358,6 +385,7 @@
       title: "Aviso de Teste 28 — Teste de Data de Expiração",
       description: "Este aviso foi cadastrado para validar o comportamento esperado para uma futura data de expiração de aviso.\nEste aviso pode ser removido do ambiente de demonstração assim que a validação for concluída.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -365,6 +393,7 @@
       title: "Aviso de Teste 29 — Teste de Permissões de Visualização",
       description: "Este aviso foi cadastrado para validar as permissões de visualização do Cadastro de Avisos por perfil de usuário.\nO texto desta linha foi incluído apenas para aumentar o número de linhas da descrição de teste.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "",
       button_url: "",
     },
@@ -372,6 +401,7 @@
       title: "Aviso de Teste 30 — Teste Final de Regressão",
       description: "Este aviso foi cadastrado como teste final de regressão, após a conclusão dos demais casos de teste da lista.\nA ordem de exibição deste aviso segue o campo display_order definido no momento do cadastro.\nO botão de ação deste aviso, quando presente, é apenas ilustrativo para fins de teste.\nEste aviso não substitui nem altera nenhuma regra de negócio confirmada do sistema.\nA persistência deste registro ocorre apenas no localStorage do navegador utilizado no teste.\nOutros visitantes do protótipo não compartilham os dados cadastrados nesta sessão de testes.\nEste aviso foi gerado automaticamente a partir de um roteiro de 30 avisos de demonstração.\nA descrição desta linha é apenas texto de preenchimento (filler) para fins de teste visual.\nVerifique no painel administrativo se este aviso aparece corretamente na lista paginada.\nConfira também se o carrossel da página inicial exibe este aviso quando ativo.\nEste texto pode ser substituído por conteúdo real antes de qualquer publicação definitiva.\nA imagem de banner utilizada tem resolução de 520x280 pixels, no formato PNG.\nA imagem utilizada neste card é um banner de teste com o texto \"TEST\" em vermelho sobre fundo claro.",
       banner_file: "teste-banner",
+      active_carousel: false,
       button_name: "Saiba Mais",
       button_url: "https://phenriquemachado26.github.io/ssp.intranet/index.html",
     },
@@ -402,7 +432,7 @@
   // novos, para que navegadores que já tinham dados salvos (localStorage antigo) recebam os itens
   // novos automaticamente, sem apagar usuários/avisos/menus/perfis que o visitante já tiver criado
   // ou alterado.
-  const SEED_VERSION = 24;
+  const SEED_VERSION = 25;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -602,10 +632,19 @@
       const nextOrder = db.notices.reduce((max, n) => Math.max(max, n.display_order), 0) + 1;
       db.notices.push({
         id: nextId(db, 'notices'), title: item.title, description: item.description, banner_file: item.banner_file,
-        button_name: item.button_name, button_url: item.button_url, active: true, active_carousel: true,
+        button_name: item.button_name, button_url: item.button_url, active: true,
+        active_carousel: item.active_carousel ?? true,
         display_order: nextOrder, created_at: nowStamp(),
       });
       existingNoticeTitles.add(item.title);
+    }
+    // Upgrade: os 30 avisos de teste ("Aviso de Teste NN — ...") foram semeados com o carrossel
+    // ativado antes de o usuário pedir para desativá-lo; corrige quem já tinha esses avisos no
+    // localStorage com o valor antigo. Não mexe em quem o Master já reativou manualmente depois.
+    for (const notice of db.notices) {
+      if (notice.title.startsWith('Aviso de Teste ') && notice.active_carousel === true) {
+        notice.active_carousel = false;
+      }
     }
     // Upgrade: avisos semeados cujo botão ainda é o par genérico antigo (nome + URL) recebem o
     // botão específico mais recente (inclusive remover o botão, caso do novo default vazio),
