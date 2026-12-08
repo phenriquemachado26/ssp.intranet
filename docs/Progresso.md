@@ -858,3 +858,26 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `docs/REGRAS-DE-NEGOCI
   comportamento padrão (10 por página, última página primeiro).
 - **Security Specialist**: n/a — mudança de UI administrativa; nenhuma superfície nova de
   autorização ou dado sensível.
+
+## 08/12/2026 — Campo de busca em tempo real na página pública de Avisos
+
+A pedido do usuário (confirmando antes qual tela, via `AskUserQuestion`, para não repetir o
+mal-entendido da tarefa anterior): campo de busca acima da lista em `avisos.html`, que filtra a
+cada tecla digitada (sem botão de confirmar), por título ou descrição. Busca ignora acentuação e
+caixa (normaliza para NFD, remove diacríticos, `toLowerCase`), aplicada sobre a lista já carregada
+no cliente (sem nova chamada à API). Reseta para a primeira página a cada mudança no termo.
+
+Arquivos alterados: `avisos.html`, `assets/js/avisos.js`, `assets/css/styles.css`
+(`.notices-search`), `docs/REGRAS-DE-NEGOCIO.md` (nova `RN-AVISO-018`).
+
+- **Tester** (eu mesmo): `node --check` sem erros em `avisos.js`. Testei a normalização de acento
+  isoladamente (comparando contra uma implementação de referência) e depois via harness jsdom
+  carregando a página real: sem busca, 10 avisos (página 1 de 4); buscar "agencia sp" (sem acento)
+  encontra corretamente "Agência SP"; buscar "aviso de teste" filtra os 30 avisos de teste (3
+  páginas de 10); busca sem resultado mostra "Nenhum aviso encontrado para a busca."; limpar a
+  busca volta ao estado normal.
+- **Validator**: autovalidação — filtro client-side isolado, não altera `GET /api/notices` nem
+  nenhuma regra de negócio já confirmada.
+- **Security Specialist**: n/a — busca roda inteiramente no cliente sobre dados já públicos
+  (avisos ativos); sem nova superfície de API, autorização ou dado sensível. Entrada do usuário é
+  tratada como texto puro (comparação de string), não há risco de injeção.

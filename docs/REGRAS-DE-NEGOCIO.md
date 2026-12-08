@@ -183,6 +183,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   página padrão ao carregar é a **primeira** (ordem de exibição curada, ex.: Conselho de Usuários
   primeiro), não a última — decisão do usuário, por ser tela de leitura pública. Trocar o tamanho
   de página ou navegar rola a lista de volta para o topo (`#all-notices`).
+- **RN-AVISO-018** `confirmada`: Campo de busca acima da lista, filtra em tempo real (a cada
+  tecla digitada, sem botão de confirmar) por título ou descrição do aviso, aplicado sobre a
+  lista já carregada (sem nova chamada a `GET /api/notices`). Busca é *case-insensitive* e ignora
+  acentuação (normaliza para NFD e remove os diacríticos antes de comparar) — ex.: buscar
+  "agencia sp" encontra "Agência SP". Reseta a paginação para a primeira página a cada mudança no
+  termo buscado. Lista vazia pela busca mostra "Nenhum aviso encontrado para a busca.", distinto
+  do estado vazio de `RN-AVISO-003` (sem nenhum aviso ativo cadastrado).
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -669,6 +676,9 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 08/12/2026: a pedido do usuário, campo de busca com filtro em tempo real (título/descrição,
+  ignora acento e caixa) na página pública de avisos. Nova `RN-AVISO-018`. `avisos.html`,
+  `assets/js/avisos.js`, `assets/css/styles.css` (`.notices-search`).
 - 08/12/2026: a pedido do usuário, seletor "Todos" adicionado ao "Por página" da paginação do
   painel (`RN-AVISO-016`), além de 10/20/50/100 — mostra a lista inteira numa única página.
   Exclusivo do painel; a paginação da página pública (`RN-AVISO-017`) não ganhou essa opção.
