@@ -565,6 +565,20 @@ Administrador do Site.
   por linhas simples à caixa do cartão do qual dependem. Representação apenas ilustrativa da
   hierarquia (posição, zoom e alinhamento não são exatos) — o formato definitivo da página pública
   ainda será desenhado à parte (`RN-ORGANOGRAMA-001`).
+- **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
+  expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
+  abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
+  uma árvore grande apareça inteira de uma vez. O estado de expandido/recolhido vive só em memória
+  (não é salvo no `localStorage`): some ao recarregar a página. Um cartão criado depois do primeiro
+  carregamento da tela nasce expandido (só entra no controle de recolhido quando o usuário clica
+  para recolhê-lo).
+- **RN-ORGANOGRAMA-011** `⚠ inferida` `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
+  completa da SSP-SP (93 cartões), a partir de uma imagem de organograma fornecida pelo usuário.
+  Como a transcrição da imagem para texto foi manual (sem fonte em texto puro), nomes, siglas e
+  vínculos de hierarquia **aguardam conferência do usuário** antes de poder ser tratados como dado
+  confiável — podem conter erro de leitura. Ver pendência detalhada em `docs/Progresso.md`
+  (entrada de 11/12/2026). Semeado apenas quando o Organograma está vazio (não sobrescreve cartões
+  que o usuário já tenha criado/editado manualmente); `SEED_VERSION` 26→27.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -744,6 +758,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, organograma institucional da SSP-SP semeado por completo (93
+  cartões, transcritos manualmente de uma imagem fornecida pelo usuário — `⚠ inferida`,
+  `RN-ORGANOGRAMA-011`, aguardando conferência) e lista do painel ganhou expandir/recolher por
+  cartão, recolhido por padrão (`RN-ORGANOGRAMA-010`), para a árvore grande não aparecer inteira de
+  uma vez. `SEED_VERSION` 26→27. `assets/js/mock-backend.js`, `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, ajuste na pré-visualização do organograma
   (`RN-ORGANOGRAMA-009`): a caixa passa a exibir somente a sigla — ou a descrição completa, se não
   houver sigla — podendo quebrar em até duas linhas; antes exibia um trecho fixo de 20 caracteres

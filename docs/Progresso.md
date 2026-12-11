@@ -1031,3 +1031,57 @@ Mudança cosmética/de exibição, sem alteração de endpoint ou de dado persis
   tocar em endpoints, permissões ou demais telas.
 - **Security Specialist**: n/a — nenhum dado novo exposto; o texto já passava por `escapeHtml` antes
   e continua passando.
+
+## 11/12/2026 — Organograma institucional completo semeado + expandir/recolher na lista
+
+A pedido do usuário, duas entregas na tela de Organograma do painel:
+
+1. **Organograma institucional completo semeado**: o usuário enviou uma imagem com o organograma
+   oficial completo da SSP-SP e pediu para "já deixar cadastrado". Como a imagem tem ~90 caixas com
+   nomes oficiais (coordenadorias, divisões, serviços), perguntei ao usuário se preferia que eu
+   transcrevesse direto da imagem (risco de pequeno erro de leitura, mais rápido) ou fornecesse uma
+   fonte em texto; escolheu a transcrição direta. Implementado `DEMO_ORGANOGRAMA_SEED` (93 cartões,
+   `assets/js/mock-backend.js`): raiz "Secretaria da Segurança Pública" (sigla SSP) com 15 filhos
+   diretos (Ouvidorias, Assessorias, CICC, CISP-SP, Chefia de Gabinete, 3 Subsecretarias) e toda a
+   cascata de Coordenadorias/Diretorias/Divisões/Serviços abaixo; mais 3 cartões-raiz de categoria
+   ("Autarquia", "Fundos", "Grupos") com seus itens (Caixa Beneficente da PM, FUNDESP, FISP,
+   GSPOFP, GSTD-TIC), que na imagem aparecem à parte, não subordinados à Secretaria.
+   `buildDemoOrganogramaItems()` resolve as referências de pai (`key`→`parent_id` numérico) e
+   calcula `display_order` por grupo de irmãos. Semeado apenas se o Organograma estiver vazio (não
+   sobrescreve cartões já criados/editados por um visitante), tanto em banco novo quanto por
+   reconciliação de banco salvo (`SEED_VERSION` 26→27, nova regra `RN-ORGANOGRAMA-011` como
+   `⚠ inferida`).
+
+   **Pendência importante**: por ter sido uma transcrição manual de imagem (não havia fonte em
+   texto), **nomes, siglas e vínculos de hierarquia precisam ser conferidos pelo usuário** contra a
+   imagem original antes de serem tratados como corretos — alguns rótulos de caixas menores e mais
+   densas (principalmente nos ramos de "Subsecretaria de Gestão Corporativa" e "Subsecretaria de
+   Políticas e Planejamento Estratégico", nos níveis de Serviço/Divisão) foram lidos com confiança
+   menor que o restante.
+
+2. **Expandir/recolher na lista do painel** (`RN-ORGANOGRAMA-010`): como o organograma passou a ter
+   dezenas de cartões em cascata, cada cartão com filhos ganhou um botão ▸/▾ (à esquerda da alça de
+   arrastar) que mostra/esconde o bloco de filhos; por padrão todo cartão com filhos começa
+   recolhido (estado só em memória, não persistido). `organogramaEnsureCollapsedInit()`/
+   `bindOrganogramaToggle()` em `assets/js/painel.js`; `.organograma-toggle` em
+   `assets/css/styles.css`.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` nos dois JS (sintaxe OK). Harness jsdom ad hoc (descartado
+  após a execução, carregando o `mock-backend.js` real): 93 itens semeados, 4 cartões-raiz (SSP,
+  Autarquia, Fundos, Grupos), nenhum `parent_id` órfão, nenhum grupo de irmãos com `display_order`
+  duplicado ou fora de sequência, SSP com exatamente 15 filhos diretos (conferido contra a
+  contagem manual da imagem), Autarquia/Fundos/Grupos com 1/2/2 filhos respectivamente. Segundo
+  harness, carregando `painel.html` com `painel.js` real após login como Master: lista mostra só os
+  4 cartões-raiz (demais recolhidos por padrão), clicar no toggle expande (atributo `hidden` some do
+  bloco de filhos, `aria-expanded` vira `true`) e recolhe de novo ao clicar outra vez, e os botões
+  Editar/Excluir continuam funcionando normalmente depois do cartão expandir (re-render não quebra
+  os binds). Validação visual real (alinhamento da árvore, legibilidade com 93 cartões) não foi
+  feita — recomendo fortemente conferir no navegador.
+- **Validator**: autovalidação — `buildDemoOrganogramaItems()` segue o mesmo padrão de
+  `buildDemoAuditLogs()` (preenche só quando a entidade está vazia, idempotente); toggle não
+  introduz novo endpoint nem novo dado persistido, é só estado de exibição.
+- **Security Specialist**: n/a — nenhum dado sensível; nomes de órgãos públicos já são informação
+  pública. Toggle não expõe nada novo (mesmos dados já visíveis na lista, só oculta/mostra).
