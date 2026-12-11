@@ -479,10 +479,11 @@
     if (/^Serviço/.test(d)) return ORGANOGRAMA_COLORS[11].value;
     return ORGANOGRAMA_DEFAULT_COLOR;
   }
-  // A pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11 — todos sem
-  // filhos) nascem no seed com modo de exibição "lista lateral" em vez de "árvore". Igual à cor,
-  // é só a aparência inicial do seed; o usuário pode trocar para "árvore" a qualquer momento no
-  // painel.
+  // A pedido do usuário, estes cartões (todos sem filhos) nascem no seed com modo de exibição
+  // "lista lateral" em vez de "árvore": os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11)
+  // e os 2 primeiros filhos da Subsecretaria de Políticas e Planejamento Estratégico (1.15.1 e
+  // 1.15.2). Igual à cor, é só a aparência inicial do seed; o usuário pode trocar para "árvore" a
+  // qualquer momento no painel.
   const ORGANOGRAMA_LATERAL_SEED_DESCRICOES = new Set([
     'Ouvidoria da Secretaria de Segurança Pública',
     'Secretaria Executiva',
@@ -495,6 +496,8 @@
     'Centro Integrado de Comando e Controle',
     'Assessoria de Relações Internacionais',
     'Centro Integrado de Inteligência da Segurança Pública do Estado de São Paulo',
+    'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico',
+    'Divisão de Apoio Administrativo',
   ]);
   const DEMO_ORGANOGRAMA_SEED = [
     { key: 'ssp', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
@@ -590,7 +593,7 @@
     { key: 'aasppe', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'sppe' },
     { key: 'daa', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'sppe' },
     { key: 'dige', sigla: '', descricao: 'Diretoria de Informação e Gestão Estratégica', parent: 'sppe' },
-    { key: 'dgip', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações Policiais', parent: 'sppe' },
+    { key: 'dgip', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações Projetos', parent: 'sppe' },
     { key: 'dipsp', sigla: '', descricao: 'Diretoria de Integração de Políticas de Segurança Pública', parent: 'sppe' },
 
     { key: 'ccdc', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'dige' },
@@ -616,7 +619,7 @@
   // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
   // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
   // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 31;
+  const SEED_VERSION = 32;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -980,6 +983,15 @@
     db.organograma_items.forEach((i) => {
       if (!i.sigla && organogramaSiglaFixes[i.descricao]) i.sigla = organogramaSiglaFixes[i.descricao];
     });
+    // Upgrade: a pedido do usuário, renomeia a descrição de "Diretoria de Gestão de Informações
+    // Policiais" para "Diretoria de Gestão de Informações Projetos" — sigla DGIP continua válida
+    // para o novo nome. Roda depois do backfill de sigla acima (que ainda casa pelo texto antigo,
+    // para bancos muito antigos que nunca tiveram sigla preenchida).
+    db.organograma_items.forEach((i) => {
+      if (i.descricao === 'Diretoria de Gestão de Informações Policiais') {
+        i.descricao = 'Diretoria de Gestão de Informações Projetos';
+      }
+    });
     // Upgrade: cartões do Organograma sem campo `color` (banco semeado antes da cor existir) ganham
     // uma cor da paleta, pela mesma classificação usada no seed novo — mantém a aparência consistente
     // (mesma cor para todas as Diretorias, Divisões etc.) em vez de deixar sem cor definida.
@@ -991,11 +1003,12 @@
     db.organograma_items.forEach((i) => {
       if (!i.layout) i.layout = 'arvore';
     });
-    // Upgrade: a pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11)
-    // passam a usar "lista lateral" — aplicado também a bancos já semeados antes desta mudança
-    // (SEED_VERSION 30→31). Diferente do upgrade de sigla (DGIP/CGI) acima, aqui o valor é sempre
-    // reaplicado, mesmo que o cartão já tivesse um `layout` definido — é uma troca de conteúdo
-    // explicitamente pedida pelo usuário, não um preenchimento de campo vazio.
+    // Upgrade: a pedido do usuário, os cartões em `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` (11
+    // primeiros filhos diretos da Secretaria, depois 1.15.1 e 1.15.2) passam a usar "lista
+    // lateral" — aplicado também a bancos já semeados antes de cada uma dessas mudanças
+    // (SEED_VERSION 30→31, 31→32). Diferente do upgrade de sigla (DGIP/CGI) acima, aqui o valor é
+    // sempre reaplicado, mesmo que o cartão já tivesse um `layout` definido — é uma troca de
+    // conteúdo explicitamente pedida pelo usuário, não um preenchimento de campo vazio.
     db.organograma_items.forEach((i) => {
       if (ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(i.descricao)) i.layout = 'lateral';
     });

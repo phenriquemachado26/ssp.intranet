@@ -651,7 +651,14 @@ Administrador do Site.
   Direitos Humanos, Assessoria de Estudos e Pesquisa em Segurança Pública, CICC, Assessoria de
   Relações Internacionais e CISP-SP — todos sem filhos) nascem com modo de exibição `lateral`
   (`RN-ORGANOGRAMA-018`) em vez de `arvore`, com upgrade que reaplica o mesmo valor em bancos já
-  semeados, mesmo que já tivessem `layout` definido (`SEED_VERSION` 30→31).
+  semeados, mesmo que já tivessem `layout` definido (`SEED_VERSION` 30→31). Depois, a pedido do
+  usuário, os 2 primeiros filhos da Subsecretaria de Políticas e Planejamento Estratégico (1.15.1
+  "Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico" e 1.15.2 "Divisão
+  de Apoio Administrativo") entraram no mesmo tratamento `lateral` (`SEED_VERSION` 31→32); e o
+  cartão `1.15.4` (sigla `DGIP`) foi **renomeado** de "Diretoria de Gestão de Informações
+  Policiais" para "Diretoria de Gestão de Informações Projetos" — a sigla continua válida para o
+  novo nome —, com upgrade que renomeia bancos já semeados com o texto antigo (mesmo
+  `SEED_VERSION` 32).
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
@@ -861,6 +868,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, mais dois ajustes no seed do Organograma. (1) Os 2 primeiros
+  filhos da Subsecretaria de Políticas e Planejamento Estratégico (1.15.1 e 1.15.2) passam a usar
+  "lista lateral" (`RN-ORGANOGRAMA-011` anotada; `SEED_VERSION` 31→32). (2) O cartão `1.15.4`
+  (sigla `DGIP`) é renomeado de "Diretoria de Gestão de Informações Policiais" para "Diretoria de
+  Gestão de Informações Projetos" — sigla continua válida —, com upgrade que renomeia bancos já
+  semeados com o texto antigo. `assets/js/mock-backend.js`.
 - 11/12/2026: a pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11) passam
   a nascer com modo de exibição "lista lateral" em vez de "árvore" (`RN-ORGANOGRAMA-011` anotada).
   `SEED_VERSION` 30→31, com upgrade que reaplica o valor em bancos já semeados (diferente dos

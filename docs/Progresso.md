@@ -1454,3 +1454,35 @@ Arquivo alterado: `assets/js/mock-backend.js`.
   sem duplicar a lista de nomes; mudança isolada a um arquivo, sem tocar em HTML/CSS/outras telas.
 - **Security Specialist**: n/a — mudança de dado estático do seed de demonstração, sem novo
   endpoint, sem dado sensível, sem mudança de autenticação/autorização.
+
+## 11/12/2026 — Lista lateral em 1.15.1/1.15.2 e renomeia cartão DGIP no seed
+
+A pedido do usuário, mais dois ajustes no seed de demonstração do Organograma:
+
+1. **"Lista lateral" em 1.15.1 e 1.15.2** — os 2 primeiros filhos da "Subsecretaria de Políticas e
+   Planejamento Estratégico" ("Assessoria Adjunta da Subsecretaria de Políticas e Planejamento
+   Estratégico" e "Divisão de Apoio Administrativo", ambos sem filhos) entram no mesmo conjunto
+   `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` já usado para os 11 cartões da entrada anterior —
+   `SEED_VERSION` 31→32, upgrade reaplica o valor em bancos já semeados.
+2. **Renomeado o cartão `1.15.4`** (sigla `DGIP`), de "Diretoria de Gestão de Informações
+   Policiais" para "Diretoria de Gestão de Informações Projetos" — a sigla `DGIP` continua válida
+   para o novo nome. Upgrade renomeia bancos já semeados com o texto antigo, rodando depois do
+   backfill de sigla (que ainda casa pelo texto antigo, para bancos muito antigos que nunca tiveram
+   sigla preenchida).
+
+`RN-ORGANOGRAMA-011` anotada com os dois cartões adicionais em lista lateral e o rename de 1.15.4.
+
+Arquivo alterado: `assets/js/mock-backend.js`.
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` (OK). Verificação com Playwright
+  em dois cenários: (1) banco novo — filhos de "Subsecretaria de Políticas e Planejamento
+  Estratégico" mostram `layout:"lateral"` nas posições 1 e 2, `"arvore"` nas posições 3-5, e a
+  posição 4 (`DGIP`) já com a descrição nova; (2) banco simulando uma visita anterior
+  (`seedVersion:31`, descrição antiga de `1.15.4` e `layout:"arvore"` forçado nas posições 1 e 2
+  antes de recarregar) — depois do upgrade, mesmo resultado da cena 1, confirmando que tanto o
+  rename quanto o layout alcançam quem já tinha visitado o site antes dessa mudança.
+- **Validator**: autovalidação — reaproveita o `Set` e o upgrade de layout já existentes (só
+  acrescenta duas descrições), e o upgrade de rename segue o mesmo padrão já usado para
+  remoção/backfill de cartões do seed; nenhuma duplicação de lógica.
+- **Security Specialist**: n/a — mudança de dado estático do seed de demonstração, sem novo
+  endpoint, sem dado sensível, sem mudança de autenticação/autorização.
