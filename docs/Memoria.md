@@ -23,6 +23,24 @@ Decisões técnicas, convenções e armadilhas não óbvias.
 
 ## Armadilhas / pontos não óbvios
 
+- **Testar o `mock-backend.js` de verdade (não só stubar `fetch`) com jsdom.** Este jsdom não
+  implementa `crypto.subtle` nem o construtor `Response` — necessários para login real (hash de
+  senha) e para as respostas que `window.fetch` monta dentro do mock. Antes de `window.eval` do
+  `mock-backend.js`: (1) `Object.defineProperty(window.crypto,'subtle',{value:require('node:crypto')
+  .webcrypto.subtle,configurable:true})` — Node tem WebCrypto nativo, compatível o bastante; (2)
+  `window.Response = Response` (global do próprio Node); (3) definir `window.fetch` como uma função
+  qualquer (mesmo um stub que rejeita) **antes** do eval, porque o mock faz
+  `window.fetch.bind(window)` para guardar o "fetch real" de passagem (rotas fora de `/api/`) — sem
+  isso, `undefined.bind` estoura. Depois disso, dá para logar de verdade (`POST /api/login` com CPF/
+  senha de `DEMO_ACCOUNTS`) e exercitar toda a lógica de negócio (permissões, validação, cascata)
+  contra o mock real, em vez de só testar a camada de UI com fetch mockado.
+- **Toda nova área de permissão delegável precisa ser adicionada em pelo menos 3 lugares em
+  sincronia** (comentário já existe no código, mas é fácil esquecer um): `PERMISSION_AREAS` em
+  `mock-backend.js` (gate real via `requirePermission`), `PERMISSION_AREAS`/`AREA_LABELS` em
+  `painel.js` (pop-up "Configurar permissões" e filtro de auditoria) e, se a área deve vir marcada
+  por padrão para administradores novos, `defaultAdminPermissions()` (mock-backend) e
+  `defaultPermDraft()` (painel.js). Esquecer um deles não quebra a sintaxe — só faz a permissão
+  nunca aparecer no pop-up, ou nunca vir marcada por padrão, silenciosamente.
 - **Testar redirecionamento client-side (`location.replace`) com jsdom.** `window.location` no
   jsdom não aceita sobrescrever `.replace`/`.assign` por atribuição direta (`window.location.replace
   = fn` não tem efeito nenhum, sem erro). Para confirmar que um redirecionamento foi de fato

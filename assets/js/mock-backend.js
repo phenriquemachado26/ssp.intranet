@@ -26,14 +26,14 @@
   // por funcionalidade (sem granularidade de ação). Master sempre tem acesso total e fixo, não
   // configurável. "Cadastro de Usuários" não é uma área configurável (sempre `requireMaster()`
   // hardcoded, é a própria tela onde as permissões são definidas).
-  const PERMISSION_AREAS = ['identity', 'menu', 'notices', 'quick_access', 'approvals', 'audit_logs'];
+  const PERMISSION_AREAS = ['identity', 'menu', 'notices', 'quick_access', 'organograma', 'approvals', 'audit_logs'];
 
   // Rótulos em PT usados só para compor o texto legível do Log de Auditoria (`detail`). Espelha
   // AREA_LABELS/AUDIT_ACTION_LABELS de `assets/js/painel.js` — mantenha os dois em sincronia.
   const AUDIT_AREA_LABELS = {
     identity: 'Identidade Visual', menu: 'Cadastro de Menu', notices: 'Cadastro de Avisos',
-    quick_access: 'Acessos Rápidos', users: 'Cadastro de Usuários', approvals: 'Validações Pendentes',
-    audit_logs: 'Logs de Auditoria', overview: 'Visão Geral',
+    quick_access: 'Acessos Rápidos', organograma: 'Organograma', users: 'Cadastro de Usuários',
+    approvals: 'Validações Pendentes', audit_logs: 'Logs de Auditoria', overview: 'Visão Geral',
   };
   const AUDIT_ACTION_VERBS = { create: 'Criou', edit: 'Editou', delete: 'Excluiu', publish: 'Publicou/ativou' };
 
@@ -50,10 +50,10 @@
   }
 
   // Permissões padrão do antigo papel fixo "Administrador do Site" (RN-PERM-003/004): acesso a
-  // Identidade Visual, Cadastro Menu, Cadastro de Avisos e Acessos Rápidos; nada em Validações
-  // Pendentes nem Logs de Auditoria. Usada só como valor inicial ao semear/migrar dados antigos.
+  // Identidade Visual, Cadastro Menu, Cadastro de Avisos, Acessos Rápidos e Organograma; nada em
+  // Validações Pendentes nem Logs de Auditoria. Usada só como valor inicial ao semear/migrar dados antigos.
   function defaultAdminPermissions() {
-    return { ...emptyPermissions(), identity: true, menu: true, notices: true, quick_access: true };
+    return { ...emptyPermissions(), identity: true, menu: true, notices: true, quick_access: true, organograma: true };
   }
 
   // Sanitiza o objeto de permissões recebido do cliente: só aceita as áreas conhecidas, qualquer
@@ -432,7 +432,7 @@
   // novos, para que navegadores que já tinham dados salvos (localStorage antigo) recebam os itens
   // novos automaticamente, sem apagar usuários/avisos/menus/perfis que o visitante já tiver criado
   // ou alterado.
-  const SEED_VERSION = 25;
+  const SEED_VERSION = 26;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -767,6 +767,7 @@
         active: account.active, created_at: nowStamp(),
       });
     }
+    if (!db.organograma_items) db.organograma_items = [];
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.
@@ -847,6 +848,7 @@
         active_carousel: item.active_carousel !== undefined ? item.active_carousel : true,
         display_order: index + 1, created_at: nowStamp(),
       })),
+      organograma_items: [],
     };
     saveDb(db);
     return db;
@@ -868,6 +870,35 @@
       const item = list.find((i) => i.id === id);
       item.display_order = index + 1;
     });
+  }
+
+  // Organograma é uma árvore (floresta, na verdade — vários cartões-raiz sem pai são permitidos).
+  // `organogramaWouldCycle` impede vincular um cartão a si mesmo ou a um de seus próprios
+  // descendentes (criaria um laço); `organogramaDescendantIds` é usado na exclusão em cascata.
+  function organogramaWouldCycle(db, nodeId, candidateParentId) {
+    if (candidateParentId === nodeId) return true;
+    const seen = new Set();
+    let current = db.organograma_items.find((i) => i.id === candidateParentId);
+    while (current) {
+      if (current.id === nodeId) return true;
+      if (seen.has(current.id)) break;
+      seen.add(current.id);
+      current = current.parent_id != null ? db.organograma_items.find((i) => i.id === current.parent_id) : null;
+    }
+    return false;
+  }
+
+  function organogramaDescendantIds(db, nodeId) {
+    const result = [];
+    const stack = [nodeId];
+    while (stack.length) {
+      const current = stack.pop();
+      db.organograma_items.filter((i) => i.parent_id === current).forEach((child) => {
+        result.push(child.id);
+        stack.push(child.id);
+      });
+    }
+    return result;
   }
 
   // Regra de negócio: enquanto o perfil "Período Eleitoral" está ativo, a página de avisos fica
@@ -1012,7 +1043,7 @@
   // nos próprios handlers de `route()`.
   const AUDIT_AREA_BY_RESOURCE = {
     profiles: 'identity', 'footer-settings': 'identity', menu: 'menu', notices: 'notices',
-    'quick-access': 'quick_access', users: 'users', requests: 'users', 'access-requests': 'users',
+    'quick-access': 'quick_access', organograma: 'organograma', users: 'users', requests: 'users', 'access-requests': 'users',
     'pending-changes': 'approvals', 'change-control': 'approvals',
     'audit-logs': 'audit_logs', 'site-settings': 'overview',
   };
@@ -1062,7 +1093,7 @@
       const count = Array.isArray(data?.ids) ? data.ids.length : null;
       return `Alterou status em lote em ${areaLabel}${count ? ` (${count} item${count === 1 ? '' : 's'})` : ''}.`;
     }
-    const name = data?.title || data?.name || data?.page_title;
+    const name = data?.title || data?.name || data?.page_title || data?.sigla || data?.descricao;
     const verb = AUDIT_ACTION_VERBS[action] || 'Executou ação em';
     const target = name ? ` "${String(name).trim()}"` : entityId ? ` #${entityId}` : '';
     return `${verb} ${areaLabel}${target}.`;
@@ -1160,6 +1191,11 @@
         .sort((a, b) => a.display_order - b.display_order || a.id - b.id)
         .map((n) => ({ ...n, banner_resolved: resolveBanner(n.banner_file) }));
       return [200, { notices }];
+    }
+
+    if (method === 'GET' && path === '/api/organograma') {
+      const items = db.organograma_items.slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+      return [200, { items }];
     }
 
     if (method === 'GET' && path === '/api/users') {
@@ -1265,6 +1301,24 @@
       return [201, { message: 'Item de menu incluído.' }];
     }
 
+    if (method === 'POST' && path === '/api/organograma') {
+      requirePermission(db, 'organograma');
+      const sigla = String(data.sigla || '').trim();
+      const descricao = String(data.descricao || '').trim();
+      if (!sigla && !descricao) return [400, { error: 'Informe ao menos a sigla ou a descrição.' }];
+      const link = String(data.link || '').trim();
+      if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
+      const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
+      if (parentId !== null && !db.organograma_items.some((i) => i.id === parentId)) return [400, { error: 'Cartão pai não encontrado.' }];
+      const siblings = db.organograma_items.filter((i) => (i.parent_id ?? null) === parentId);
+      const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
+      db.organograma_items.push({
+        id: nextId(db, 'organograma_items'), sigla, descricao, link, parent_id: parentId,
+        display_order: order, created_at: nowStamp(),
+      });
+      return [201, { message: 'Cartão do organograma criado.' }];
+    }
+
     if (method === 'POST' && path === '/api/quick-access') {
       const session = requirePermission(db, 'quick_access');
       if (!safeUrl(data.url)) return [400, { error: 'Use uma URL iniciada por https://, http://, / ou #.' }];
@@ -1355,6 +1409,38 @@
       if (queueIfRequired(db, session, 'reorder', 'menu_item', null, data)) return [202, { message: 'Alteração enviada para validação do Administrador Master.', pending: true }];
       reorder(db.menu_items, data.ids || []);
       return [200, { message: 'Ordem do menu atualizada.' }];
+    }
+
+    if (method === 'PUT' && path === '/api/organograma/reorder') {
+      requirePermission(db, 'organograma');
+      const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
+      const siblings = db.organograma_items.filter((i) => (i.parent_id ?? null) === parentId);
+      reorder(siblings, data.ids || []);
+      return [200, { message: 'Ordem do organograma atualizada.' }];
+    }
+
+    if (method === 'PUT' && path.startsWith('/api/organograma/')) {
+      requirePermission(db, 'organograma');
+      const id = parseId(path);
+      const item = db.organograma_items.find((i) => i.id === id);
+      if (!item) return [404, { error: 'Cartão não encontrado.' }];
+      const sigla = String(data.sigla || '').trim();
+      const descricao = String(data.descricao || '').trim();
+      if (!sigla && !descricao) return [400, { error: 'Informe ao menos a sigla ou a descrição.' }];
+      const link = String(data.link || '').trim();
+      if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
+      const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
+      if (parentId !== null) {
+        if (!db.organograma_items.some((i) => i.id === parentId)) return [400, { error: 'Cartão pai não encontrado.' }];
+        if (organogramaWouldCycle(db, id, parentId)) return [400, { error: 'Não é possível vincular um cartão a ele mesmo ou a um de seus próprios vinculados.' }];
+      }
+      const oldParentId = item.parent_id ?? null;
+      if (oldParentId !== parentId) {
+        const siblings = db.organograma_items.filter((i) => i.id !== id && (i.parent_id ?? null) === parentId);
+        item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
+      }
+      Object.assign(item, { sigla, descricao, link, parent_id: parentId });
+      return [200, { message: 'Cartão atualizado.' }];
     }
 
     if (method === 'PUT' && path.startsWith('/api/menu/') && 'active' in data && !('title' in data)) {
@@ -1521,6 +1607,7 @@
       if (path.startsWith('/api/menu/')) requirePermission(db, 'menu');
       if (path.startsWith('/api/quick-access/')) requirePermission(db, 'quick_access');
       if (path.startsWith('/api/notices/')) requirePermission(db, 'notices');
+      if (path.startsWith('/api/organograma/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/profiles/') && db.header_profiles.find((p) => p.id === id)?.locked) {
         return [409, { error: 'Este perfil é protegido e não pode ser excluído.' }];
       }
@@ -1546,6 +1633,9 @@
         db.quick_access = db.quick_access.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/notices/')) {
         db.notices = db.notices.filter((n) => n.id !== id);
+      } else if (path.startsWith('/api/organograma/')) {
+        const removeIds = new Set([id, ...organogramaDescendantIds(db, id)]);
+        db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));
       } else {
         return [404, { error: 'Rota não encontrada.' }];
       }

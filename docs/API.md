@@ -14,9 +14,9 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
 - `POST /api/logout` → `200 {message}`.
 - `GET /api/session` → `200 {user}` ou `401 {error}`.
 - `user` agora inclui `permissions` (`null` quando `role==='master'`) e `effective_permissions` —
-  objeto `{identity,menu,notices,quick_access,approvals,audit_logs}` com um booleano por
-  funcionalidade (sem granularidade de ação), já resolvido para a UI decidir o que mostrar. Para
-  `role==='master'` ambos vêm com tudo `true`.
+  objeto `{identity,menu,notices,quick_access,organograma,approvals,audit_logs}` com um booleano
+  por funcionalidade (sem granularidade de ação), já resolvido para a UI decidir o que mostrar.
+  Para `role==='master'` ambos vêm com tudo `true`.
 
 ## Público
 
@@ -27,6 +27,9 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
 - `GET /api/quick-access` → `200 {items}` (acessos rápidos do cabeçalho; somente ativos se não autenticado).
 - `GET /api/footer-settings` → `200 {settings}` (endereço, contato e redes sociais do rodapé; público, sem autenticação).
 - `GET /api/notices` → `200 {notices}` (somente ativos se não autenticado; inclui `banner_resolved`).
+- `GET /api/organograma` → `200 {items}` — todos os cartões (`{id, sigla, descricao, link,
+  parent_id, display_order, created_at}`), sem filtro de autenticação (mesmo padrão de `/api/menu`).
+  A página pública ainda não consome esta rota (`RN-ORGANOGRAMA-001`).
 - `POST /api/access-requests` — `{name, cpf, email, unit}` → `201 {message}` ou `400 {error}`.
 
 ## Administrativo (requer sessão)
@@ -52,6 +55,15 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
 - `POST/PUT/DELETE /api/notices/<id>`, `PUT /api/notices/reorder`,
   `PUT /api/notices/bulk-status`, `PUT /api/notices/bulk-carousel` — requer permissão `notices`;
   mesma regra de fila acima.
+- `POST/PUT/DELETE /api/organograma/<id>`, `PUT /api/organograma/reorder` — requer permissão
+  `organograma`. **Não entra na fila de validação** mesmo com `change_control.locked=true`
+  (diferente de menu/avisos/acessos rápidos — pendência registrada para revisão futura). `POST`/
+  `PUT` exigem sigla ou descrição não vazia; `link`, se enviado, passa pela mesma validação de URL
+  do menu (`safeUrl`); `parent_id` deve apontar para um cartão existente e não pode criar um laço
+  (um cartão não pode virar pai de si mesmo nem de um de seus próprios descendentes — `400` nos
+  dois casos). `PUT /api/organograma/reorder` recebe `{parent_id, ids}` e reordena só os irmãos
+  daquele `parent_id` (grupo), não a lista inteira. `DELETE` remove o cartão **e toda a sua
+  descendência** (exclusão em cascata), sem exigir que a lista de filhos esteja vazia antes.
 - `PUT /api/change-control`, `PUT /api/site-settings`, `PUT /api/footer-settings` — exclusivo Master, sem fila de validação.
 - `PUT /api/pending-changes/<id>` — `{decision: "approved"|"rejected"}` — requer permissão
   `approvals` (Master sempre tem; delegável); rejeita com `409` se o solicitante da alteração for o

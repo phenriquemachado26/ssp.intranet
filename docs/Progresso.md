@@ -944,3 +944,68 @@ Arquivos alterados/criados: `organograma.html` (novo), `assets/js/organograma.js
   /api/site-settings`. Bloqueio da página é client-side e sem valor de controle de acesso real,
   mesma limitação já documentada e aceita para `avisos.html` (`docs/Auth.md`). Sem dado sensível,
   input de usuário ou superfície nova de XSS/injeção — página é conteúdo estático.
+
+## 11/12/2026 — CRUD do organograma no painel (criar, editar, excluir, reordenar, pré-visualização)
+
+A pedido do usuário, o item "Organograma" do painel (criado na tarefa anterior como espaço
+reservado) ganhou funcionalidade completa: botão "+ Novo cartão" abre um pop-up (sigla, descrição,
+link — ao menos sigla ou descrição obrigatória, link opcional) que só fecha por "Confirmar" ou
+"Cancelar" (Esc bloqueado via `preventDefault()` no evento `cancel` do `<dialog>`, sem botão "×");
+"Confirmar" aplica direto, sem segunda confirmação. Cada cartão pode ser "vinculado" a outro já
+criado (campo "Vincular a" no mesmo pop-up), formando uma árvore em cascata — na verdade uma
+floresta, já que múltiplos cartões-raiz são permitidos. A lista do painel é aninhada e arrastável:
+arrastar reordena só entre irmãos (mesmo pai), nunca muda o pai; como a lista é renderizada
+aninhada, mover um cartão move visualmente toda a sua descendência junto. Abaixo da lista, uma
+pré-visualização em árvore (caixas com a sigla dentro, ligadas por linha ao cartão do qual
+dependem) mostra a montagem em tempo real — ilustrativa, sem posicionamento exato. Antes de
+implementar, perguntei ao usuário (via `AskUserQuestion`) o que fazer ao excluir um cartão com
+filhos — ele escolheu avisar a quantidade e, se confirmado, excluir cascata inteira; implementado
+assim.
+
+Decisões de escopo tomadas sem bloquear em pergunta (justificadas por analogia ao padrão já
+existente do projeto): nova permissão delegável "Organograma" (`PERMISSION_AREAS`, liberada por
+padrão para administradores novos, mesmo grupo de Identidade Visual/Menu/Avisos/Acessos Rápidos),
+mas **sem** integrar à fila "Exigir validação do Master" (`queueIfRequired`/`applyPendingChange`)
+nesta primeira versão — alterações sempre se aplicam direto, mesmo com o bloqueio geral ativo. Essa
+integração ficou de fora por ser bastante mais complexa (exclusão em cascata pendente de aprovação,
+reordenação por grupo de irmãos na fila) e o próprio formato do organograma ainda não está fechado;
+registrado como pendência explícita (`RN-ORGANOGRAMA-003`) para decisão futura do usuário.
+
+Arquivos alterados: `assets/js/mock-backend.js` (nova entidade `organograma_items`, endpoints
+`GET/POST/PUT/DELETE /api/organograma[/<id>|/reorder]`, prevenção de laço na hierarquia, exclusão
+em cascata, `SEED_VERSION` 25→26, nova área de permissão `organograma`), `painel.html` (pop-up
+`#organograma-dialog`, botão "+ Novo cartão", contêineres de lista/pré-visualização),
+`assets/js/painel.js` (renderização da árvore aninhada, arrastar-e-soltar por grupo de irmãos,
+pré-visualização, CRUD do pop-up), `assets/css/styles.css` (`.organograma-*`, `.org-tree`,
+`.org-box`), `docs/REGRAS-DE-NEGOCIO.md`, `docs/ARQUITETURA.md`, `docs/API.md`,
+`docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `mock-backend.js` e `painel.js`. Dois scripts
+  jsdom descartados após o uso (ver `docs/Memoria.md` para a técnica de destravar
+  `crypto.subtle`/`Response` no jsdom para testar o mock real): (1) nível API — login como Master,
+  criar cartão raiz, validar erro sem sigla/descrição, criar filho e neto, confirmar ordem entre
+  irmãos, **bloquear tentativa de vincular um cartão a seu próprio neto (laço)**, reordenar
+  irmãos, **login como Administrador do Site sem a permissão `organograma` recebe 403**, excluir um
+  cartão com filho e confirmar que o filho foi removido em cascata (e que um irmão não vinculado
+  permaneceu intacto) — todos os resultados bateram com o esperado; (2) nível UI — carregar
+  `painel.html` com `painel.js` real sobre três cartões pré-cadastrados, confirmar que a lista
+  aninhada e a pré-visualização (3 `.org-box`) renderizam corretamente, que o pop-up abre, que o
+  evento `cancel` (Esc) é bloqueado (`defaultPrevented`, dialog continua aberto), que "Cancelar"
+  fecha e que submeter vazio mantém o pop-up aberto com mensagem de erro. Arrastar-e-soltar real
+  não foi simulado (jsdom não calcula layout/`getBoundingClientRect`); a lógica de reordenação por
+  grupo já foi validada no teste de API (endpoint `/api/organograma/reorder`). Validação visual
+  real da árvore de pré-visualização (alinhamento das linhas) não foi feita — recomendo conferir no
+  navegador após o deploy. Bug encontrado e corrigido durante o próprio teste: o texto de
+  confirmação de exclusão em cascata pluralizava errado ("2 cartãoes vinculados" em vez de
+  "2 cartões vinculados") — concatenação ingênua de sufixo, corrigida para duas frases completas
+  por quantidade (singular/plural) em vez de sufixo concatenado.
+- **Validator**: autovalidação — endpoints novos seguem fielmente o padrão de Menu/Avisos
+  (`requirePermission`, `safeUrl`, `nextId`, `reorder()` reaproveitado por grupo de irmãos); nenhuma
+  regra `confirmada` existente foi contrariada. `RN-ORGANOGRAMA-003` (antes `a definir`) foi
+  atualizada para `confirmada` com o comportamento real implementado, não suposto.
+- **Security Specialist**: autovalidação — mutação exige `requirePermission(db,'organograma')`
+  (403 para quem não tem a permissão, Master sempre tem); `parent_id` é validado contra a lista
+  real de cartões existentes e contra laços (tanto no `POST` quanto no `PUT`, no servidor, não só
+  no filtro do `<select>` do cliente); `link` passa pela mesma validação de URL (`safeUrl`) do
+  menu, prevenindo `javascript:` ou outros esquemas perigosos; nenhuma entrada é interpolada como
+  HTML sem passar por `escapeHtml` na renderização. Sem dado sensível envolvido.

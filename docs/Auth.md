@@ -1,6 +1,6 @@
 # Autenticação (protótipo estático)
 
-Atualizado em: 17/11/2026.
+Atualizado em: 11/12/2026.
 
 ## Modelo
 
@@ -27,7 +27,7 @@ no navegador do próprio visitante:
   (`users.permissions`) — não é mais um perfil nomeado/reutilizável, é configurado individualmente
   no cadastro de cada administrador (ver `docs/REGRAS-DE-NEGOCIO.md` → T-05, `RN-PERM-005`).
 - `permissions` é um objeto com um booleano por funcionalidade — sem granularidade de ação:
-  `{identity, menu, notices, quick_access, approvals, audit_logs}`. A sessão
+  `{identity, menu, notices, quick_access, organograma, approvals, audit_logs}`. A sessão
   (`GET /api/session`, `POST /api/login`) devolve isso já resolvido em `user.effective_permissions`,
   para o frontend decidir o que exibir sem reimplementar a lógica de resolução.
 - `requirePermission(db, area)` é o portão central de autorização para as funcionalidades

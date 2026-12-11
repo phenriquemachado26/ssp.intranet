@@ -17,12 +17,14 @@ para o modelo de sessão e suas limitações de segurança.
 - `admin.html`: autenticação e criação de solicitação de acesso.
 - `painel.html`: visão geral e módulo Cadastro de Usuários.
 - `avisos.html`: lista pública de todos os avisos ativos.
-- `organograma.html`: espaço reservado para o organograma institucional (conteúdo real a definir).
+- `organograma.html`: espaço reservado para o organograma institucional (conteúdo público ainda a
+  definir — o CRUD de montagem já existe no painel, ver `#organograma-view`).
 
 ## Persistência e segurança
 
 - `localStorage["sspIntranetDb"]`: usuários, solicitações, perfis visuais, `change_control`,
-  `pending_changes`, `menu_items`, `notices` — mesmo modelo de dados do antigo SQLite, agora em JSON.
+  `pending_changes`, `menu_items`, `notices`, `organograma_items` — mesmo modelo de dados do antigo
+  SQLite, agora em JSON.
 - `localStorage["sspIntranetSession"]`: sessão ativa (token conceitual embutido no próprio objeto,
   já que não há servidor para emitir cookie), expira em oito horas.
 - Tanto a reordenação por arraste quanto a edição manual da ordem de um item (menu e avisos)
@@ -50,7 +52,7 @@ para o modelo de sessão e suas limitações de segurança.
   `images_banner/` dinamicamente — precisa ser atualizado manualmente a cada novo arquivo.
 - Perfis e Permissões (ver `docs/REGRAS-DE-NEGOCIO.md` → T-05/`RN-PERM-005`): **não é uma entidade
   própria** — cada administrador não-Master tem seu campo `users.permissions`, um booleano por
-  funcionalidade (`identity`/`menu`/`notices`/`quick_access`/`approvals`/`audit_logs`, sem
+  funcionalidade (`identity`/`menu`/`notices`/`quick_access`/`organograma`/`approvals`/`audit_logs`, sem
   granularidade de ação). `role:'master'` não usa `permissions` (acesso total fixo, resolvido em
   `fullPermissions()`). `effectivePermissions(user)` resolve as permissões efetivas de um usuário;
   `requirePermission(db, area)` é o portão central usado nos endpoints que dependem de permissão —
@@ -94,6 +96,10 @@ demonstração" em `admin.html` limpa tudo e reaplica a semente inicial.
 
 ## Histórico
 
+- 11/12/2026: CRUD completo do organograma no painel (`organograma_items`, nova entidade em
+  árvore/floresta via `parent_id`), com arrastar-e-soltar por nível e pré-visualização em caixas
+  conectadas. Ver `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-003..009`) e `docs/API.md`. A página
+  pública (`organograma.html`) continua sem conteúdo real.
 - 11/12/2026: nova página `organograma.html` (espaço reservado, sem conteúdo real ainda) e novo
   controle de bloqueio `change_control.organograma_page_blocked`, no mesmo padrão de
   `notices_page_blocked`. Ver `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-001..003`) e `docs/API.md`.

@@ -49,6 +49,7 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 | `E-CONTROLE`     | Controle de alterações (singleton)  | `change_control`                       |
 | `E-PENDENCIA`    | Alteração pendente            | `pending_changes`                            |
 | `E-LOG`          | Registro de auditoria (somente leitura) | `audit_logs`                       |
+| `E-ORGANOGRAMA`  | Cartão do organograma (árvore via `parent_id`) | `organograma_items`              |
 
 ## Perfis administrativos
 
@@ -70,9 +71,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   Administrador não-Master nunca aplica essas mudanças diretamente no site público.
 - **RN-PERM-005** `confirmada`: Cada Administrador não-Master tem suas próprias permissões,
   configuradas individualmente no cadastro (**T-05**, não mais um perfil nomeado e reutilizável).
-  São 6 funcionalidades, cada uma com um único toggle (liberado ou não, sem granularidade de ação):
-  Identidade Visual, Cadastro Menu, Cadastro de Avisos, Acessos Rápidos, Validações Pendentes e
-  Logs de Auditoria.
+  São 7 funcionalidades, cada uma com um único toggle (liberado ou não, sem granularidade de ação):
+  Identidade Visual, Cadastro Menu, Cadastro de Avisos, Acessos Rápidos, Organograma, Validações
+  Pendentes e Logs de Auditoria.
 - **RN-PERM-006** `confirmada`: **Cadastro de Usuários** continua de uso **exclusivo do
   Administrador Master no backend**, de forma fixa — não é uma funcionalidade configurável via
   toggle (é a própria tela onde as permissões são definidas). Isso evita que um Administrador
@@ -304,7 +305,8 @@ Administrador do Site.
   existe outro Master ativo, não é protegida por esta regra.
 - **RN-USR-008** `confirmada`: Ao escolher "Tipo de acesso" = **Administrador** no cadastro, um
   pop-up é exibido com um toggle (flag deslizante) por funcionalidade — Identidade Visual, Cadastro
-  Menu, Cadastro de Avisos, Acessos Rápidos, Validações Pendentes, Logs de Auditoria (`RN-PERM-005`).
+  Menu, Cadastro de Avisos, Acessos Rápidos, Organograma, Validações Pendentes, Logs de Auditoria
+  (`RN-PERM-005`).
   Ao escolher **Administrador Master**, nada precisa ser configurado — acesso total e fixo
   (`RN-PERM-002`). O pop-up pode ser reaberto a qualquer momento pelo botão "Configurar permissões",
   inclusive ao editar um administrador já cadastrado.
@@ -516,12 +518,53 @@ Administrador do Site.
   reconstruída a partir da ordem atual mais o trecho reordenado da página — a API exige o conjunto
   inteiro, ver `RN-AVISO-011`).
 
-## T-13 — Painel: Organograma (`painel.html` → `#organograma-view`)
+## T-13 — Painel: Organograma (`painel.html` → `#organograma-view`, `E-ORGANOGRAMA`)
 
-- **RN-ORGANOGRAMA-003** `a definir`: Item "Organograma" no menu CONTEÚDO, visível a qualquer
+- **RN-ORGANOGRAMA-003** `confirmada`: Item "Organograma" no menu CONTEÚDO, visível a qualquer
   administrador autenticado (mesmo padrão de "Cadastro de Menu" e "Cadastro de Avisos" — sem
-  `data-permission` nem `data-master-only` no item nem na view). A view atual só mostra um texto de
-  espaço reservado; não há formulário, listagem nem dado algum para configurar ainda.
+  `data-permission` nem `data-master-only` no item nem na view). Mutação (criar/editar/excluir/
+  reordenar) exige a funcionalidade "Organograma" liberada (`RN-PERM-005`) — Administrador Master
+  sempre tem; Administrador do Site só com a permissão concedida (padrão **liberado** para
+  administradores novos, mesmo grupo de Identidade Visual/Menu/Avisos/Acessos Rápidos).
+  Diferente de Menu e Avisos, Organograma **não participa** da fila "Exigir validação do Master"
+  (`RN-BLOQ-003`) nesta primeira versão — toda alteração é aplicada imediatamente, mesmo com o
+  bloqueio geral ativo e mesmo por um Administrador do Site. Pendência registrada para revisão
+  futura, já que o próprio formato do organograma ainda estava em definição.
+- **RN-ORGANOGRAMA-004** `E-ORGANOGRAMA` `confirmada`: Cada cartão tem sigla, descrição e link,
+  todos editáveis por um formulário único (criar e editar reaproveitam o mesmo pop-up). Sigla e
+  descrição são opcionais individualmente, mas **ao menos uma das duas é obrigatória**; link é
+  sempre opcional e, quando preenchido, precisa começar por `https://`, `http://`, `/` ou `#`
+  (mesma validação de URL do Menu/Acessos Rápidos, `safeUrl`).
+- **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar só fecha pelos botões "Confirmar"
+  ou "Cancelar" — sem "×", sem clique fora (nenhum pop-up deste painel fecha ao clicar fora, já é o
+  padrão de todos) e sem tecla Esc (bloqueada especificamente neste pop-up via `event
+  .preventDefault()` no evento `cancel` do `<dialog>`). "Confirmar" aplica a alteração direto, sem
+  uma segunda confirmação "tem certeza?" (diferente do padrão de Menu/Avisos/Acessos Rápidos, que
+  têm um pop-up de confirmação extra depois de "Salvar") — decisão explícita do usuário para este
+  fluxo.
+- **RN-ORGANOGRAMA-006** `E-ORGANOGRAMA` `confirmada`: Organograma é uma **floresta** (vários
+  cartões-raiz sem pai são permitidos, não só uma árvore única). Ao criar ou editar um cartão, o
+  campo "Vincular a" lista todos os outros cartões (exceto, na edição, o próprio cartão e todos os
+  seus descendentes, para não permitir um laço); escolher "Nenhum (cartão raiz)" remove o vínculo.
+  O servidor valida o mesmo laço de novo (não confia só na lista filtrada do cliente).
+- **RN-ORGANOGRAMA-007** `confirmada`: A ordem entre cartões **irmãos** (mesmo pai) é controlada
+  por arrastar-e-soltar na lista do painel, por grupo de irmãos — mesmo padrão visual/`drag-handle`
+  do Cadastro de Menu/Avisos, mas aplicado independentemente a cada nível da árvore (arrastar só
+  reordena dentro do mesmo grupo de irmãos, nunca muda o pai). Como a lista é renderizada de forma
+  aninhada (os filhos de um cartão aparecem sempre logo abaixo dele), mover um cartão na lista move
+  junto, visualmente, toda a sua descendência — sem ação adicional. Mudar o **pai** de um cartão só
+  acontece editando-o e escolhendo outro valor em "Vincular a" (nunca arrastando entre grupos).
+- **RN-ORGANOGRAMA-008** `confirmada`: Excluir um cartão que possui outros cartões vinculados a ele
+  (filhos, netos etc.) exclui **toda a descendência em cascata**, na mesma ação — o pop-up de
+  confirmação informa quantos cartões vinculados serão excluídos junto antes de aplicar. Não há
+  opção de "promover" os filhos para o avô nem de bloquear a exclusão enquanto houver filhos
+  (decisão explícita do usuário).
+- **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
+  mostra a montagem do organograma em tempo real como caixas (um quadrado por cartão, com a sigla —
+  ou o início da descrição, se não houver sigla — dentro) ligadas por linhas simples à caixa do
+  cartão do qual dependem. Representação apenas ilustrativa da hierarquia (posição, zoom e
+  alinhamento não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
+  (`RN-ORGANOGRAMA-001`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -701,6 +744,22 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, CRUD completo do organograma no painel (`#organograma-view`):
+  criar/editar/excluir cartões (sigla, descrição, link), hierarquia em cascata via "Vincular a"
+  (floresta, com prevenção de laço), arrastar-e-soltar para reordenar irmãos (filhos se movem
+  junto, por estarem aninhados na lista) e pré-visualização em caixas conectadas. Exclusão de um
+  cartão com filhos é sempre em cascata, com aviso prévio da quantidade — decisão confirmada pelo
+  usuário via pergunta direta (`AskUserQuestion`), entre cascata/promoção/bloqueio. Nova
+  permissão delegável "Organograma" (`RN-PERM-005`), liberada por padrão para administradores
+  novos; esta entidade **não** participa da fila "Exigir validação do Master" nesta versão
+  (`RN-BLOQ-003`) — pendência registrada para decisão futura. Pop-up de criar/editar só fecha por
+  "Confirmar"/"Cancelar" (Esc bloqueado), sem segunda confirmação ao salvar — por pedido explícito
+  do usuário, diferente do padrão das demais telas de conteúdo. Página pública
+  (`organograma.html`) continua sem nenhum conteúdo real, por pedido explícito ("não fazer nada
+  ainda"). Novas regras `RN-ORGANOGRAMA-004` a `RN-ORGANOGRAMA-009`; `RN-ORGANOGRAMA-003`
+  atualizada de `a definir` para `confirmada`. Nova entidade `E-ORGANOGRAMA`
+  (`organograma_items`), `SEED_VERSION` 25→26. `assets/js/mock-backend.js`, `assets/js/painel.js`,
+  `painel.html`, `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, nova página pública `organograma.html` (link "Organograma" no
   cabeçalho, logo após "Avisos") e novo item "Organograma" no menu CONTEÚDO do painel
   (`#organograma-view`) — ambos apenas espaço reservado, sem o formato do organograma em si, que

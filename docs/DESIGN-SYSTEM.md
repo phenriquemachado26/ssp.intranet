@@ -38,6 +38,17 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 - Breakpoints: `950px` para menu compacto e `620px` para layout móvel.
 - Cartões de perfil exibem miniatura do cabeçalho, cores e flag `Em uso`.
 - Confirmações usam modal com ações explícitas “Sim” e “Não”; retornos usam modal informativo.
+- Pop-ups de cadastro (Menu, Avisos, Acessos Rápidos, Perfis, Usuários) fecham por "×", clique nos
+  botões do formulário ou tecla Esc. Exceção: o pop-up de cartão do Organograma só fecha pelos
+  botões "Confirmar"/"Cancelar" do próprio formulário — sem "×" e com Esc bloqueado
+  (`dialog.addEventListener('cancel', e => e.preventDefault())`) — e "Confirmar" aplica direto,
+  sem um segundo pop-up de "tem certeza?". Decisão específica deste fluxo, não um novo padrão geral.
+- Árvore/lista arrastável com múltiplos níveis (Organograma): mesmo visual de linha com
+  `drag-handle` já usado em Menu/Avisos/Acessos Rápidos, mas agrupado por nível de hierarquia —
+  arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
+  própria área de soltar, indentada com borda à esquerda. Pré-visualização em árvore (caixas
+  ligadas por linha, só ilustrativa) usa `.org-tree`/`.org-box`, tokens de cor já existentes
+  (`--blue-2`, `--line`, `--paper`), sem cor nova.
 - Cabeçalho, rodapé, ícones de acesso, banner e tela de login usam os tokens do perfil ativo.
 - A cor do texto sobre cada cor configurável é calculada automaticamente para manter contraste quando o administrador escolher tons claros.
 - Botões sólidos, botões de contorno, links, ícones e estados `hover` usam variações calculadas da paleta. Quando uma cor configurada não contrasta com o fundo, a interface seleciona automaticamente preto institucional ou branco.
