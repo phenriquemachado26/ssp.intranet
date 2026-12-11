@@ -558,7 +558,9 @@ Administrador do Site.
   reordena dentro do mesmo grupo de irmãos, nunca muda o pai). Como a lista é renderizada de forma
   aninhada (os filhos de um cartão aparecem sempre logo abaixo dele), mover um cartão na lista move
   junto, visualmente, toda a sua descendência — sem ação adicional. Mudar o **pai** de um cartão só
-  acontece editando-o e escolhendo outro valor em "Vincular a" (nunca arrastando entre grupos).
+  acontece editando-o e escolhendo outro valor em "Vincular a" (nunca arrastando entre grupos). O
+  cartão sendo arrastado é destacado (fundo e barras de borda na cor de destaque do perfil visual
+  ativo), mesmo destaque já usado por Cadastro de Menu/Avisos ao arrastar uma linha.
 - **RN-ORGANOGRAMA-008** `confirmada`: Excluir um cartão que possui outros cartões vinculados a ele
   (filhos, netos etc.) exclui **toda a descendência em cascata**, na mesma ação — o pop-up de
   confirmação informa quantos cartões vinculados serão excluídos junto antes de aplicar. Não há
@@ -569,7 +571,7 @@ Administrador do Site.
   (igual ao padrão de organograma institucional tradicional, inclusive o enviado pelo usuário como
   referência): cada cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por
   linhas retas, e irmãos aparecem lado a lado na mesma linha horizontal. Com a árvore completa
-  semeada (`RN-ORGANOGRAMA-011`, 93 cartões), o resultado é bem mais largo que a tela — a área tem
+  semeada (`RN-ORGANOGRAMA-011`, 85 cartões), o resultado é bem mais largo que a tela — a área tem
   rolagem horizontal própria. Cada caixa contém **apenas o ID em cascata** do cartão (ver
   `RN-ORGANOGRAMA-012`); passar o mouse sobre a caixa mostra sigla e descrição juntos (quando ambas
   existirem) via tooltip nativo do navegador. Representação apenas ilustrativa da hierarquia (zoom e
@@ -583,12 +585,16 @@ Administrador do Site.
   carregamento da tela nasce expandido (só entra no controle de recolhido quando o usuário clica
   para recolhê-lo).
 - **RN-ORGANOGRAMA-011** `⚠ inferida` `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
-  completa da SSP-SP (93 cartões), a partir de uma imagem de organograma fornecida pelo usuário.
-  Como a transcrição da imagem para texto foi manual (sem fonte em texto puro), nomes, siglas e
-  vínculos de hierarquia **aguardam conferência do usuário** antes de poder ser tratados como dado
-  confiável — podem conter erro de leitura. Ver pendência detalhada em `docs/Progresso.md`
-  (entrada de 11/12/2026). Semeado apenas quando o Organograma está vazio (não sobrescreve cartões
-  que o usuário já tenha criado/editado manualmente); `SEED_VERSION` 26→27.
+  da SSP-SP (85 cartões, todos sob a raiz única "Secretaria da Segurança Pública"), a partir de uma
+  imagem de organograma fornecida pelo usuário. Como a transcrição da imagem para texto foi manual
+  (sem fonte em texto puro), nomes, siglas e vínculos de hierarquia **aguardam conferência do
+  usuário** antes de poder ser tratados como dado confiável — podem conter erro de leitura. Ver
+  pendência detalhada em `docs/Progresso.md` (entrada de 11/12/2026). Semeado apenas quando o
+  Organograma está vazio (não sobrescreve cartões que o usuário já tenha criado/editado
+  manualmente); `SEED_VERSION` 26→27. Os cartões-raiz de categoria "Autarquia"/"Fundos"/"Grupos",
+  presentes na imagem original à parte da Secretaria (8 cartões ao todo, contando filhos), foram
+  **removidos** do seed a pedido do usuário (`SEED_VERSION` 27→28, com upgrade que também remove
+  esses cartões de bancos já semeados antes dessa mudança).
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
@@ -600,7 +606,7 @@ Administrador do Site.
   (2) no campo "Vincular a" do pop-up de criar/editar, antes do nome de cada cartão candidato a pai;
   (3) sozinho, sem sigla nem descrição, dentro de cada caixa da pré-visualização
   (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo com a árvore
-  completa semeada (`RN-ORGANOGRAMA-011`, 93 cartões).
+  completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -780,6 +786,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, três ajustes no organograma: (1) removidos os cartões-raiz de
+  categoria "Autarquia", "Fundos" e "Grupos" (8 cartões ao todo) do seed — `RN-ORGANOGRAMA-011`
+  atualizada (93→85 cartões), `SEED_VERSION` 27→28, com upgrade que remove esses cartões também de
+  bancos já semeados antes dessa mudança; (2) espaçamento horizontal entre caixas da
+  pré-visualização reduzido (`RN-ORGANOGRAMA-009`); (3) cartão sendo arrastado na lista do painel
+  passou a ser destacado, mesmo padrão visual já usado em Cadastro de Menu/Avisos
+  (`RN-ORGANOGRAMA-007` ampliada). `assets/js/mock-backend.js`, `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, dois ajustes finais no organograma: (1) layout da
   pré-visualização retomado e refeito para horizontal, de cima para baixo, com pai centralizado
   acima dos filhos (`RN-ORGANOGRAMA-009` reescrita) — pendência deixada na entrada anterior; (2)

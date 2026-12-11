@@ -432,9 +432,9 @@
   // usuário como imagem de organograma. Transcrição manual da imagem para texto — nomes, siglas e
   // hierarquia têm risco de pequenos erros de leitura e aguardam conferência do usuário (pendência
   // registrada em docs/Progresso.md). `key`/`parent` só existem aqui para montar a árvore no seed;
-  // viram `id`/`parent_id` numéricos reais em `buildDemoOrganogramaItems()`. "Autarquia", "Fundos"
-  // e "Grupos" são cartões-raiz próprios (categorias do organograma, não subordinados à Secretaria
-  // na imagem original).
+  // viram `id`/`parent_id` numéricos reais em `buildDemoOrganogramaItems()`. Os cartões-raiz de
+  // categoria "Autarquia"/"Fundos"/"Grupos" (presentes na imagem original, à parte da Secretaria)
+  // foram removidos a pedido do usuário — ver upgrade de remoção em `reconcileSeed()`.
   const DEMO_ORGANOGRAMA_SEED = [
     { key: 'ssp', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
 
@@ -549,24 +549,13 @@
     { key: 'ciapc', sigla: '', descricao: 'Coordenadoria de Identificação e Avaliação de Problemas Criminais', parent: 'dipsp' },
     { key: 'cfpsp', sigla: '', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', parent: 'dipsp' },
     { key: 'cipsp', sigla: '', descricao: 'Coordenadoria de Implementação de Políticas de Segurança Pública', parent: 'dipsp' },
-
-    { key: 'autarquia', sigla: '', descricao: 'Autarquia', parent: null },
-    { key: 'cbpm', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar (Lei 452/74)', parent: 'autarquia' },
-
-    { key: 'fundos', sigla: '', descricao: 'Fundos', parent: null },
-    { key: 'fundesp', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública (Lei 17.218/2019)', parent: 'fundos' },
-    { key: 'fisp', sigla: 'FISP', descricao: 'Fundo de Incentivo à Segurança Pública (Lei 10.328/1999)', parent: 'fundos' },
-
-    { key: 'grupos', sigla: '', descricao: 'Grupos', parent: null },
-    { key: 'gspofp', sigla: 'GSPOFP', descricao: 'Grupo Setorial de Planejamento, Orçamento e Finanças Públicas', parent: 'grupos' },
-    { key: 'gstd_tic', sigla: 'GSTD-TIC', descricao: 'Grupo Setorial de Transformação Digital e Tecnologia da Informação e Comunicação', parent: 'grupos' },
   ];
 
   // Incrementar sempre que DEMO_ACCOUNTS/DEMO_ACCESS_REQUESTS/DEMO_EXTRA_PROFILES/
   // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
   // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
   // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 27;
+  const SEED_VERSION = 28;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -906,6 +895,19 @@
     // versão anterior, ou nunca populada) ganha a estrutura institucional completa fornecida pelo
     // usuário como imagem — transcrição manual, pendente de conferência (ver docs/Progresso.md).
     if (!db.organograma_items.length) db.organograma_items = buildDemoOrganogramaItems();
+    // Upgrade: remove os cartões-raiz de categoria "Autarquia"/"Fundos"/"Grupos" (e toda a
+    // descendência deles) de um banco já semeado antes desta mudança — a pedido do usuário, não
+    // fazem mais parte do organograma. Sem efeito em bancos semeados só depois desta versão, já
+    // que `DEMO_ORGANOGRAMA_SEED` não os contém mais.
+    const removedOrganogramaRoots = new Set(['Autarquia', 'Fundos', 'Grupos']);
+    const removedOrganogramaIds = db.organograma_items
+      .filter((i) => i.parent_id == null && removedOrganogramaRoots.has(i.descricao))
+      .map((i) => i.id);
+    if (removedOrganogramaIds.length) {
+      const removeIds = new Set(removedOrganogramaIds);
+      removedOrganogramaIds.forEach((id) => organogramaDescendantIds(db, id).forEach((d) => removeIds.add(d)));
+      db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));
+    }
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,

@@ -1184,3 +1184,42 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
 - **Security Specialist**: n/a — nenhuma superfície nova; o texto digitado no campo "Vincular a"
   nunca é usado diretamente (é só resolvido para um id numérico já existente via mapa local, ou
   rejeitado), não é interpolado em HTML nem enviado cru ao servidor.
+
+## 11/12/2026 — Remove Autarquia/Fundos/Grupos, aproxima cartões na prévia, destaca item arrastado
+
+Três pedidos pontuais do usuário na mesma sessão:
+
+1. **"Exclua do protótipo os itens 2.0, 3.0 e 4.0"**: os 3 cartões-raiz de categoria
+   ("Autarquia", "Fundos", "Grupos", mais os 5 filhos deles — 8 cartões ao todo) foram removidos de
+   `DEMO_ORGANOGRAMA_SEED` (`assets/js/mock-backend.js`). Como o organograma já havia sido semeado
+   na sessão anterior (banco não está mais vazio), só tirar do array de seed não bastaria para quem
+   já tinha os dados salvos — adicionado um passo de upgrade em `reconcileSeed()` que remove, em
+   cascata, qualquer cartão-raiz chamado exatamente "Autarquia"/"Fundos"/"Grupos" de um banco já
+   semeado antes desta mudança. `SEED_VERSION` 27→28. Total de cartões semeados: 93→85.
+2. **"Na prévia, aproximar um pouco mais os cartões"**: `padding` horizontal de cada `<li>` do
+   `.org-tree` reduzido de `10px` para `5px` (metade), deixando as caixas mais próximas sem
+   encostar.
+3. **"Ao mover um item de local, destacar, conforme padrão já atualizado"**: o cartão sendo
+   arrastado na lista do painel não tinha nenhum destaque próprio (só os demais cartões ganhavam um
+   leve tom de fundo durante o arraste). Adicionado `[data-organograma-row].dragging>.organograma-row`
+   em `assets/css/styles.css`, reaproveitando exatamente o mesmo destaque já usado em Cadastro de
+   Menu/Avisos ao arrastar uma linha (fundo na cor de destaque do perfil visual ativo + barras na
+   borda superior/inferior) — não inventei um destaque novo, copiei o already-padrão existente.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` (sintaxe OK); chaves do CSS
+  balanceadas. Verificação visual real com Playwright: (1) `GET /api/organograma` num banco
+  recém-semeado (`SEED_VERSION` 28) retorna 85 itens, com uma única raiz ("Secretaria da Segurança
+  Pública") — confirmando que Autarquia/Fundos/Grupos não aparecem mais; (2) screenshot da prévia
+  mostra as caixas visivelmente mais próximas, sem sobreposição nem quebra incorreta de linha; (3)
+  simulado o estado "arrastando" via `classList.add('dragging')` num cartão real da lista e
+  capturado screenshot: o cartão exibe o destaque esperado (cor de destaque do perfil ativo — no
+  caso, "Governo Tarcísio", então aparece em tom avermelhado, não dourado; é a mesma variável de
+  tema que Menu/Avisos usam, então o comportamento é consistente, só a cor muda com o perfil ativo).
+- **Validator**: autovalidação — remoção do seed segue o mesmo padrão já usado para
+  `buildDemoAuditLogs()`/reconciliação de outras entidades (upgrade idempotente, não mexe em dado
+  que o usuário tenha customizado além do que já existia); destaque de arraste reaproveita variável
+  de tema já usada por Menu/Avisos (`--gold`/`--detail-on-light`), não cria token novo.
+- **Security Specialist**: n/a — nenhuma mudança de autorização, endpoint ou dado sensível; é
+  remoção de conteúdo de demonstração e dois ajustes visuais.
