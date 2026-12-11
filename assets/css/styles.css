@@ -136,9 +136,19 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 #organograma-tree-wrap>.org-tree>li{padding-top:0}
 #organograma-tree-wrap>.org-tree>li::before,#organograma-tree-wrap>.org-tree>li::after{display:none}
 .org-box{display:inline-block;min-width:44px;padding:7px 10px;color:#1a1a1a;text-align:center;background:var(--paper);border:2px solid var(--blue-2);border-radius:8px;font:700 12px "Courier New",monospace;white-space:nowrap}
+.org-children-wrap{position:relative}
+.org-children-wrap::before{content:'';position:absolute;top:0;left:50%;width:0;height:20px;border-left:2px solid var(--line)}
+.org-lateral{--org-lateral-col:140px;position:relative;display:flex;flex-direction:column;gap:14px;width:calc(var(--org-lateral-col)*2 + 28px);margin:0 auto;padding-top:20px}
+.org-lateral::before{content:'';position:absolute;top:0;bottom:-20px;left:50%;width:0;border-left:2px solid var(--line)}
+.org-lateral-row{position:relative;display:grid;grid-template-columns:var(--org-lateral-col) 28px var(--org-lateral-col);align-items:center}
+.org-lateral-row::after{content:'';grid-column:2;height:2px;background:var(--line)}
+.org-lateral-row.side-left>*{grid-column:1;justify-self:end}
+.org-lateral-row.side-right>*{grid-column:3;justify-self:start}
+#organograma-preview .org-lateral{--org-lateral-col:70px}
 .organograma-page{min-height:65vh;padding:48px 0 70px}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
-.organograma-heading>p:last-of-type{color:var(--muted)}
+.organograma-heading h1{margin-bottom:6px}
+.organograma-heading>p:last-of-type{margin-bottom:0;color:var(--muted)}
 .organograma-search{max-width:420px;margin:18px auto 0}
 .organograma-search input{width:100%;height:48px;padding:0 18px 0 46px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 16px center;background-size:18px;border:1px solid var(--line);border-radius:10px}
 .organograma-tree-wrap{overflow-x:auto;padding:10px 12px 40px}

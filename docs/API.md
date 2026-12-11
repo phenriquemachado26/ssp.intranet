@@ -28,9 +28,10 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
 - `GET /api/footer-settings` → `200 {settings}` (endereço, contato e redes sociais do rodapé; público, sem autenticação).
 - `GET /api/notices` → `200 {notices}` (somente ativos se não autenticado; inclui `banner_resolved`).
 - `GET /api/organograma` → `200 {items}` — todos os cartões (`{id, sigla, descricao, link, color,
-  parent_id, display_order, created_at}`), sem filtro de autenticação (mesmo padrão de `/api/menu`).
-  `color` é um hex da paleta fixa `ORGANOGRAMA_COLORS` (15 valores). Consumida tanto pelo painel
-  quanto pela página pública (`organograma.html`, `RN-ORGANOGRAMA-001`).
+  layout, parent_id, display_order, created_at}`), sem filtro de autenticação (mesmo padrão de
+  `/api/menu`). `color` é um hex da paleta fixa `ORGANOGRAMA_COLORS` (15 valores). `layout` é
+  `"arvore"` ou `"lateral"` (ver `RN-ORGANOGRAMA-018`). Consumida tanto pelo painel quanto pela
+  página pública (`organograma.html`, `RN-ORGANOGRAMA-001`).
 - `POST /api/access-requests` — `{name, cpf, email, unit}` → `201 {message}` ou `400 {error}`.
 
 ## Administrativo (requer sessão)
@@ -61,8 +62,10 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   (diferente de menu/avisos/acessos rápidos — pendência registrada para revisão futura). `POST`/
   `PUT` exigem sigla ou descrição não vazia; `link`, se enviado, passa pela mesma validação de URL
   do menu (`safeUrl`); `color`, se enviado, precisa ser um dos 15 valores de `ORGANOGRAMA_COLORS` —
-  ausente ou inválido cai para a cor neutra, nunca rejeita o cadastro; `parent_id` deve apontar para
-  um cartão existente e não pode criar um laço (um cartão não pode virar pai de si mesmo nem de um
+  ausente ou inválido cai para a cor neutra, nunca rejeita o cadastro; `layout` diferente de
+  `"lateral"` (incluindo ausente/inválido) cai para `"arvore"`, nunca rejeita o cadastro; `parent_id`
+  deve apontar para um cartão existente e não pode criar um laço (um cartão não pode virar pai de si
+  mesmo nem de um
   de seus próprios descendentes — `400` nos dois casos). `PUT /api/organograma/reorder` recebe
   `{parent_id, ids}` e reordena só os irmãos
   daquele `parent_id` (grupo), não a lista inteira. `DELETE` remove o cartão **e toda a sua

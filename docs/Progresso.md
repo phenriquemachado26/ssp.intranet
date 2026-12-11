@@ -1281,3 +1281,84 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/
   arbitrário vindo do cliente — mitiga injeção via atributo `style`); `sigla`/`descricao`/tooltip
   continuam escapados (`escapeHtml`/`escapeOrg`) antes de ir para o HTML; link externo usa
   `rel="noopener noreferrer"`. Nenhuma mudança de autenticação, autorização ou dado sensível.
+
+## 11/12/2026 — Três ajustes visuais na página pública do organograma
+
+A pedido do usuário, três correções rápidas, cada uma após o usuário apontar o problema visual:
+
+1. **Ícone de busca enorme**: `.organograma-search input` ficou sem `background-size` ao copiar o
+   padrão de `.notices-search input` (que já tinha `background-size:18px`) — sem isso, o SVG inline
+   renderiza no tamanho intrínseco (bem maior que o esperado). Adicionado `background-size:18px`.
+2. **Cartões desalinhados com as linhas que os ligam**: `.org-card` usava `display:flex`
+   (block-level), que não responde ao `text-align:center` que `.org-tree li` usa para centralizar a
+   caixa quando o `<li>` fica mais largo que o cartão (acontece sempre que o cartão tem mais de um
+   filho — o `<li>` cresce para caber toda a fileira de filhos). Trocado para `display:inline-flex`
+   (inline-level, responde a `text-align`) — mesmo comportamento que `.org-box` do painel
+   (`inline-block`) já tinha, sem que eu tivesse percebido a diferença de `display` ao criar
+   `.org-card` numa tarefa anterior.
+3. **Reduzir fonte e tamanho dos cartões**: largura 182px→140px, altura mínima 92px→68px, sigla
+   13px→10px, descrição 11px→8.5px — mantendo o tamanho padronizado entre todos os cartões
+   (`RN-ORGANOGRAMA-015`), só reduzindo a dimensão fixa.
+
+Arquivos alterados: `assets/css/styles.css` (as três correções, em commits separados a pedido do
+fluxo da conversa).
+
+- **Tester** (eu mesmo): chaves do CSS balanceadas após cada edição; verificação visual real com
+  Playwright/Chromium headless confirmando, em cada caso, o problema resolvido (ícone no tamanho
+  correto; cartão com filhos centralizado sobre a linha de conexão; árvore inteira mais compacta
+  mantendo cartões do mesmo tamanho mesmo com texto longo).
+- **Validator**: autovalidação — nenhuma das três mudanças altera comportamento/regra de negócio,
+  são correções de CSS puramente visuais; nenhuma nova regra em `docs/REGRAS-DE-NEGOCIO.md`
+  necessária (`RN-ORGANOGRAMA-014/015` já descreviam o resultado esperado, só não estava
+  implementado corretamente).
+- **Security Specialist**: n/a — mudança restrita a CSS, sem dado, endpoint ou autenticação
+  envolvidos.
+
+## 11/12/2026 — Modo de exibição "lista lateral" (experimental) + remove olho "Institucional"
+
+A pedido do usuário, que pediu antes uma sugestão de como resolver visualmente "alguns filhos sem
+filhos próprios, exibidos abaixo do pai alternando um de cada lado" (com uma imagem de referência),
+e depois pediu para implementar essa sugestão "para testarmos e vermos como fica":
+
+1. **Novo campo `layout` por cartão** (`"arvore"` padrão ou `"lateral"`), escolhido num seletor no
+   pop-up de criar/editar do painel. `POST`/`PUT` validam (`layout` diferente de `"lateral"` cai
+   para `"arvore"`, nunca rejeita o cadastro). `SEED_VERSION` 29→30, com upgrade de backfill
+   `layout:"arvore"` para cartões já semeados.
+2. **Renderização dividida por grupo de irmãos**: cartões `arvore` continuam na fileira horizontal
+   de sempre; cartões `lateral` **sem filhos** saem dessa fileira e formam uma lista vertical abaixo
+   do cartão-pai, um por linha, alternando lado esquerda/direita automaticamente pela ordem entre
+   eles (não há escolha manual de lado), ligados a um tronco vertical comum que continua a partir do
+   pai — e, se o mesmo pai também tiver cartões `arvore`, a árvore horizontal continua abaixo da
+   lista lateral, no mesmo tronco. Reaproveitado tanto na pré-visualização do painel (`.org-box`)
+   quanto na página pública (`.org-card`), via uma função de divisão (lateral vs. árvore) duplicada
+   nos dois arquivos, no mesmo padrão já usado para o restante da renderização da árvore.
+3. **Removido o olho "Institucional"** acima do título da página pública e reduzido o espaço entre o
+   título "Organograma" e o subtítulo (`margin-bottom` do `h1` e do parágrafo seguinte).
+
+Novas regras `RN-ORGANOGRAMA-018`, `RN-ORGANOGRAMA-019` — marcadas `⚠ inferida`, já que o próprio
+usuário tratou isso como experimental ("para testarmos e vermos como fica"), não como decisão
+definitiva. `RN-ORGANOGRAMA-001` ajustada (removida menção ao olho "Institucional").
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/js/organograma.js`,
+`painel.html`, `organograma.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/API.md`.
+
+- **Tester** (eu mesmo): `node --check` nos três arquivos JS (OK); chaves do CSS balanceadas.
+  Verificação funcional real com Playwright (Chromium headless), marcando 5 cartões reais (filhos
+  diretos de "Secretaria da Segurança Pública") como `lateral` via API e via um clique real no
+  seletor do painel: (1) pré-visualização do painel mostra a lista lateral alternando
+  esquerda/direita corretamente, com o tronco vertical contínuo do cartão-pai até a última linha
+  (conferido por coordenadas DOM — sem gap real; um "buraco" aparente num recorte de tela era só o
+  espaço vazio natural de um galho muito mais largo que os outros, não relacionado a esta mudança);
+  (2) a árvore horizontal dos cartões que permaneceram `arvore` continua funcionando sem gap depois
+  da lista lateral; (3) página pública mostra o mesmo resultado, com os cartões maiores/coloridos;
+  (4) texto "Institucional" removido do HTML, espaçamento do cabeçalho visivelmente mais compacto.
+  Nenhum erro de console/página nas sessões testadas.
+- **Validator**: autovalidação — divisão lateral/árvore reaproveita a recursão e as funções de
+  cartão (`organogramaBoxHtml`/`organogramaCardHtml`) já existentes, sem duplicar a lógica de
+  escape/tooltip; CSS nova (`.org-children-wrap`, `.org-lateral`, `.org-lateral-row`) usa variável
+  (`--org-lateral-col`) para o painel e a página pública compartilharem a mesma estrutura com
+  tamanhos de coluna diferentes, em vez de duplicar regras.
+- **Security Specialist**: n/a — `layout` é só mais um valor validado contra allowlist (`"arvore"`
+  ou `"lateral"`) no mesmo padrão de `color`; nenhuma mudança de autenticação, autorização ou dado
+  sensível.

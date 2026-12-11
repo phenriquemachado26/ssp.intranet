@@ -77,6 +77,17 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   esmaece os demais (`.is-searching .org-card:not(.is-match)`), porque esconder quebraria a
   estrutura visual da árvore. Candidato a reaproveitar em qualquer busca sobre uma estrutura
   hierárquica/visual que não deva ser desmontada pelo filtro.
+- Lista lateral alternada para filhos sem filhos (Organograma, experimental): alternativa ao
+  layout de árvore horizontal (`.org-tree`) quando um cartão tem vários filhos-folha e o pai quer
+  destacá-los como uma coluna lateral em vez de uma fileira larga — `.org-children-wrap` divide os
+  filhos de um pai em dois grupos (árvore / lateral) e renderiza a lista lateral
+  (`.org-lateral`/`.org-lateral-row`) com um tronco vertical único, alternando lado
+  esquerda/direita pela ordem (sem escolha manual de lado). Usa uma variável CSS
+  (`--org-lateral-col`) para o painel (cartões pequenos, `.org-box`) e a página pública (cartões
+  grandes, `.org-card`) compartilharem a mesma estrutura com larguras de coluna diferentes, em vez
+  de duplicar a regra de grid. Candidato a reaproveitar em qualquer árvore/hierarquia onde um nó
+  tiver uma mistura de filhos "de linha" (com sub-árvore) e filhos "de staff" (sem filhos, que
+  fariam a fileira horizontal ficar excessivamente larga).
 - Cabeçalho, rodapé, ícones de acesso, banner e tela de login usam os tokens do perfil ativo.
 - A cor do texto sobre cada cor configurável é calculada automaticamente para manter contraste quando o administrador escolher tons claros.
 - Botões sólidos, botões de contorno, links, ícones e estados `hover` usam variações calculadas da paleta. Quando uma cor configurada não contrasta com o fundo, a interface seleciona automaticamente preto institucional ou branco.

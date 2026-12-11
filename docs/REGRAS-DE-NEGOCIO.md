@@ -199,9 +199,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 ## T-12 — Portal: Organograma (`organograma.html`)
 
 - **RN-ORGANOGRAMA-001** `confirmada`: A página exibe o organograma institucional completo
-  (`GET /api/organograma`), num título/descrição estruturados no topo ("Institucional" / "Organograma"
-  / subtítulo) seguidos da árvore de cartões propriamente dita. Revoga o texto de espaço reservado
-  original ("O organograma institucional ainda está sendo preparado...").
+  (`GET /api/organograma`), num título/descrição estruturados no topo ("Organograma" / subtítulo,
+  sem olho editorial acima do título) seguidos da árvore de cartões propriamente dita. Revoga o
+  texto de espaço reservado original ("O organograma institucional ainda está sendo preparado...").
 - **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
   de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
   para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
@@ -227,6 +227,25 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   **destaca** visualmente o(s) cartão(ões) correspondente(s) (contorno de destaque) e esmaece os
   demais enquanto houver termo digitado, rolando a tela até o primeiro resultado. Campo vazio volta
   todos os cartões ao estado normal.
+- **RN-ORGANOGRAMA-018** `⚠ inferida` `E-ORGANOGRAMA`: Todo cartão tem um **modo de exibição**
+  (`layout`: `arvore` ou `lateral`), escolhido no cadastro/edição no painel (seletor com duas
+  opções, padrão "Na árvore"). O modo `lateral` só tem efeito em cartões **sem filhos** — se um
+  cartão marcado `lateral` ganhar um filho depois (passa a ter descendência), ele volta a ser
+  tratado como `arvore` na renderização, sem precisar editar o cartão para desmarcar; a UI não
+  bloqueia a escolha de `lateral` num cartão que já tem filhos, só não produz efeito visual
+  enquanto ele tiver. `POST`/`PUT` validam o valor (`lateral` ou cai para `arvore`, nunca rejeita o
+  cadastro). Pendência: regra implementada a pedido do usuário para **testar o resultado visual**
+  (ver `docs/Progresso.md`, entrada mais recente) — ainda não confirmada como definitiva.
+- **RN-ORGANOGRAMA-019** `⚠ inferida` `E-ORGANOGRAMA`: Dentro de um mesmo grupo de irmãos, os
+  cartões `arvore` continuam na fileira horizontal padrão (`RN-ORGANOGRAMA-009`); os cartões
+  `lateral` saem dessa fileira e formam uma **lista vertical abaixo do pai**, um cartão por linha,
+  **alternando automaticamente** de lado (esquerda/direita) conforme a ordem entre eles — o primeiro
+  cartão `lateral` do grupo fica à esquerda, o segundo à direita, o terceiro à esquerda, e assim por
+  diante; não há escolha manual de lado. Cada linha se liga a um tronco vertical central comum, que
+  continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore horizontal
+  continua abaixo da lista lateral, no mesmo tronco. Aplicado tanto na pré-visualização do painel
+  quanto na página pública. Pendência: mesma do item acima — comportamento ainda em teste visual
+  com o usuário.
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -827,6 +846,17 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário (experimental, para testar o resultado visual), novo modo de
+  exibição por cartão — "Na árvore" (padrão, inalterado) ou "Na lista lateral do pai" (só com
+  efeito em cartão sem filhos): cartões `lateral` saem da fileira horizontal de irmãos e formam uma
+  lista vertical abaixo do pai, alternando lado esquerda/direita automaticamente, ligada a um tronco
+  vertical comum — reaproveitado tanto na pré-visualização do painel quanto na página pública.
+  Também a pedido, removido o olho editorial "Institucional" acima do título da página pública e
+  reduzido o espaço entre o título e o subtítulo. Novo campo `layout` em `organograma_items`
+  (`SEED_VERSION` 29→30, upgrade de backfill `arvore` para bancos já semeados). Novas regras
+  `RN-ORGANOGRAMA-018`, `RN-ORGANOGRAMA-019` (`⚠ inferida`, pendente de confirmação do usuário após
+  o teste visual); `RN-ORGANOGRAMA-001` ajustada. `assets/js/mock-backend.js`, `assets/js/painel.js`,
+  `assets/js/organograma.js`, `painel.html`, `organograma.html`, `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, página pública `organograma.html` reconstruída por completo,
   substituindo o espaço reservado: layout moderno em largura inteira (margens laterais reduzidas, só
   o título/busca centralizados), árvore horizontal reaproveitando o layout/conectores já usados na

@@ -599,7 +599,7 @@
   // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
   // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
   // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 29;
+  const SEED_VERSION = 30;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -969,6 +969,11 @@
     db.organograma_items.forEach((i) => {
       if (!i.color) i.color = organogramaSeedColor(i.descricao);
     });
+    // Upgrade: cartões do Organograma sem campo `layout` (banco semeado antes do modo de exibição
+    // "lista lateral" existir) ganham o padrão "arvore" — comportamento idêntico ao que já tinham.
+    db.organograma_items.forEach((i) => {
+      if (!i.layout) i.layout = 'arvore';
+    });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
@@ -993,7 +998,7 @@
       orderBySiblingGroup.set(parentId, order);
       return {
         id: index + 1, sigla: node.sigla, descricao: node.descricao, link: '',
-        color: organogramaSeedColor(node.descricao),
+        color: organogramaSeedColor(node.descricao), layout: 'arvore',
         parent_id: parentId, display_order: order, created_at: nowStamp(),
       };
     });
@@ -1531,10 +1536,11 @@
       const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
       if (parentId !== null && !db.organograma_items.some((i) => i.id === parentId)) return [400, { error: 'Cartão pai não encontrado.' }];
       const color = ORGANOGRAMA_COLORS.some((c) => c.value === data.color) ? data.color : ORGANOGRAMA_DEFAULT_COLOR;
+      const layout = data.layout === 'lateral' ? 'lateral' : 'arvore';
       const siblings = db.organograma_items.filter((i) => (i.parent_id ?? null) === parentId);
       const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       db.organograma_items.push({
-        id: nextId(db, 'organograma_items'), sigla, descricao, link, color, parent_id: parentId,
+        id: nextId(db, 'organograma_items'), sigla, descricao, link, color, layout, parent_id: parentId,
         display_order: order, created_at: nowStamp(),
       });
       return [201, { message: 'Cartão do organograma criado.' }];
@@ -1656,12 +1662,13 @@
         if (organogramaWouldCycle(db, id, parentId)) return [400, { error: 'Não é possível vincular um cartão a ele mesmo ou a um de seus próprios vinculados.' }];
       }
       const color = ORGANOGRAMA_COLORS.some((c) => c.value === data.color) ? data.color : ORGANOGRAMA_DEFAULT_COLOR;
+      const layout = data.layout === 'lateral' ? 'lateral' : 'arvore';
       const oldParentId = item.parent_id ?? null;
       if (oldParentId !== parentId) {
         const siblings = db.organograma_items.filter((i) => i.id !== id && (i.parent_id ?? null) === parentId);
         item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       }
-      Object.assign(item, { sigla, descricao, link, color, parent_id: parentId });
+      Object.assign(item, { sigla, descricao, link, color, layout, parent_id: parentId });
       return [200, { message: 'Cartão atualizado.' }];
     }
 

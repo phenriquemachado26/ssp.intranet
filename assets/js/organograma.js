@@ -15,15 +15,20 @@ function organogramaCardHtml(item){
   return `<${tag} class="org-card" data-organograma-search="${searchKey}" style="${style}" title="${escapeOrg(tooltip)}"${linkAttrs}>${sigla}${descricao}</${tag}>`;
 }
 
-function organogramaTreeHtml(parentId){
+function organogramaChildrenWrapHtml(parentId){
   const children=organogramaChildren(parentId);
   if(!children.length) return '';
-  return `<ul class="org-tree">${children.map(item=>`<li>${organogramaCardHtml(item)}${organogramaTreeHtml(item.id)}</li>`).join('')}</ul>`;
+  const lateral=[],tree=[];
+  children.forEach(item=>{(item.layout==='lateral'&&!organogramaChildren(item.id).length?lateral:tree).push(item)});
+  const lateralHtml=lateral.length?`<div class="org-lateral">${lateral.map((item,i)=>`<div class="org-lateral-row ${i%2===0?'side-left':'side-right'}">${organogramaCardHtml(item)}</div>`).join('')}</div>`:'';
+  const treeHtml=tree.length?`<ul class="org-tree">${tree.map(item=>`<li>${organogramaCardHtml(item)}${organogramaChildrenWrapHtml(item.id)}</li>`).join('')}</ul>`:'';
+  return `<div class="org-children-wrap">${lateralHtml}${treeHtml}</div>`;
 }
 
 function renderOrganogramaTree(){
   const wrap=document.querySelector('#organograma-tree-wrap');
-  const html=organogramaTreeHtml(null);
+  const roots=organogramaChildren(null);
+  const html=roots.length?`<ul class="org-tree">${roots.map(item=>`<li>${organogramaCardHtml(item)}${organogramaChildrenWrapHtml(item.id)}</li>`).join('')}</ul>`:'';
   wrap.innerHTML=html||'<div class="empty-state">Nenhum cartão cadastrado ainda.</div>';
 }
 
