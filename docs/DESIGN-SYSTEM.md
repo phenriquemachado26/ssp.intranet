@@ -87,7 +87,21 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   grandes, `.org-card`) compartilharem a mesma estrutura com larguras de coluna diferentes, em vez
   de duplicar a regra de grid. Candidato a reaproveitar em qualquer árvore/hierarquia onde um nó
   tiver uma mistura de filhos "de linha" (com sub-árvore) e filhos "de staff" (sem filhos, que
-  fariam a fileira horizontal ficar excessivamente larga).
+  fariam a fileira horizontal ficar excessivamente larga). Pegadinha de CSS Grid encontrada aqui:
+  quando dois itens da mesma linha têm `grid-column` explícito mas nenhum `grid-row`, o
+  auto-posicionamento "esparso" do Grid só avança a coluna — nunca retrocede. Se os itens aparecem
+  no DOM em ordem **decrescente** de coluna (ex.: item na coluna 3 antes do item na coluna 2, como
+  acontecia em `.org-lateral-row.side-right`), o segundo item não cabe mais na linha já "andada" e
+  cai sozinho numa linha implícita nova. Sempre que uma linha de grid tiver itens com `grid-column`
+  fixo e a ordem de colunas não for necessariamente crescente, fixar `grid-row` explicitamente em
+  todos eles (como em `.org-lateral-row`) em vez de confiar no auto-posicionamento.
+- Ícone de ajuda com painel de legenda (Organograma): padrão genérico para expor uma legenda
+  opcional sem ocupar espaço permanente no formulário — um botão circular pequeno (`.icon-help-btn`,
+  "?") ao lado do rótulo de um campo, que alterna (`hidden`) um painel de texto/lista logo abaixo
+  (`.organograma-color-legend`, com `aria-expanded` no botão e `aria-controls` apontando pro painel).
+  Usado para mostrar a classificação palavra-chave → cor do cartão (referência, não aplica a cor
+  automaticamente). Candidato a reaproveitar em qualquer campo cujo preenchimento se beneficie de
+  uma referência/exemplo que a maioria dos usuários não precisa ver toda vez.
 - Cabeçalho, rodapé, ícones de acesso, banner e tela de login usam os tokens do perfil ativo.
 - A cor do texto sobre cada cor configurável é calculada automaticamente para manter contraste quando o administrador escolher tons claros.
 - Botões sólidos, botões de contorno, links, ícones e estados `hover` usam variações calculadas da paleta. Quando uma cor configurada não contrasta com o fundo, a interface seleciona automaticamente preto institucional ou branco.

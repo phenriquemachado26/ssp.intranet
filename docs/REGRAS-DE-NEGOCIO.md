@@ -244,8 +244,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   diante; não há escolha manual de lado. Cada linha se liga a um tronco vertical central comum, que
   continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore horizontal
   continua abaixo da lista lateral, no mesmo tronco. Aplicado tanto na pré-visualização do painel
-  quanto na página pública. Pendência: mesma do item acima — comportamento ainda em teste visual
-  com o usuário.
+  quanto na página pública. Corrigido bug de alinhamento: no CSS Grid de cada linha lateral, o
+  conector horizontal (`::after`) caía numa segunda linha de grade implícita (ficando colado na
+  base do cartão em vez de centralizado) sempre que o cartão vinha **antes** do conector na ordem
+  das colunas — ou seja, em toda linha do lado direito (`side-right`, cartão na coluna 3, conector
+  na coluna 2); o lado esquerdo não sofria o problema, pois lá o cartão (coluna 1) já vem antes do
+  conector (coluna 2) na ordem natural. Corrigido fixando `grid-row:1` explicitamente no cartão e no
+  conector (`assets/css/styles.css`). Pendência: mesma do item acima — comportamento ainda em teste
+  visual com o usuário.
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -666,7 +672,10 @@ Administrador do Site.
   amarela, todo "Serviço..." a mesma cor marrom etc.), reproduzindo a legenda de referência fornecida
   pelo usuário; cartões sem categoria reconhecida recebem a cor neutra. Bancos já semeados antes dessa
   mudança recebem a cor por upgrade (mesma classificação), sem sobrescrever cartão que o usuário já
-  tenha editado manualmente com uma cor diferente (`SEED_VERSION` 28→29).
+  tenha editado manualmente com uma cor diferente (`SEED_VERSION` 28→29). No pop-up de criar/editar,
+  um ícone "?" ao lado do rótulo "Cor do cartão" abre/fecha um painel com a legenda completa
+  palavra-chave → cor (a mesma classificação usada no seed, acima), só como referência — não altera
+  nem força a cor escolhida pelo usuário.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -846,6 +855,16 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, três ajustes no painel/organograma. (1) Corrigido bug de
+  alinhamento da "lista lateral" (`RN-ORGANOGRAMA-019`): linhas `side-right` tinham o conector
+  horizontal colado na base do cartão em vez de centralizado, por um comportamento de
+  auto-posicionamento do CSS Grid (o conector caía numa segunda linha implícita sempre que o cartão
+  vinha antes dele na ordem das colunas) — corrigido com `grid-row:1` explícito
+  (`assets/css/styles.css`). (2) Novo ícone "?" ao lado de "Cor do cartão" no pop-up de
+  criar/editar, abrindo um painel com a legenda palavra-chave → cor usada no seed
+  (`RN-ORGANOGRAMA-013` estendida; `assets/js/painel.js`, `painel.html`, `assets/css/styles.css`).
+  (3) Espaçamento adicionado entre o seletor "Modo de exibição" e o texto de ajuda abaixo dele
+  (`painel.html`, `assets/css/styles.css`).
 - 11/12/2026: a pedido do usuário (experimental, para testar o resultado visual), novo modo de
   exibição por cartão — "Na árvore" (padrão, inalterado) ou "Na lista lateral do pai" (só com
   efeito em cartão sem filhos): cartões `lateral` saem da fileira horizontal de irmãos e formam uma

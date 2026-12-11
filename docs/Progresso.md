@@ -1362,3 +1362,59 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/
 - **Security Specialist**: n/a — `layout` é só mais um valor validado contra allowlist (`"arvore"`
   ou `"lateral"`) no mesmo padrão de `color`; nenhuma mudança de autenticação, autorização ou dado
   sensível.
+
+## 11/12/2026 — Corrige alinhamento da lista lateral, legenda de cores por palavra-chave e espaçamento do modo de exibição
+
+A pedido do usuário, três ajustes no Organograma, depois do feedback visual sobre a feature
+experimental de "lista lateral" implementada na entrada anterior:
+
+1. **Bug de alinhamento corrigido**: cartões em modo `lateral` do lado direito (`side-right`) tinham
+   o conector horizontal ligado perto da **base** do cartão em vez do centro vertical — só no lado
+   direito, o esquerdo já estava correto. Investigado com Playwright (medição de
+   `getBoundingClientRect()` + leitura de pixel da captura de tela, já que a diferença era sutil
+   demais para confirmar só visualmente) até isolar a causa: `.org-lateral-row` é um
+   `display:grid` com duas colunas de conteúdo (cartão + conector `::after`) e uma única linha
+   implícita; no DOM, o conector (coluna 2) sempre vem **depois** do cartão. Quando o cartão está na
+   coluna 1 (`side-left`), a ordem de colunas (1, depois 2) é crescente e o algoritmo de
+   auto-posicionamento do CSS Grid mantém os dois na mesma linha. Quando o cartão está na coluna 3
+   (`side-right`), a ordem fica decrescente (3, depois 2) — o posicionamento automático "esparso" do
+   Grid não retrocede para preencher uma coluna já ultrapassada na mesma linha, então o conector cai
+   sozinho numa **segunda linha implícita** de 2px, colada à base do cartão. Corrigido fixando
+   `grid-row:1` explicitamente no cartão e no conector (`assets/css/styles.css`), eliminando a
+   dependência da ordem das colunas.
+2. **Ícone de legenda de cores**: novo botão "?" ao lado do rótulo "Cor do cartão" no pop-up de
+   criar/editar, que abre/fecha um painel listando a classificação palavra-chave → cor já usada no
+   seed de demonstração (`RN-ORGANOGRAMA-013`) — ex. "Divisão (amarelo)", "Diretoria (azul)" etc.
+   Só informativo: não altera nem força a cor escolhida pelo usuário.
+3. **Espaçamento**: adicionado espaço entre o seletor "Modo de exibição" e o texto de ajuda logo
+   abaixo dele (estavam colados, por causa de uma margem negativa padrão de `.form-hint` pensada
+   para campos de texto/`textarea`, não para `select`).
+
+`RN-ORGANOGRAMA-019` anotada com a descrição da causa raiz e da correção do bug. `RN-ORGANOGRAMA-013`
+estendida com o novo ícone de legenda.
+
+Arquivos alterados: `assets/css/styles.css`, `assets/js/painel.js`, `painel.html`,
+`docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` em `assets/js/painel.js` (OK); chaves do CSS balanceadas
+  (561/561). Verificação funcional com Playwright (Chromium headless): (1) reproduzido o bug
+  original marcando 2 filhos-folha de um pai não-raiz (`Divisão de Orçamento e Finanças`) como
+  `lateral` — confirmado visualmente e por `getComputedStyle(row).gridTemplateRows` (`"68px 2px"`
+  no lado direito, contra `"68px"` no esquerdo, antes da correção); (2) após a correção, as duas
+  linhas voltam a `"68px"` (uma linha só) e o conector fica no centro vertical do cartão nos dois
+  lados, confirmado por captura de tela e por medição de pixel da linha do conector; (3) reaberto o
+  pop-up de criar/editar, clicado no ícone "?" e confirmado que a legenda abre/fecha e lista as 11
+  combinações palavra-chave/cor; (4) confirmado visualmente o espaçamento adicionado abaixo do
+  seletor "Modo de exibição". Nenhum erro de console/página nas sessões testadas (um erro de TDZ —
+  `Cannot access 'ORGANOGRAMA_COLORS' before initialization` — apareceu numa iteração intermediária,
+  por popular a legenda fora de uma função no topo do script; corrigido movendo a população para
+  dentro de `openOrganograma()`, mesmo padrão já usado para os círculos de cor).
+- **Validator**: autovalidação — a correção do bug é mínima e cirúrgica (`grid-row:1` em duas
+  regras já existentes, sem reestruturar o HTML/JS gerado); o ícone de legenda reaproveita
+  `ORGANOGRAMA_COLORS` e a mesma classificação por palavra-chave já usada em
+  `organogramaSeedColor` (mock-backend.js), sem duplicar a lista de cores — só duplica o
+  mapeamento palavra-chave→índice, que é puramente informativo/de exibição (consistente com a
+  convenção já estabelecida no projeto de pequenas tabelas de referência duplicadas por
+  script de página, ex. `PERMISSION_AREAS`).
+- **Security Specialist**: n/a — mudança client-side/CSS/texto estático, sem novo endpoint, sem
+  dado sensível, sem mudança de autenticação/autorização.
