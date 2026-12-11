@@ -119,4 +119,17 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-toggle{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:12px;line-height:1}.organograma-toggle:hover{color:var(--secondary-on-light);border-color:var(--secondary-on-light)}.organograma-toggle-spacer{flex:0 0 24px;width:24px}
 .organograma-code{flex:0 0 auto;padding:2px 7px;color:var(--secondary-on-light);background:color-mix(in srgb,var(--secondary-on-light) 10%,#fff);border-radius:6px;font:700 11px "Courier New",monospace;white-space:nowrap}
 .organograma-list{margin-top:20px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}.organograma-group{display:flex;flex-direction:column;gap:10px}.organograma-node{display:flex;flex-direction:column;gap:10px}.organograma-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}.organograma-row strong{font-size:13px}.organograma-row small{color:var(--muted);font-size:12px}.organograma-link-badge{text-decoration:none}.organograma-actions{display:flex;gap:6px;margin-left:auto}.organograma-children{margin-left:34px;padding-left:16px;border-left:2px solid var(--line)}.is-sorting [data-organograma-row]:not(.dragging){background:color-mix(in srgb,var(--navy) 2%,#fff)}
-.organograma-preview{overflow:auto;padding:24px;margin-top:20px;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}.org-tree{display:flex;flex-wrap:wrap;gap:28px;list-style:none;margin:0;padding:0}.org-tree .org-tree{margin-top:16px;margin-left:0;padding-left:18px;border-left:2px solid var(--line)}.org-tree li{position:relative;list-style:none}.org-tree li::before{content:'';position:absolute;left:-18px;top:17px;width:18px;border-top:2px solid var(--line)}#organograma-preview>.org-tree>li::before{display:none}.org-box{display:inline-block;min-width:48px;max-width:150px;padding:8px 14px;color:var(--ink);text-align:center;background:var(--paper);border:2px solid var(--blue-2);border-radius:10px;font-weight:700;font-size:13px;white-space:normal;word-break:break-word}
+.organograma-preview{overflow:auto;padding:24px;margin-top:20px;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.org-tree{display:table;width:max-content;position:relative;margin:0 auto;padding-top:20px;list-style:none}
+.org-tree li{float:left;position:relative;padding:20px 10px 0;text-align:center;list-style:none}
+.org-tree li::before,.org-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:20px;border-top:2px solid var(--line)}
+.org-tree li::after{right:auto;left:50%;border-left:2px solid var(--line)}
+.org-tree li:only-child::before,.org-tree li:only-child::after{display:none}
+.org-tree li:only-child{padding-top:0}
+.org-tree li:first-child::before,.org-tree li:last-child::after{border:0 none}
+.org-tree li:last-child::before{border-right:2px solid var(--line);border-radius:0 6px 0 0}
+.org-tree li:first-child::after{border-radius:6px 0 0 0}
+.org-tree ul::before{content:'';position:absolute;top:0;left:50%;width:0;height:20px;border-left:2px solid var(--line)}
+#organograma-preview>.org-tree>li{padding-top:0}
+#organograma-preview>.org-tree>li::before,#organograma-preview>.org-tree>li::after{display:none}
+.org-box{display:inline-block;min-width:44px;padding:7px 10px;color:var(--ink);text-align:center;background:var(--paper);border:2px solid var(--blue-2);border-radius:8px;font:700 12px "Courier New",monospace;white-space:nowrap}

@@ -46,9 +46,19 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 - Árvore/lista arrastável com múltiplos níveis (Organograma): mesmo visual de linha com
   `drag-handle` já usado em Menu/Avisos/Acessos Rápidos, mas agrupado por nível de hierarquia —
   arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
-  própria área de soltar, indentada com borda à esquerda. Pré-visualização em árvore (caixas
-  ligadas por linha, só ilustrativa) usa `.org-tree`/`.org-box`, tokens de cor já existentes
-  (`--blue-2`, `--line`, `--paper`), sem cor nova.
+  própria área de soltar, indentada com borda à esquerda; botão ▸/▾ de expandir/recolher por item
+  com filhos, recolhido por padrão. Pré-visualização em árvore (`.org-tree`/`.org-box`, tokens de
+  cor já existentes — `--blue-2`, `--line`, `--paper`, sem cor nova) usa o layout clássico de
+  organograma só-CSS: pai centralizado acima da linha de filhos, irmãos lado a lado, ligados por
+  linhas retas (`display:table`+`float:left`+`width:max-content` nos `<li>`, sem JS de
+  posicionamento) — rolagem horizontal própria quando a árvore é mais larga que a tela. Cada caixa
+  mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`) ao
+  passar o mouse.
+- Campo de vínculo pai/filho com muitos itens (Organograma, "Vincular a"): `<input list="...">` +
+  `<datalist>` em vez de `<select>` — filtragem nativa do navegador conforme o usuário digita
+  (sem componente de combobox customizado), com um mapa texto-exato→id em JS para resolver a
+  escolha no envio. Candidato a reaproveitar em qualquer campo futuro com dezenas/centenas de
+  opções onde um `<select>` tradicional ficaria difícil de navegar.
 - Cabeçalho, rodapé, ícones de acesso, banner e tela de login usam os tokens do perfil ativo.
 - A cor do texto sobre cada cor configurável é calculada automaticamente para manter contraste quando o administrador escolher tons claros.
 - Botões sólidos, botões de contorno, links, ícones e estados `hover` usam variações calculadas da paleta. Quando uma cor configurada não contrasta com o fundo, a interface seleciona automaticamente preto institucional ou branco.

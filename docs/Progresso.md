@@ -1123,3 +1123,64 @@ resolve o problema de legibilidade mas não o de fidelidade visual ao organogram
   (já usado por lista/prévia/drag), então a ordem do ID sempre bate com a ordem visual.
 - **Security Specialist**: n/a — nenhum dado novo exposto; o código é só uma posição numérica
   derivada da própria árvore, sem relação com nenhum dado sensível.
+
+## 11/12/2026 — Layout horizontal da prévia + campo "Vincular a" com busca
+
+Retomada a pendência da tarefa anterior (layout da pré-visualização) e atendido um novo pedido
+("no campo vincular a, possibilitar além de escolher, digitar para localizar o desejado"), mais um
+ajuste de tooltip pedido no meio do trabalho ("na prévia ao passar o mouse no item, mostre a sigla
+e a descrição").
+
+1. **Layout horizontal da prévia** (`RN-ORGANOGRAMA-009`): `.org-tree` reescrito com a técnica
+   clássica de organograma só-CSS (`display:table`+`float:left` nos `<li>`, pseudo-elementos
+   `::before`/`::after` desenhando as linhas de ligação) em vez da lista indentada vertical
+   anterior. Cada pai fica centralizado acima da linha de seus filhos, irmãos ficam lado a lado,
+   igual ao padrão da imagem de referência do usuário. Como a árvore semeada é grande e bem
+   desbalanceada (93 cartões, um ramo — "Subsecretaria de Gestão Corporativa" — muito mais fundo
+   que os outros), o resultado fica bem mais largo que a tela (~8000px); a área já tinha rolagem
+   horizontal própria (`overflow:auto`), então isso é esperado, não um bug — o organograma original
+   enviado pelo usuário também era uma imagem muito larga (4396px) pelo mesmo motivo.
+
+   **Bug real encontrado e corrigido durante o teste**: a primeira versão usava `display:table`
+   sem largura explícita no `.org-tree`, o que faz o navegador aplicar o algoritmo de
+   "shrink-to-fit" e **limitar** a largura calculada ao espaço disponível do contêiner — isso
+   quebrava irmãos verdadeiros em linhas separadas sempre que a soma das larguras excedia o espaço
+   visível (ex.: dos 15 filhos diretos da raiz "SSP", só os 11 primeiros, sem sub-árvore, ficavam
+   na mesma linha; os 4 com sub-árvores profundas "vazavam" para linhas novas, cada um sozinho).
+   Corrigido com `width:max-content` no `.org-tree`, que força o navegador a usar a largura real do
+   conteúdo em vez de limitá-la — confirmado com Playwright real (não dava para ver isso só lendo o
+   CSS; precisou de captura de tela e inspeção das coordenadas `x`/`y` reais de cada caixa).
+2. **Tooltip da prévia mostra sigla e descrição juntas**: antes mostrava só uma das duas
+   (`organogramaLabel()`, que prioriza a sigla); agora junta as duas com um traço quando ambas
+   existem.
+3. **"Vincular a" com busca** (`RN-ORGANOGRAMA-006` ampliada): o campo deixou de ser um `<select>`
+   (lista de 93 itens, difícil de navegar) e virou um `<input list="organograma-parent-options">`
+   com `<datalist>` — o navegador já filtra as sugestões nativamente conforme o usuário digita
+   (por ID em cascata, sigla ou nome, já que tudo isso compõe o texto de cada sugestão), sem
+   precisar de nenhum componente de combobox customizado. Como o valor do campo passou a ser texto
+   livre (não mais um id numérico do `<option value>`), o texto digitado é resolvido para o id real
+   no envio do formulário via um mapa texto-exato→id reconstruído a cada abertura do pop-up; texto
+   que não corresponda a nenhuma sugestão é rejeitado com mensagem pedindo para escolher um item da
+   lista ou deixar vazio (cartão raiz).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` (sintaxe OK); chaves do CSS e tags
+  `<section>`/`<dialog>`/`<form>` de `painel.html` balanceadas. Verificação visual **real** com
+  Playwright + Chromium (instalado nesta sessão — não estava disponível no início; `npx playwright
+  install chromium` baixado e usado): login como Master, tela de Organograma, screenshot da prévia
+  mostrando o layout horizontal correto (pai centralizado acima dos filhos, irmãos lado a lado,
+  sem quebra de linha indevida entre irmãos de nenhum nível, cartões-raiz "Autarquia"/"Fundos"/
+  "Grupos" lado a lado com "SSP" sem linha de ligação entre eles). Testado também: tooltip da
+  primeira caixa retorna exatamente `"SSP — Secretaria da Segurança Pública"`; no campo "Vincular
+  a", texto que não bate com nenhuma sugestão é rejeitado com a mensagem de erro esperada; e
+  localizando "Consultoria Jurídica" pela lista real de opções e salvando, o cartão criado recebeu
+  o `parent_id` correto (conferido direto via `GET /api/organograma`, o id batendo com o da
+  Consultoria Jurídica).
+- **Validator**: autovalidação — mudança de layout isolada ao CSS/estrutura de `<ul>`/`<li>` já
+  existente (nenhum HTML novo na prévia); troca de `<select>` por `<input>+<datalist>` mantém o
+  mesmo contrato de dados enviado ao servidor (`parent_id` numérico ou `null`), só muda a UI de
+  seleção — nenhum endpoint foi tocado.
+- **Security Specialist**: n/a — nenhuma superfície nova; o texto digitado no campo "Vincular a"
+  nunca é usado diretamente (é só resolvido para um id numérico já existente via mapa local, ou
+  rejeitado), não é interpolado em HTML nem enviado cru ao servidor.

@@ -544,9 +544,14 @@ Administrador do Site.
   fluxo.
 - **RN-ORGANOGRAMA-006** `E-ORGANOGRAMA` `confirmada`: Organograma é uma **floresta** (vários
   cartões-raiz sem pai são permitidos, não só uma árvore única). Ao criar ou editar um cartão, o
-  campo "Vincular a" lista todos os outros cartões (exceto, na edição, o próprio cartão e todos os
-  seus descendentes, para não permitir um laço); escolher "Nenhum (cartão raiz)" remove o vínculo.
-  O servidor valida o mesmo laço de novo (não confia só na lista filtrada do cliente).
+  campo "Vincular a" — um campo de texto com busca (`<input list>`/`<datalist>`, não um `<select>`
+  tradicional) — permite tanto digitar para localizar (filtra pelo ID em cascata, sigla ou nome,
+  já que todos compõem o texto de cada sugestão) quanto abrir a lista completa; deixar vazio
+  equivale a "Nenhum (cartão raiz)". A lista de sugestões exclui, na edição, o próprio cartão e
+  todos os seus descendentes, para não permitir um laço. Texto digitado que não corresponda
+  exatamente a nenhuma sugestão é rejeitado no envio do formulário (mensagem pedindo para escolher
+  um item da lista ou deixar vazio) — o servidor valida o mesmo laço de novo, não confiando só na
+  lista filtrada do cliente.
 - **RN-ORGANOGRAMA-007** `confirmada`: A ordem entre cartões **irmãos** (mesmo pai) é controlada
   por arrastar-e-soltar na lista do painel, por grupo de irmãos — mesmo padrão visual/`drag-handle`
   do Cadastro de Menu/Avisos, mas aplicado independentemente a cada nível da árvore (arrastar só
@@ -560,11 +565,15 @@ Administrador do Site.
   opção de "promover" os filhos para o avô nem de bloquear a exclusão enquanto houver filhos
   (decisão explícita do usuário).
 - **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
-  mostra a montagem do organograma em tempo real como caixas (um quadrado por cartão, contendo
-  **apenas o ID em cascata** do cartão — ver `RN-ORGANOGRAMA-012` — passando o mouse sobre a caixa
-  mostra a sigla/descrição via tooltip nativo do navegador) ligadas por linhas simples à caixa do
-  cartão do qual dependem. Representação apenas ilustrativa da hierarquia (posição, zoom e
-  alinhamento não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
+  mostra a montagem do organograma em tempo real num layout **horizontal, de cima para baixo**
+  (igual ao padrão de organograma institucional tradicional, inclusive o enviado pelo usuário como
+  referência): cada cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por
+  linhas retas, e irmãos aparecem lado a lado na mesma linha horizontal. Com a árvore completa
+  semeada (`RN-ORGANOGRAMA-011`, 93 cartões), o resultado é bem mais largo que a tela — a área tem
+  rolagem horizontal própria. Cada caixa contém **apenas o ID em cascata** do cartão (ver
+  `RN-ORGANOGRAMA-012`); passar o mouse sobre a caixa mostra sigla e descrição juntos (quando ambas
+  existirem) via tooltip nativo do navegador. Representação apenas ilustrativa da hierarquia (zoom e
+  proporções não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
   (`RN-ORGANOGRAMA-001`).
 - **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
   expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
@@ -771,6 +780,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, dois ajustes finais no organograma: (1) layout da
+  pré-visualização retomado e refeito para horizontal, de cima para baixo, com pai centralizado
+  acima dos filhos (`RN-ORGANOGRAMA-009` reescrita) — pendência deixada na entrada anterior; (2)
+  campo "Vincular a" deixou de ser `<select>` e virou texto com busca (`<input list>`/`<datalist>`),
+  permitindo digitar para localizar por ID/sigla/nome além de escolher na lista (`RN-ORGANOGRAMA-006`
+  ampliada); também ajustado o tooltip da caixa da prévia para mostrar sigla **e** descrição juntas
+  (antes mostrava só uma das duas). `painel.html`, `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário ("para facilitar a prévia, crie um id... em cascata"), todo
   cartão do organograma ganhou um ID calculado pela posição na árvore (`1.0`, `1.1`, `1.1.1`, `2.0`
   ...; `RN-ORGANOGRAMA-012`), exibido na lista do painel, no select "Vincular a" e, sozinho (sem
