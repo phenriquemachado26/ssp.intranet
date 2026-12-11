@@ -142,10 +142,10 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-search{max-width:420px;margin:18px auto 0}
 .organograma-search input{width:100%;height:48px;padding:0 18px 0 46px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 16px center;background-size:18px;border:1px solid var(--line);border-radius:10px}
 .organograma-tree-wrap{overflow-x:auto;padding:10px 12px 40px}
-.org-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:182px;min-height:92px;padding:10px 14px;color:#1a1a1a;text-align:center;border:1px solid rgba(0,0,0,.12);border-radius:10px;box-shadow:0 2px 6px rgba(11,45,72,.08);text-decoration:none;box-sizing:border-box;transition:transform .15s,box-shadow .15s,opacity .15s}
+.org-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:140px;min-height:68px;padding:7px 9px;color:#1a1a1a;text-align:center;border:1px solid rgba(0,0,0,.12);border-radius:8px;box-shadow:0 2px 6px rgba(11,45,72,.08);text-decoration:none;box-sizing:border-box;transition:transform .15s,box-shadow .15s,opacity .15s}
 a.org-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,45,72,.18)}
-.org-card-sigla{font-size:13px;font-weight:700;line-height:1.25}
-.org-card-descricao{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.org-card-sigla{font-size:10px;font-weight:700;line-height:1.2}
+.org-card-descricao{font-size:8.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .org-card.is-match{outline:3px solid var(--detail-on-light);outline-offset:2px}
 .organograma-tree-wrap.is-searching .org-card:not(.is-match){opacity:.35}
 @media(max-width:620px){.organograma-tree-wrap{padding:10px 6px 30px}}
