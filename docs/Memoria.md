@@ -23,6 +23,13 @@ Decisões técnicas, convenções e armadilhas não óbvias.
 
 ## Armadilhas / pontos não óbvios
 
+- **Testar redirecionamento client-side (`location.replace`) com jsdom.** `window.location` no
+  jsdom não aceita sobrescrever `.replace`/`.assign` por atribuição direta (`window.location.replace
+  = fn` não tem efeito nenhum, sem erro). Para confirmar que um redirecionamento foi de fato
+  chamado (ex.: `RN-AVISO-002`, `RN-ORGANOGRAMA-002`), o sinal confiável é o próprio jsdom
+  imprimir `Not implemented: navigation to another Document` no console — ausência desse aviso
+  nos cenários "não deveria redirecionar" e presença só nos cenários "deveria redirecionar" já
+  serve como confirmação indireta, sem precisar de um mock mais sofisticado de `Location`.
 - **Resolução de banner é um manifesto estático**, não mais uma listagem de diretório: o antigo
   servidor lia `images_banner/` em tempo real; o mock usa a constante `BANNER_FILES` em
   `mock-backend.js`. Ao adicionar um novo arquivo de banner, é preciso incluir o nome nessa lista

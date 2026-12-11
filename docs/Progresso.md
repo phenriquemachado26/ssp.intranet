@@ -900,3 +900,47 @@ Arquivo alterado: `assets/css/styles.css` (`.notices-search input`).
 - **Validator**: autovalidação — mudança isolada a uma regra CSS já existente, sem efeito em
   nenhuma outra tela (seletor `.notices-search input` é exclusivo desta página).
 - **Security Specialist**: n/a — mudança puramente visual.
+
+## 11/12/2026 — Página e menu "Organograma" (apenas espaço reservado)
+
+A pedido do usuário, três itens na mesma tarefa: (1) link "Organograma" no cabeçalho público,
+logo após "Avisos"; (2) item "Organograma" no menu CONTEÚDO do painel administrativo, com view
+própria; (3) controle de bloqueio da página em Visão Geral, igual aos já existentes. Nenhum
+formato real de organograma foi definido — só o espaço reservado (página e view), por pedido
+explícito do usuário ("crie apenas a página por enquanto").
+
+Implementação seguiu exatamente o padrão já usado para Avisos: novo campo
+`change_control.organograma_page_blocked` (seed, `GET`/`PUT /api/site-settings`), nova página
+`organograma.html` com `assets/js/organograma.js` (redireciona para `index.html` se bloqueada,
+mesma lógica client-side de `avisos.js`), link dinâmico oculto/exibido em `index.html`/`main.js` e
+em `avisos.html`/`avisos.js`, novo item de sidebar + view `#organograma-view` (texto de espaço
+reservado, sem formulário) e novo card de bloqueio (`#organograma-page-blocked`) em Visão Geral,
+com `renderControl()`/`changeSiteSetting()` espelhando o de avisos. Não foi incluído na cascata do
+Período Eleitoral (não foi pedido).
+
+Novas regras: `RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-002`, `RN-ORGANOGRAMA-003`; `RN-OVERVIEW-004` e
+`RN-BLOQ-014` ajustadas de três para quatro controles independentes em Visão Geral. Novas telas
+`T-12` (pública) e `T-13` (painel).
+
+Arquivos alterados/criados: `organograma.html` (novo), `assets/js/organograma.js` (novo),
+`index.html`, `avisos.html`, `painel.html`, `assets/js/main.js`, `assets/js/avisos.js`,
+`assets/js/painel.js`, `assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/ARQUITETURA.md`, `docs/Organograma.md`, `docs/API.md`, `docs/DESIGN-SYSTEM.md`,
+`docs/Memoria.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos 5 arquivos JS alterados/criados. Testes
+  funcionais via jsdom (script descartado após o uso): em `index.html`, o link "Organograma"
+  aparece/some corretamente conforme `organograma_page_blocked`; em `avisos.html`, o mesmo link
+  responde à mesma flag; `organograma.html` redireciona para `index.html` quando bloqueada (
+  confirmado indiretamente pelo aviso `Not implemented: navigation` do jsdom — ver
+  `docs/Memoria.md`) e, quando liberada, alterna corretamente o link "Avisos" conforme
+  `notices_page_blocked`. Validação visual real (CSS, responsividade) não foi feita — recomendo
+  conferir no navegador após o deploy.
+- **Validator**: autovalidação — todas as telas/elementos novos reaproveitam componentes e padrões
+  já existentes (`control-card`, `empty-state`, `side-item`, `changeSiteSetting`); nenhuma regra
+  `confirmada` existente foi contrariada, só estendida (três → quatro controles independentes).
+- **Security Specialist**: autovalidação — nenhuma rota nova de API; `organograma_page_blocked`
+  segue o mesmo `allowed` *set* e `requireMaster()` de `notices_page_blocked` em `PUT
+  /api/site-settings`. Bloqueio da página é client-side e sem valor de controle de acesso real,
+  mesma limitação já documentada e aceita para `avisos.html` (`docs/Auth.md`). Sem dado sensível,
+  input de usuário ou superfície nova de XSS/injeção — página é conteúdo estático.

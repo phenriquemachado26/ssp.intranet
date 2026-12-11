@@ -831,7 +831,7 @@
           font_family: 'Padrão institucional', active: profile.name === 'Governo Tarcísio', locked: profile.locked, created_at: nowStamp(),
         })),
       ],
-      change_control: { locked: false, note: '', carousel_enabled: true, notices_page_blocked: false, updated_at: nowStamp() },
+      change_control: { locked: false, note: '', carousel_enabled: true, notices_page_blocked: false, organograma_page_blocked: false, updated_at: nowStamp() },
       footer_settings: { ...FOOTER_DEFAULTS, updated_at: nowStamp() },
       pending_changes: [],
       menu_items: DEFAULT_MENU_ITEMS.map((item, index) => ({
@@ -1127,7 +1127,7 @@
 
     if (method === 'GET' && path === '/api/site-settings') {
       const c = db.change_control;
-      return [200, { settings: { carousel_enabled: !!c.carousel_enabled, notices_page_blocked: !!c.notices_page_blocked } }];
+      return [200, { settings: { carousel_enabled: !!c.carousel_enabled, notices_page_blocked: !!c.notices_page_blocked, organograma_page_blocked: !!c.organograma_page_blocked } }];
     }
 
     if (method === 'GET' && path === '/api/footer-settings') {
@@ -1462,7 +1462,7 @@
 
     if (method === 'PUT' && path === '/api/site-settings') {
       requireMaster();
-      const allowed = new Set(['carousel_enabled', 'notices_page_blocked']);
+      const allowed = new Set(['carousel_enabled', 'notices_page_blocked', 'organograma_page_blocked']);
       const setting = String(data.setting || '');
       if (!allowed.has(setting)) return [400, { error: 'Configuração inválida.' }];
       db.change_control[setting] = !!data.value;

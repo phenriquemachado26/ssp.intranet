@@ -33,6 +33,8 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 | `T-09` | Painel — Validações pendentes           | `painel.html` (`#approvals-view`)       |
 | `T-10` | ~~Painel — Perfis e Permissões~~ (revogada, mesclada em T-05) | — |
 | `T-11` | Painel — Logs de Auditoria              | `painel.html` (`#audit-view`)           |
+| `T-12` | Portal — Organograma                    | `organograma.html`, `assets/js/organograma.js` |
+| `T-13` | Painel — Organograma                    | `painel.html` (`#organograma-view`)     |
 
 | Entidade        | Nome                         | Tabela em `localStorage["sspIntranetDb"]` |
 | ---------------- | ----------------------------- | -------------------------------------------- |
@@ -94,7 +96,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 
 - **RN-PORTAL-001** `confirmada`: O cabeçalho exibe marca (logomarca + "Intranet SSP"), menu
   responsivo (`menu-toggle`), acessos rápidos, botão "Avisos" (oculto quando a página de avisos
-  está bloqueada — ver `RN-BLOQ-006`) e o link "Adm" para `admin.html`.
+  está bloqueada — ver `RN-BLOQ-006`), botão "Organograma" logo após "Avisos" (oculto quando a
+  página de organograma está bloqueada — ver `RN-ORGANOGRAMA-002`) e o link "Adm" para
+  `admin.html`.
 - **RN-PORTAL-002** `E-ACESSO` `confirmada`: Os acessos rápidos são carregados de `GET
   /api/quick-access` e inseridos antes do botão "Avisos". Links internos (`#` ou `/`) abrem na
   mesma aba; demais URLs abrem em nova aba (`target="_blank" rel="noopener noreferrer"`).
@@ -191,6 +195,17 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   termo buscado. Lista vazia pela busca mostra "Nenhum aviso encontrado para a busca.", distinto
   do estado vazio de `RN-AVISO-003` (sem nenhum aviso ativo cadastrado).
 
+## T-12 — Portal: Organograma (`organograma.html`)
+
+- **RN-ORGANOGRAMA-001** `a definir`: A página exibe, por enquanto, apenas um texto de espaço
+  reservado ("O organograma institucional ainda está sendo preparado e será publicado aqui em
+  breve."), sem nenhum conteúdo real de organograma. O formato final (hierarquia, cargos, dados)
+  será definido numa tarefa futura.
+- **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
+  de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
+  para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
+  `docs/Auth.md`).
+
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
 ### Autenticação
@@ -241,12 +256,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   ativos, perfis visuais e limite de 5, tema ativo com suas 3 cores, situação de publicação —
   direta ou com validação — e total de alterações pendentes) são visíveis para **ambos** os
   perfis, lidos diretamente do `localStorage` via as rotas GET públicas/autenticadas.
-- **RN-OVERVIEW-004** `E-CONTROLE` `confirmada`: Três controles exclusivos do Master, cada um
+- **RN-OVERVIEW-004** `E-CONTROLE` `confirmada`: Quatro controles exclusivos do Master, cada um
   apresentado como seletor "Não/Sim" com confirmação antes de aplicar (cancelar restaura o estado
-  anterior): "Exigir validação do Master" (ver **T-09**), "Exibir carrossel" e "Bloquear página de
-  avisos". Os três são independentes entre si (`RN-BLOQ-014`); "Exibir carrossel" e "Bloquear página
-  de avisos" também podem ser alterados automaticamente pela cascata do Período Eleitoral (ver
-  `RN-BLOQ-012`), mas continuam editáveis manualmente pelo Master a qualquer momento.
+  anterior): "Exigir validação do Master" (ver **T-09**), "Exibir carrossel", "Bloquear página de
+  avisos" e "Bloquear página de organograma" (`RN-ORGANOGRAMA-002`). Os quatro são independentes
+  entre si (`RN-BLOQ-014`); "Exibir carrossel" e "Bloquear página de avisos" também podem ser
+  alterados automaticamente pela cascata do Período Eleitoral (ver `RN-BLOQ-012`), mas continuam
+  editáveis manualmente pelo Master a qualquer momento. "Bloquear página de organograma" não faz
+  parte dessa cascata.
 - **RN-OVERVIEW-005** `confirmada`: Ao marcar "Sim" em "Exigir validação do Master", um pop-up
   mostra apenas a regra principal ("Todas as alterações feitas por Administradores do Site
   precisarão da validação de um Administrador Master.") seguida de "Deseja continuar?" — as demais
@@ -499,6 +516,13 @@ Administrador do Site.
   reconstruída a partir da ordem atual mais o trecho reordenado da página — a API exige o conjunto
   inteiro, ver `RN-AVISO-011`).
 
+## T-13 — Painel: Organograma (`painel.html` → `#organograma-view`)
+
+- **RN-ORGANOGRAMA-003** `a definir`: Item "Organograma" no menu CONTEÚDO, visível a qualquer
+  administrador autenticado (mesmo padrão de "Cadastro de Menu" e "Cadastro de Avisos" — sem
+  `data-permission` nem `data-master-only` no item nem na view). A view atual só mostra um texto de
+  espaço reservado; não há formulário, listagem nem dado algum para configurar ainda.
+
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
 Item e view ocultos para Administrador do Site — exclusivo do Master.
@@ -534,10 +558,11 @@ Item e view ocultos para Administrador do Site — exclusivo do Master.
   publicado; só passa a exigir (ou deixa de exigir) validação para ações futuras de Administradores
   do Site. Substituída por `RN-BLOQ-014`.
 - **RN-BLOQ-014** `E-CONTROLE` `confirmada`: Ativar ou desativar "Exigir validação do Master" não
-  altera carrossel, bloqueio da página de avisos nem o status de nenhum aviso — os três controles
-  do Master (`RN-OVERVIEW-004`) são independentes entre si. A única cascata que ainda afeta
-  carrossel/avisos automaticamente é a do Período Eleitoral (`RN-PERFIL-013`), que é disparada pela
-  ativação de um perfil visual específico, não pelo bloqueio geral.
+  altera carrossel, bloqueio da página de avisos, bloqueio da página de organograma nem o status de
+  nenhum aviso — os quatro controles do Master (`RN-OVERVIEW-004`) são independentes entre si. A
+  única cascata que ainda afeta carrossel/avisos automaticamente é a do Período Eleitoral
+  (`RN-PERFIL-013`), que é disparada pela ativação de um perfil visual específico, não pelo
+  bloqueio geral; o bloqueio da página de organograma não participa dessa cascata.
 
 ### Fila de aprovação
 
@@ -676,6 +701,15 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, nova página pública `organograma.html` (link "Organograma" no
+  cabeçalho, logo após "Avisos") e novo item "Organograma" no menu CONTEÚDO do painel
+  (`#organograma-view`) — ambos apenas espaço reservado, sem o formato do organograma em si, que
+  fica para uma tarefa futura. Novo controle "Bloquear página de organograma" em Visão Geral, no
+  mesmo padrão do bloqueio de avisos. Novas telas `T-12`, `T-13`; novas regras
+  `RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-002`, `RN-ORGANOGRAMA-003`; `RN-OVERVIEW-004` e
+  `RN-BLOQ-014` ajustadas de três para quatro controles independentes. `organograma.html`,
+  `assets/js/organograma.js` (novos); `index.html`, `avisos.html`, `assets/js/main.js`,
+  `assets/js/avisos.js`, `painel.html`, `assets/js/painel.js`, `assets/js/mock-backend.js`.
 - 08/12/2026: a pedido do usuário, campo de busca com filtro em tempo real (título/descrição,
   ignora acento e caixa) na página pública de avisos. Nova `RN-AVISO-018`. `avisos.html`,
   `assets/js/avisos.js`, `assets/css/styles.css` (`.notices-search`).

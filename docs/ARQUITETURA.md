@@ -17,6 +17,7 @@ para o modelo de sessão e suas limitações de segurança.
 - `admin.html`: autenticação e criação de solicitação de acesso.
 - `painel.html`: visão geral e módulo Cadastro de Usuários.
 - `avisos.html`: lista pública de todos os avisos ativos.
+- `organograma.html`: espaço reservado para o organograma institucional (conteúdo real a definir).
 
 ## Persistência e segurança
 
@@ -93,6 +94,9 @@ demonstração" em `admin.html` limpa tudo e reaplica a semente inicial.
 
 ## Histórico
 
+- 11/12/2026: nova página `organograma.html` (espaço reservado, sem conteúdo real ainda) e novo
+  controle de bloqueio `change_control.organograma_page_blocked`, no mesmo padrão de
+  `notices_page_blocked`. Ver `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-001..003`) e `docs/API.md`.
 - 17/11/2026: duas correções de bug: (1) os 4 administradores extras de demonstração
   (`DEMO_EXTRA_ADMINS`) só eram inseridos em `seedDb()` (banco novo), nunca em `reconcileSeed()`
   (banco já existente) — navegadores que já tinham migrado para a v23 nunca ganhavam os novos

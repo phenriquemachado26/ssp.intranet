@@ -1,0 +1,1 @@
+fetch('/api/site-settings',{cache:'no-store'}).then(r=>r.json()).then(({settings})=>{document.querySelector('#notices-nav-link').hidden=!!settings.notices_page_blocked;if(settings.organograma_page_blocked)location.replace('index.html')}).catch(()=>{});

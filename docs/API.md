@@ -1,12 +1,12 @@
 # API (simulada, client-side)
 
-Atualizado em: 17/11/2026.
+Atualizado em: 11/12/2026.
 
 Não existe servidor real. As rotas abaixo são atendidas por `assets/js/mock-backend.js`, que
 intercepta `window.fetch` para qualquer caminho iniciado por `/api/` e responde com dados de
 `localStorage`. Mantido com o mesmo contrato (rota, método, payload, código HTTP) do antigo
 backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos.js`,
-`theme.js`) não precisasse ser reescrito.
+`organograma.js`, `theme.js`) não precisasse ser reescrito.
 
 ## Autenticação
 
@@ -22,7 +22,7 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
 
 - `GET /api/health` → `200 {status, application}`.
 - `GET /api/theme` → `200 {profile}` (perfil visual ativo).
-- `GET /api/site-settings` → `200 {settings:{carousel_enabled, notices_page_blocked}}`.
+- `GET /api/site-settings` → `200 {settings:{carousel_enabled, notices_page_blocked, organograma_page_blocked}}`.
 - `GET /api/menu` → `200 {items}` (somente ativos se não autenticado).
 - `GET /api/quick-access` → `200 {items}` (acessos rápidos do cabeçalho; somente ativos se não autenticado).
 - `GET /api/footer-settings` → `200 {settings}` (endereço, contato e redes sociais do rodapé; público, sem autenticação).

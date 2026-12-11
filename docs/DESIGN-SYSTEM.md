@@ -1,6 +1,6 @@
 # Design System — Intranet SSP
 
-Atualizado em: 17/11/2026.
+Atualizado em: 11/12/2026.
 
 ## Direção visual
 
@@ -72,7 +72,7 @@ Nos demais perfis visuais (Cabeçalho e Rodapé), a logomarca é enviada por upl
 
 O menu administrativo é agrupado em seções rotuladas (`<p>` maiúsculo, mesmo estilo de
 "eyebrow" das demais telas): **GERAL** (Visão Geral), **CONTEÚDO** (Identidade Visual, Cadastro de
-Menu, Cadastro de Avisos) e **ADMINISTRAÇÃO** (Cadastro de Usuários, Validações Pendentes, Logs de
+Menu, Cadastro de Avisos, Organograma) e **ADMINISTRAÇÃO** (Cadastro de Usuários, Validações Pendentes, Logs de
 Auditoria — "Perfis e Permissões" não é mais um item próprio, vive dentro de Cadastro de Usuários).
 Novos itens de menu devem ser adicionados ao grupo
 correspondente, não ao final da lista.
