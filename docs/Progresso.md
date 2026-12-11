@@ -1223,3 +1223,61 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/css/styles.css`, `docs/
   de tema já usada por Menu/Avisos (`--gold`/`--detail-on-light`), não cria token novo.
 - **Security Specialist**: n/a — nenhuma mudança de autorização, endpoint ou dado sensível; é
   remoção de conteúdo de demonstração e dois ajustes visuais.
+
+## 11/12/2026 — Página pública do organograma, cor por cartão e confirmação de duas siglas
+
+A pedido do usuário, quatro entregas na mesma sessão:
+
+1. **Confirmação de sigla**: o usuário confirmou, pelo ID em cascata do painel, a sigla de dois
+   cartões antes pendentes de transcrição: "Diretoria de Gestão de Informações Policiais" (`1.15.4`)
+   → `DGIP`, e "Coordenadoria de Gestão da Informação" (`1.15.4.2`) → `CGI`. Corrigido em
+   `DEMO_ORGANOGRAMA_SEED`, com upgrade em `reconcileSeed()` para bancos já semeados (preenche a
+   sigla só se o cartão ainda estiver sem uma, não sobrescreve edição manual do usuário).
+2. **Cor por cartão**: novo campo `color` em `organograma_items`, validado no `POST`/`PUT` contra
+   uma paleta fixa de 15 cores suaves (`ORGANOGRAMA_COLORS`, duplicada em `mock-backend.js` e
+   `painel.js`, mesma convenção de `PERMISSION_AREAS`) — valor ausente ou fora da lista cai para a
+   cor neutra (cinza). No pop-up de criar/editar do painel, a cor aparece como uma lista de círculos
+   clicáveis. Cartões do seed de demonstração ganham cor automática por uma classificação do início
+   da descrição (`organogramaSeedColor`), reproduzindo a legenda de referência fornecida pelo
+   usuário (mesma cor para todas as Diretorias, todas as Divisões, todos os Serviços etc.); bancos já
+   semeados recebem a cor por upgrade, sem sobrescrever cartão já customizado. A cor passou a colorir
+   também o fundo das caixas na pré-visualização do painel (pedido à parte, no meio da mesma tarefa).
+   `SEED_VERSION` 28→29 (cobre também o item 1).
+3. **Página pública `organograma.html` reconstruída**: removido o texto de espaço reservado; nova
+   estrutura com título/descrição/busca centralizados no topo e a árvore em largura inteira (margens
+   laterais reduzidas, rolagem horizontal própria), reaproveitando o layout/conectores CSS já criados
+   para a pré-visualização do painel. Cartões de tamanho padronizado (fixo, independente do texto),
+   mostrando sigla e descrição juntos, coloridos pela paleta do item; cartão com `link` abre em nova
+   aba (`target="_blank" rel="noopener noreferrer"`); sem link não é clicável. Novo
+   `assets/js/organograma.js` (reescrito do zero — antes só tratava bloqueio/nav).
+4. **Busca com destaque**: campo de busca na página pública filtra por sigla/descrição (normalizado,
+   ignora acento/caixa, mesmo padrão de `RN-AVISO-018`), mas não esconde cartões — destaca o(s)
+   correspondente(s) com contorno e esmaece os demais, rolando até o primeiro resultado.
+
+Revogado o texto de espaço reservado de `RN-ORGANOGRAMA-001`; novas regras `RN-ORGANOGRAMA-013` a
+`RN-ORGANOGRAMA-017`; `RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-009` e `RN-ORGANOGRAMA-011` ajustadas.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/js/organograma.js`,
+`painel.html`, `organograma.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` em `mock-backend.js`, `painel.js` e `organograma.js` (OK);
+  chaves do CSS e tags de `painel.html`/`organograma.html` balanceadas. Verificação funcional real
+  com Playwright (Chromium headless): (1) pré-visualização do painel mostra as cores aplicadas e as
+  siglas `DGIP`/`CGI`; (2) pop-up de criar/editar renderiza as 15 cores, seleciona a cor neutra por
+  padrão em cartão novo, destaca a cor escolhida ao clicar, e reabre com a cor certa pré-selecionada
+  depois de salvar; (3) ciclo completo criar → `GET /api/organograma` → reabrir confirma a cor
+  persistida corretamente; (4) página pública: 85 cartões renderizados, sem o texto de espaço
+  reservado, árvore mais larga que a tela (rolagem horizontal confirmada), busca por "DGIP" destaca
+  só o cartão certo, cartão de teste com `link` renderiza como `<a target="_blank"
+  rel="noopener noreferrer">`; screenshots confirmam cores por categoria (Diretoria azul, Divisão
+  amarela, Coordenadoria verde, Consultoria Jurídica rosa etc.) e conectores da árvore corretos em
+  um ramo com múltiplos níveis de profundidade. Nenhum erro de console/página nas sessões testadas.
+- **Validator**: autovalidação — paleta de cores e padrão de upgrade seguem exatamente as convenções
+  já estabelecidas no projeto (duplicação de lista fixa tipo `PERMISSION_AREAS`; upgrade idempotente
+  que nunca sobrescreve customização do usuário); página pública reaproveita classes/variáveis de
+  tema existentes (`--line`, `--detail-on-light`, `--muted`, `--ink`) em vez de criar um sistema de
+  cor paralelo; busca com destaque segue o mesmo padrão de normalização de `RN-AVISO-018`.
+- **Security Specialist**: cor validada contra allowlist fixa no backend (nunca aceita CSS/valor
+  arbitrário vindo do cliente — mitiga injeção via atributo `style`); `sigla`/`descricao`/tooltip
+  continuam escapados (`escapeHtml`/`escapeOrg`) antes de ir para o HTML; link externo usa
+  `rel="noopener noreferrer"`. Nenhuma mudança de autenticação, autorização ou dado sensível.

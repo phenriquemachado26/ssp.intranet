@@ -351,3 +351,23 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   corrigido porque o usuário pediu especificamente sobre os ícones novos (`.action-icon-btn`), não
   sobre esse padrão mais amplo; perguntar antes de expandir o fix para `.action-btn` no painel
   inteiro, já que afeta muito mais elementos.
+- **11/12/2026 — `npm install --no-save --no-package-lock <pacote>` sem listar TODOS os pacotes já
+  instalados localmente pode apagá-los.** Este repositório não tem `package.json`; ao rodar
+  `npm install` para um único pacote novo (ex.: `playwright`), o npm tratou o `node_modules`
+  existente (ex.: `jsdom`, instalado numa sessão anterior só para depuração pontual) como
+  "extraneous" e removeu tudo que não fazia parte do alvo do install, sem aviso. Corrigido rodando
+  de novo com os dois pacotes juntos (`npm install --no-save --no-package-lock playwright jsdom`).
+  Lição: neste repositório sem `package.json`, sempre listar **todos** os pacotes de depuração que
+  precisam continuar instalados no mesmo comando `npm install`, nunca instalar um de cada vez.
+- **11/12/2026 — `.org-tree{display:table}` sem `width:max-content` quebra a árvore do organograma
+  em várias linhas, de forma silenciosa.** O layout clássico de organograma só-CSS
+  (`display:table`+`float:left` nos `<li>`) depende do `display:table` para conter os floats e
+  dimensionar a tabela pelo conteúdo — mas sem `width` explícito, o algoritmo de "shrink-to-fit" do
+  navegador limita a largura da "tabela" ao espaço **disponível** do contêiner pai, não ao espaço
+  **necessário** pelo conteúdo. Com uma árvore funda e desbalanceada (ex.: um nó com 15 filhos),
+  isso faz grupos de irmãos genuínos quebrarem em linhas separadas sempre que a largura somada deles
+  excede o espaço disponível — em qualquer nível da árvore, não só na raiz. Só foi detectado via
+  screenshot real em Chromium (Playwright) + inspeção de coordenadas DOM; não é visível lendo só o
+  CSS, e jsdom não calcula layout o suficiente para pegar isso. Corrigido com `width:max-content`
+  no `.org-tree`. Qualquer novo uso dessa técnica de árvore só-CSS (reaproveitada em
+  `organograma.html`, página pública) precisa manter essa regra.

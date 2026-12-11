@@ -17,8 +17,8 @@ para o modelo de sessão e suas limitações de segurança.
 - `admin.html`: autenticação e criação de solicitação de acesso.
 - `painel.html`: visão geral e módulo Cadastro de Usuários.
 - `avisos.html`: lista pública de todos os avisos ativos.
-- `organograma.html`: espaço reservado para o organograma institucional (conteúdo público ainda a
-  definir — o CRUD de montagem já existe no painel, ver `#organograma-view`).
+- `organograma.html`: organograma institucional público, árvore de cartões em largura inteira
+  (`assets/js/organograma.js`) a partir dos mesmos dados montados no painel (`#organograma-view`).
 
 ## Persistência e segurança
 
@@ -96,6 +96,12 @@ demonstração" em `admin.html` limpa tudo e reaplica a semente inicial.
 
 ## Histórico
 
+- 11/12/2026: `organograma.html` deixou de ser espaço reservado — passou a renderizar o organograma
+  institucional completo (árvore de cartões em largura inteira, reaproveitando o layout CSS da
+  pré-visualização do painel), com `assets/js/organograma.js` reescrito para buscar
+  `GET /api/organograma` e montar a árvore no cliente. `organograma_items` ganhou o campo `color`
+  (paleta fixa de 15 cores). Ver `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-001`, `013..017`) e
+  `docs/API.md`.
 - 11/12/2026: CRUD completo do organograma no painel (`organograma_items`, nova entidade em
   árvore/floresta via `parent_id`), com arrastar-e-soltar por nível e pré-visualização em caixas
   conectadas. Ver `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-003..009`) e `docs/API.md`. A página

@@ -48,17 +48,35 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
   própria área de soltar, indentada com borda à esquerda; botão ▸/▾ de expandir/recolher por item
   com filhos, recolhido por padrão. Pré-visualização em árvore (`.org-tree`/`.org-box`, tokens de
-  cor já existentes — `--blue-2`, `--line`, `--paper`, sem cor nova) usa o layout clássico de
-  organograma só-CSS: pai centralizado acima da linha de filhos, irmãos lado a lado, ligados por
-  linhas retas (`display:table`+`float:left`+`width:max-content` nos `<li>`, sem JS de
-  posicionamento) — rolagem horizontal própria quando a árvore é mais larga que a tela. Cada caixa
-  mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`) ao
-  passar o mouse.
+  cor já existentes — `--blue-2`, `--line`, `--paper`, mais a cor própria do cartão, ver abaixo) usa
+  o layout clássico de organograma só-CSS: pai centralizado acima da linha de filhos, irmãos lado a
+  lado, ligados por linhas retas (`display:table`+`float:left`+`width:max-content` nos `<li>`, sem
+  JS de posicionamento) — rolagem horizontal própria quando a árvore é mais larga que a tela. Cada
+  caixa mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`)
+  ao passar o mouse. O mesmo layout/CSS de árvore (`.org-tree`) é reaproveitado, sem duplicar, na
+  página pública (`organograma.html`) — só o conteúdo do cartão muda (ver abaixo).
 - Campo de vínculo pai/filho com muitos itens (Organograma, "Vincular a"): `<input list="...">` +
   `<datalist>` em vez de `<select>` — filtragem nativa do navegador conforme o usuário digita
   (sem componente de combobox customizado), com um mapa texto-exato→id em JS para resolver a
   escolha no envio. Candidato a reaproveitar em qualquer campo futuro com dezenas/centenas de
   opções onde um `<select>` tradicional ficaria difícil de navegar.
+- Cor por item escolhida de uma paleta fixa (Organograma): em vez de `<input type="color">` (cor
+  livre, usado em Perfis Visuais), uma lista de círculos clicáveis (`.organograma-color-list` >
+  `.organograma-color-swatch`) — uma opção por cor da paleta fixa (`ORGANOGRAMA_COLORS`, 15 cores
+  suaves), com borda destacada + "✓" na cor selecionada. Candidato a reaproveitar sempre que o
+  domínio exigir um conjunto fechado e pequeno de cores (não cor livre).
+- Página pública em largura inteira (Organograma): única página pública que **não** usa
+  `.section-shell` (largura central de 1240px das demais páginas) — decisão explícita para um
+  conteúdo "extenso" que precisa ocupar a largura toda da tela, com só o bloco de
+  título/descrição/busca centralizado por cima. Cartões de **tamanho padronizado** (`.org-card`,
+  largura/altura fixas, texto truncado com `-webkit-line-clamp` + tooltip nativo para o texto
+  completo) — diferente do cartão da pré-visualização do painel (`.org-box`, só o ID em cascata).
+- Busca que destaca em vez de esconder (Organograma): diferente da busca de Avisos
+  (`RN-AVISO-018`, que filtra a lista), a busca pública do Organograma mantém todos os cartões
+  visíveis — destaca o(s) correspondente(s) (`.is-match`, contorno com `--detail-on-light`) e
+  esmaece os demais (`.is-searching .org-card:not(.is-match)`), porque esconder quebraria a
+  estrutura visual da árvore. Candidato a reaproveitar em qualquer busca sobre uma estrutura
+  hierárquica/visual que não deva ser desmontada pelo filtro.
 - Cabeçalho, rodapé, ícones de acesso, banner e tela de login usam os tokens do perfil ativo.
 - A cor do texto sobre cada cor configurável é calculada automaticamente para manter contraste quando o administrador escolher tons claros.
 - Botões sólidos, botões de contorno, links, ícones e estados `hover` usam variações calculadas da paleta. Quando uma cor configurada não contrasta com o fundo, a interface seleciona automaticamente preto institucional ou branco.

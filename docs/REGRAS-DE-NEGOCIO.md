@@ -198,14 +198,35 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 
 ## T-12 — Portal: Organograma (`organograma.html`)
 
-- **RN-ORGANOGRAMA-001** `a definir`: A página exibe, por enquanto, apenas um texto de espaço
-  reservado ("O organograma institucional ainda está sendo preparado e será publicado aqui em
-  breve."), sem nenhum conteúdo real de organograma. O formato final (hierarquia, cargos, dados)
-  será definido numa tarefa futura.
+- **RN-ORGANOGRAMA-001** `confirmada`: A página exibe o organograma institucional completo
+  (`GET /api/organograma`), num título/descrição estruturados no topo ("Institucional" / "Organograma"
+  / subtítulo) seguidos da árvore de cartões propriamente dita. Revoga o texto de espaço reservado
+  original ("O organograma institucional ainda está sendo preparado...").
 - **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
   de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
   para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
   `docs/Auth.md`).
+- **RN-ORGANOGRAMA-014** `confirmada`: A área da árvore ocupa a **largura inteira da página** (sem o
+  limite de largura central usado nas demais páginas públicas), com margens laterais bem reduzidas —
+  decisão explícita do usuário por se tratar de um organograma extenso. Só o bloco de título/busca no
+  topo mantém largura centralizada e limitada, por legibilidade. A árvore tem rolagem horizontal
+  própria quando mais larga que a tela (mesmo layout horizontal "de cima para baixo" com conectores já
+  usado na pré-visualização do painel — `RN-ORGANOGRAMA-009`).
+- **RN-ORGANOGRAMA-015** `confirmada`: Cada cartão da página pública tem **tamanho padronizado**
+  (largura e altura fixas), independente do tamanho do texto, e mostra **sigla e descrição juntos**
+  (quando ambas existirem) — diferente da pré-visualização do painel, que mostra só o ID em cascata
+  (`RN-ORGANOGRAMA-009`). Texto que não couber no espaço fixo é cortado visualmente (reticências),
+  mas o texto completo continua disponível via tooltip nativo do navegador (`title`), mesmo padrão já
+  usado na pré-visualização do painel.
+- **RN-ORGANOGRAMA-016** `confirmada`: Cartão com `link` preenchido é um link de verdade — clicar nele
+  abre a URL numa **nova aba** (`target="_blank" rel="noopener noreferrer"`). Cartão sem link não é
+  clicável (`<div>`, não `<a>`).
+- **RN-ORGANOGRAMA-017** `confirmada`: Um campo de busca no topo da página filtra em tempo real por
+  sigla ou descrição (normalizado, ignora acento e caixa, mesmo padrão de `RN-AVISO-018`). Não
+  esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
+  **destaca** visualmente o(s) cartão(ões) correspondente(s) (contorno de destaque) e esmaece os
+  demais enquanto houver termo digitado, rolando a tela até o primeiro resultado. Campo vazio volta
+  todos os cartões ao estado normal.
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -575,8 +596,9 @@ Administrador do Site.
   rolagem horizontal própria. Cada caixa contém **apenas o ID em cascata** do cartão (ver
   `RN-ORGANOGRAMA-012`); passar o mouse sobre a caixa mostra sigla e descrição juntos (quando ambas
   existirem) via tooltip nativo do navegador. Representação apenas ilustrativa da hierarquia (zoom e
-  proporções não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
-  (`RN-ORGANOGRAMA-001`).
+  proporções não são exatos) — a página pública usa o mesmo layout horizontal de árvore, mas com
+  cartões maiores e de tamanho padronizado, mostrando sigla e descrição diretamente no cartão
+  (`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-015`).
 - **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
   expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
   abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
@@ -594,7 +616,11 @@ Administrador do Site.
   manualmente); `SEED_VERSION` 26→27. Os cartões-raiz de categoria "Autarquia"/"Fundos"/"Grupos",
   presentes na imagem original à parte da Secretaria (8 cartões ao todo, contando filhos), foram
   **removidos** do seed a pedido do usuário (`SEED_VERSION` 27→28, com upgrade que também remove
-  esses cartões de bancos já semeados antes dessa mudança).
+  esses cartões de bancos já semeados antes dessa mudança). O usuário já **confirmou** explicitamente
+  a sigla de dois cartões, que deixam de ser transcrição pendente: "Diretoria de Gestão de Informações
+  Policiais" → `DGIP` (`1.15.4`) e "Coordenadoria de Gestão da Informação" → `CGI` (`1.15.4.2`), com
+  upgrade de backfill para bancos já semeados (`SEED_VERSION` 28→29). O restante da árvore continua
+  `⚠ inferida`.
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
@@ -607,6 +633,21 @@ Administrador do Site.
   (3) sozinho, sem sigla nem descrição, dentro de cada caixa da pré-visualização
   (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo com a árvore
   completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões).
+- **RN-ORGANOGRAMA-013** `confirmada`: Todo cartão tem uma **cor** (`color`), escolhida no momento do
+  cadastro/edição no painel, a partir de uma paleta **fixa de 15 cores suaves/pastel** (não é um
+  seletor de cor livre) — garante contraste suficiente para texto preto em qualquer uma delas. No
+  pop-up de criar/editar, a cor aparece como uma lista de círculos clicáveis (um por cor da paleta);
+  o círculo da cor atualmente selecionada fica com borda destacada e um "✓". Cartão novo nasce com a
+  cor neutra (cinza) pré-selecionada até o usuário escolher outra. O backend valida `color` contra a
+  paleta no `POST`/`PUT` — valor ausente ou fora da lista cai para a cor neutra, nunca rejeita o
+  cadastro por causa da cor. A cor aparece: (1) na caixa da pré-visualização do painel, como fundo
+  (substituindo o fundo neutro padrão); (2) nos cartões da página pública do organograma. Para os
+  cartões do seed de demonstração, a cor é atribuída automaticamente por uma classificação do início
+  da descrição/cargo (ex.: toda "Diretoria..." recebe a mesma cor azul, toda "Divisão..." a mesma cor
+  amarela, todo "Serviço..." a mesma cor marrom etc.), reproduzindo a legenda de referência fornecida
+  pelo usuário; cartões sem categoria reconhecida recebem a cor neutra. Bancos já semeados antes dessa
+  mudança recebem a cor por upgrade (mesma classificação), sem sobrescrever cartão que o usuário já
+  tenha editado manualmente com uma cor diferente (`SEED_VERSION` 28→29).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -786,6 +827,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, página pública `organograma.html` reconstruída por completo,
+  substituindo o espaço reservado: layout moderno em largura inteira (margens laterais reduzidas, só
+  o título/busca centralizados), árvore horizontal reaproveitando o layout/conectores já usados na
+  pré-visualização do painel, cartões de tamanho padronizado mostrando sigla **e** descrição juntos,
+  link abre em nova aba, e campo de busca que destaca (sem esconder) o(s) cartão(ões) correspondentes.
+  Também adicionada cor por cartão: paleta fixa de 15 cores suaves escolhida no cadastro/edição no
+  painel (lista de círculos clicáveis), aplicada tanto na pré-visualização do painel quanto nos
+  cartões da página pública; seed de demonstração ganhou cor automática por categoria (mesma cor para
+  todas as Diretorias, Divisões, Serviços etc.), reproduzindo a legenda fornecida pelo usuário.
+  Também confirmadas pelo usuário as siglas `DGIP` (`1.15.4`) e `CGI` (`1.15.4.2`). `SEED_VERSION`
+  28→29. Revogado o texto de espaço reservado de `RN-ORGANOGRAMA-001`; novas regras
+  `RN-ORGANOGRAMA-013` a `RN-ORGANOGRAMA-017`; `RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-009` e
+  `RN-ORGANOGRAMA-011` ajustadas. `organograma.html`, `assets/js/organograma.js`, `painel.html`,
+  `assets/js/painel.js`, `assets/js/mock-backend.js`, `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, três ajustes no organograma: (1) removidos os cartões-raiz de
   categoria "Autarquia", "Fundos" e "Grupos" (8 cartões ao todo) do seed — `RN-ORGANOGRAMA-011`
   atualizada (93→85 cartões), `SEED_VERSION` 27→28, com upgrade que remove esses cartões também de

@@ -435,6 +435,50 @@
   // viram `id`/`parent_id` numéricos reais em `buildDemoOrganogramaItems()`. Os cartões-raiz de
   // categoria "Autarquia"/"Fundos"/"Grupos" (presentes na imagem original, à parte da Secretaria)
   // foram removidos a pedido do usuário — ver upgrade de remoção em `reconcileSeed()`.
+
+  // Paleta fixa de cores suaves (pastel, com contraste suficiente para texto preto) disponível para
+  // os cartões do Organograma — escolhida no cadastro/edição do item (painel) e usada para colorir os
+  // cartões na página pública. Mantida em array (não enum livre) para padronizar a aparência e
+  // simplificar a validação no backend. Duplicada propositalmente em `assets/js/painel.js` para o
+  // seletor de cores do painel — mesma convenção já usada para `PERMISSION_AREAS` (ver docs/Memoria.md).
+  const ORGANOGRAMA_COLORS = [
+    { value: '#E3A9A9', label: 'Vermelho escuro' },
+    { value: '#F0C4C4', label: 'Vermelho claro' },
+    { value: '#F6D9E6', label: 'Rosa' },
+    { value: '#F8D9B0', label: 'Laranja' },
+    { value: '#E0E0E0', label: 'Cinza' },
+    { value: '#F4D0C7', label: 'Salmão' },
+    { value: '#F0CCE0', label: 'Magenta' },
+    { value: '#DCCCEE', label: 'Roxo' },
+    { value: '#CCE0F2', label: 'Azul' },
+    { value: '#D2EAD1', label: 'Verde' },
+    { value: '#F7ECB8', label: 'Amarelo' },
+    { value: '#E4D2BC', label: 'Marrom' },
+    { value: '#E6DCF5', label: 'Lilás' },
+    { value: '#FFFFFF', label: 'Branco' },
+    { value: '#CFEAE6', label: 'Ciano' },
+  ];
+  const ORGANOGRAMA_DEFAULT_COLOR = ORGANOGRAMA_COLORS[4].value; // Cinza: fallback neutro
+
+  // Classifica a descrição de um cartão em uma das cores da paleta, para que o seed de demonstração
+  // já venha colorido de forma consistente (mesma cor para todas as Diretorias, todas as Divisões
+  // etc.), conforme legenda de referência fornecida pelo usuário. ⚠ Regra de classificação por
+  // prefixo/texto do nome do cargo/unidade, não uma regra de negócio do domínio — usada só para
+  // popular o seed de demonstração; cartões criados pelo usuário sempre usam a cor escolhida por ele.
+  function organogramaSeedColor(descricao) {
+    const d = descricao || '';
+    if (d === 'Secretaria da Segurança Pública') return ORGANOGRAMA_COLORS[0].value;
+    if (d === 'Secretaria Executiva') return ORGANOGRAMA_COLORS[1].value;
+    if (d === 'Consultoria Jurídica') return ORGANOGRAMA_COLORS[2].value;
+    if (d === 'Chefia de Gabinete') return ORGANOGRAMA_COLORS[6].value;
+    if (/^Assessoria/.test(d)) return ORGANOGRAMA_COLORS[5].value;
+    if (/^Subsecretaria/.test(d)) return ORGANOGRAMA_COLORS[7].value;
+    if (/^Diretoria/.test(d)) return ORGANOGRAMA_COLORS[8].value;
+    if (/^Coordenadoria/.test(d)) return ORGANOGRAMA_COLORS[9].value;
+    if (/^Divisão/.test(d)) return ORGANOGRAMA_COLORS[10].value;
+    if (/^Serviço/.test(d)) return ORGANOGRAMA_COLORS[11].value;
+    return ORGANOGRAMA_DEFAULT_COLOR;
+  }
   const DEMO_ORGANOGRAMA_SEED = [
     { key: 'ssp', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
 
@@ -529,7 +573,7 @@
     { key: 'aasppe', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'sppe' },
     { key: 'daa', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'sppe' },
     { key: 'dige', sigla: '', descricao: 'Diretoria de Informação e Gestão Estratégica', parent: 'sppe' },
-    { key: 'dgip', sigla: '', descricao: 'Diretoria de Gestão de Informações Policiais', parent: 'sppe' },
+    { key: 'dgip', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações Policiais', parent: 'sppe' },
     { key: 'dipsp', sigla: '', descricao: 'Diretoria de Integração de Políticas de Segurança Pública', parent: 'sppe' },
 
     { key: 'ccdc', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'dige' },
@@ -540,7 +584,7 @@
     { key: 'dgbr', sigla: '', descricao: 'Divisão de Gestão da Bonificação por Resultados', parent: 'cmap' },
 
     { key: 'cgproc', sigla: '', descricao: 'Coordenadoria de Gestão de Processos', parent: 'dgip' },
-    { key: 'cgi', sigla: '', descricao: 'Coordenadoria de Gestão da Informação', parent: 'dgip' },
+    { key: 'cgi', sigla: 'CGI', descricao: 'Coordenadoria de Gestão da Informação', parent: 'dgip' },
 
     { key: 'dproj', sigla: '', descricao: 'Divisão de Projetos', parent: 'cgproc' },
     { key: 'deiti', sigla: '', descricao: 'Divisão de Estratégias e Inovação em Tecnologia da Informação', parent: 'cgi' },
@@ -555,7 +599,7 @@
   // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
   // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
   // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 28;
+  const SEED_VERSION = 29;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -908,6 +952,23 @@
       removedOrganogramaIds.forEach((id) => organogramaDescendantIds(db, id).forEach((d) => removeIds.add(d)));
       db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));
     }
+    // Upgrade: preenche a sigla de "Diretoria de Gestão de Informações Policiais" (DGIP) e
+    // "Coordenadoria de Gestão da Informação" (CGI), informadas pelo usuário após a transcrição
+    // inicial da imagem (pendência registrada em docs/Progresso.md). Só se ainda não tiverem sigla,
+    // para não sobrescrever uma sigla que o usuário já tenha editado manualmente no painel.
+    const organogramaSiglaFixes = {
+      'Diretoria de Gestão de Informações Policiais': 'DGIP',
+      'Coordenadoria de Gestão da Informação': 'CGI',
+    };
+    db.organograma_items.forEach((i) => {
+      if (!i.sigla && organogramaSiglaFixes[i.descricao]) i.sigla = organogramaSiglaFixes[i.descricao];
+    });
+    // Upgrade: cartões do Organograma sem campo `color` (banco semeado antes da cor existir) ganham
+    // uma cor da paleta, pela mesma classificação usada no seed novo — mantém a aparência consistente
+    // (mesma cor para todas as Diretorias, Divisões etc.) em vez de deixar sem cor definida.
+    db.organograma_items.forEach((i) => {
+      if (!i.color) i.color = organogramaSeedColor(i.descricao);
+    });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
@@ -932,6 +993,7 @@
       orderBySiblingGroup.set(parentId, order);
       return {
         id: index + 1, sigla: node.sigla, descricao: node.descricao, link: '',
+        color: organogramaSeedColor(node.descricao),
         parent_id: parentId, display_order: order, created_at: nowStamp(),
       };
     });
@@ -1468,10 +1530,11 @@
       if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
       const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
       if (parentId !== null && !db.organograma_items.some((i) => i.id === parentId)) return [400, { error: 'Cartão pai não encontrado.' }];
+      const color = ORGANOGRAMA_COLORS.some((c) => c.value === data.color) ? data.color : ORGANOGRAMA_DEFAULT_COLOR;
       const siblings = db.organograma_items.filter((i) => (i.parent_id ?? null) === parentId);
       const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       db.organograma_items.push({
-        id: nextId(db, 'organograma_items'), sigla, descricao, link, parent_id: parentId,
+        id: nextId(db, 'organograma_items'), sigla, descricao, link, color, parent_id: parentId,
         display_order: order, created_at: nowStamp(),
       });
       return [201, { message: 'Cartão do organograma criado.' }];
@@ -1592,12 +1655,13 @@
         if (!db.organograma_items.some((i) => i.id === parentId)) return [400, { error: 'Cartão pai não encontrado.' }];
         if (organogramaWouldCycle(db, id, parentId)) return [400, { error: 'Não é possível vincular um cartão a ele mesmo ou a um de seus próprios vinculados.' }];
       }
+      const color = ORGANOGRAMA_COLORS.some((c) => c.value === data.color) ? data.color : ORGANOGRAMA_DEFAULT_COLOR;
       const oldParentId = item.parent_id ?? null;
       if (oldParentId !== parentId) {
         const siblings = db.organograma_items.filter((i) => i.id !== id && (i.parent_id ?? null) === parentId);
         item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       }
-      Object.assign(item, { sigla, descricao, link, parent_id: parentId });
+      Object.assign(item, { sigla, descricao, link, color, parent_id: parentId });
       return [200, { message: 'Cartão atualizado.' }];
     }
 
