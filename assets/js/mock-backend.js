@@ -479,6 +479,23 @@
     if (/^Serviço/.test(d)) return ORGANOGRAMA_COLORS[11].value;
     return ORGANOGRAMA_DEFAULT_COLOR;
   }
+  // A pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11 — todos sem
+  // filhos) nascem no seed com modo de exibição "lista lateral" em vez de "árvore". Igual à cor,
+  // é só a aparência inicial do seed; o usuário pode trocar para "árvore" a qualquer momento no
+  // painel.
+  const ORGANOGRAMA_LATERAL_SEED_DESCRICOES = new Set([
+    'Ouvidoria da Secretaria de Segurança Pública',
+    'Secretaria Executiva',
+    'Unidade de Gestão da Integridade',
+    'Ouvidoria de Polícia do Estado de São Paulo',
+    'Assessoria de Inteligência',
+    'Assessoria Técnica de Gabinete',
+    'Assessoria de Direitos Humanos',
+    'Assessoria de Estudos e Pesquisa em Segurança Pública',
+    'Centro Integrado de Comando e Controle',
+    'Assessoria de Relações Internacionais',
+    'Centro Integrado de Inteligência da Segurança Pública do Estado de São Paulo',
+  ]);
   const DEMO_ORGANOGRAMA_SEED = [
     { key: 'ssp', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
 
@@ -599,7 +616,7 @@
   // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
   // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
   // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 30;
+  const SEED_VERSION = 31;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -974,6 +991,14 @@
     db.organograma_items.forEach((i) => {
       if (!i.layout) i.layout = 'arvore';
     });
+    // Upgrade: a pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11)
+    // passam a usar "lista lateral" — aplicado também a bancos já semeados antes desta mudança
+    // (SEED_VERSION 30→31). Diferente do upgrade de sigla (DGIP/CGI) acima, aqui o valor é sempre
+    // reaplicado, mesmo que o cartão já tivesse um `layout` definido — é uma troca de conteúdo
+    // explicitamente pedida pelo usuário, não um preenchimento de campo vazio.
+    db.organograma_items.forEach((i) => {
+      if (ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(i.descricao)) i.layout = 'lateral';
+    });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
@@ -998,7 +1023,8 @@
       orderBySiblingGroup.set(parentId, order);
       return {
         id: index + 1, sigla: node.sigla, descricao: node.descricao, link: '',
-        color: organogramaSeedColor(node.descricao), layout: 'arvore',
+        color: organogramaSeedColor(node.descricao),
+        layout: ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(node.descricao) ? 'lateral' : 'arvore',
         parent_id: parentId, display_order: order, created_at: nowStamp(),
       };
     });

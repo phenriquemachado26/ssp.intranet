@@ -1418,3 +1418,39 @@ Arquivos alterados: `assets/css/styles.css`, `assets/js/painel.js`, `painel.html
   script de página, ex. `PERMISSION_AREAS`).
 - **Security Specialist**: n/a — mudança client-side/CSS/texto estático, sem novo endpoint, sem
   dado sensível, sem mudança de autenticação/autorização.
+
+## 11/12/2026 — Define modo "lista lateral" para os 11 primeiros filhos da Secretaria no seed
+
+A pedido do usuário ("altere o modo de exibição para na lista lateral, os seguintes itens: 1.1,
+1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11"), alterado o seed de demonstração do
+Organograma para que esses 11 cartões (todos filhos diretos de "Secretaria da Segurança Pública",
+todos sem filhos próprios) nasçam com `layout: 'lateral'` em vez de `'arvore'`.
+
+Como o protótipo não tem backend real — cada visitante tem sua própria cópia dos dados no
+`localStorage` do navegador — a única forma de este pedido valer para qualquer pessoa que acesse o
+site (e não só numa sessão isolada) é mudando o valor **no seed** (`DEMO_ORGANOGRAMA_SEED`/
+`buildDemoOrganogramaItems`), com um upgrade de `SEED_VERSION` (30→31) que também aplica a mudança
+a quem já tinha o Organograma semeado numa visita anterior. Diferente do upgrade de sigla
+(DGIP/CGI), que só preenche se o campo estiver vazio (para não sobrescrever edição manual do
+usuário), aqui o valor é **sempre reaplicado** para esses 11 cartões específicos — é uma troca de
+conteúdo explicitamente pedida agora, não um preenchimento de campo ausente.
+
+`RN-ORGANOGRAMA-011` anotada com a lista dos 11 cartões e a versão do seed.
+
+Arquivo alterado: `assets/js/mock-backend.js`.
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` (OK). Verificação com Playwright
+  (Chromium headless) em dois cenários: (1) banco novo (seed do zero) — os 15 filhos diretos da
+  Secretaria, na ordem, mostram `layout:"lateral"` exatamente nas posições 1 a 11 e `"arvore"` nas
+  posições 12 a 15 (Chefia de Gabinete e as 3 Subsecretarias); (2) banco simulando uma visita
+  anterior (`seedVersion:30`, todos os cartões com `layout:"arvore"` manualmente forçado antes de
+  recarregar) — depois do upgrade, o mesmo resultado (posições 1-11 viram `"lateral"`, 12-15
+  continuam `"arvore"`), confirmando que o upgrade alcança quem já tinha visitado o site antes
+  dessa mudança. Conferido visualmente por captura de tela: os 11 cartões aparecem alternando
+  esquerda/direita abaixo da "Secretaria da Segurança Pública", com os conectores centralizados
+  (sem o bug corrigido na entrada anterior).
+- **Validator**: autovalidação — reaproveita o `Set` de descrições já usado em
+  `buildDemoOrganogramaItems` dentro do próprio upgrade (`ORGANOGRAMA_LATERAL_SEED_DESCRICOES`),
+  sem duplicar a lista de nomes; mudança isolada a um arquivo, sem tocar em HTML/CSS/outras telas.
+- **Security Specialist**: n/a — mudança de dado estático do seed de demonstração, sem novo
+  endpoint, sem dado sensível, sem mudança de autenticação/autorização.

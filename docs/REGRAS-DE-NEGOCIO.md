@@ -645,7 +645,13 @@ Administrador do Site.
   a sigla de dois cartões, que deixam de ser transcrição pendente: "Diretoria de Gestão de Informações
   Policiais" → `DGIP` (`1.15.4`) e "Coordenadoria de Gestão da Informação" → `CGI` (`1.15.4.2`), com
   upgrade de backfill para bancos já semeados (`SEED_VERSION` 28→29). O restante da árvore continua
-  `⚠ inferida`.
+  `⚠ inferida`. A pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11 —
+  Ouvidoria da SSP, Secretaria Executiva, Unidade de Gestão da Integridade, Ouvidoria de Polícia do
+  Estado de São Paulo, Assessoria de Inteligência, Assessoria Técnica de Gabinete, Assessoria de
+  Direitos Humanos, Assessoria de Estudos e Pesquisa em Segurança Pública, CICC, Assessoria de
+  Relações Internacionais e CISP-SP — todos sem filhos) nascem com modo de exibição `lateral`
+  (`RN-ORGANOGRAMA-018`) em vez de `arvore`, com upgrade que reaplica o mesmo valor em bancos já
+  semeados, mesmo que já tivessem `layout` definido (`SEED_VERSION` 30→31).
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
@@ -855,6 +861,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11) passam
+  a nascer com modo de exibição "lista lateral" em vez de "árvore" (`RN-ORGANOGRAMA-011` anotada).
+  `SEED_VERSION` 30→31, com upgrade que reaplica o valor em bancos já semeados (diferente dos
+  upgrades anteriores de sigla/cor, aqui o valor é sempre reaplicado, não só quando o campo estava
+  vazio, por ser uma troca de conteúdo explicitamente pedida). `assets/js/mock-backend.js`.
 - 11/12/2026: a pedido do usuário, três ajustes no painel/organograma. (1) Corrigido bug de
   alinhamento da "lista lateral" (`RN-ORGANOGRAMA-019`): linhas `side-right` tinham o conector
   horizontal colado na base do cartão em vez de centralizado, por um comportamento de
