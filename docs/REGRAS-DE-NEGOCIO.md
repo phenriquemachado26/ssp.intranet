@@ -561,10 +561,10 @@ Administrador do Site.
   (decisão explícita do usuário).
 - **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
   mostra a montagem do organograma em tempo real como caixas (um quadrado por cartão, com a sigla —
-  ou o início da descrição, se não houver sigla — dentro) ligadas por linhas simples à caixa do
-  cartão do qual dependem. Representação apenas ilustrativa da hierarquia (posição, zoom e
-  alinhamento não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
-  (`RN-ORGANOGRAMA-001`).
+  ou a descrição completa, se não houver sigla — dentro, podendo quebrar em até duas linhas) ligadas
+  por linhas simples à caixa do cartão do qual dependem. Representação apenas ilustrativa da
+  hierarquia (posição, zoom e alinhamento não são exatos) — o formato definitivo da página pública
+  ainda será desenhado à parte (`RN-ORGANOGRAMA-001`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -744,6 +744,10 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário, ajuste na pré-visualização do organograma
+  (`RN-ORGANOGRAMA-009`): a caixa passa a exibir somente a sigla — ou a descrição completa, se não
+  houver sigla — podendo quebrar em até duas linhas; antes exibia um trecho fixo de 20 caracteres
+  da descrição. `assets/js/painel.js`, `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, CRUD completo do organograma no painel (`#organograma-view`):
   criar/editar/excluir cartões (sigla, descrição, link), hierarquia em cascata via "Vincular a"
   (floresta, com prevenção de laço), arrastar-e-soltar para reordenar irmãos (filhos se movem

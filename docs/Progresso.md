@@ -1009,3 +1009,25 @@ pré-visualização, CRUD do pop-up), `assets/css/styles.css` (`.organograma-*`,
   no filtro do `<select>` do cliente); `link` passa pela mesma validação de URL (`safeUrl`) do
   menu, prevenindo `javascript:` ou outros esquemas perigosos; nenhuma entrada é interpolada como
   HTML sem passar por `escapeHtml` na renderização. Sem dado sensível envolvido.
+
+## 11/12/2026 — Ajustes visuais no organograma: espaçamento e rótulo da pré-visualização
+
+A pedido do usuário, dois ajustes pontuais na tela de Organograma do painel:
+
+1. Espaço (20px) entre o botão "+ Novo cartão" e a área de pré-visualização logo abaixo
+   (`.organograma-preview`, `assets/css/styles.css`), seguindo a mesma convenção já usada por
+   `.table-wrap` nas demais telas de conteúdo.
+2. Rótulo exibido em cada caixa da pré-visualização (`RN-ORGANOGRAMA-009`): passou a mostrar
+   somente a sigla — ou a descrição completa, se não houver sigla — permitindo quebra em até duas
+   linhas (`organogramaLabel()` em `assets/js/painel.js`, sem mais `.slice(0,20)`; `.org-box` no CSS
+   ganhou `max-width` e `white-space:normal` para permitir a quebra).
+
+Mudança cosmética/de exibição, sem alteração de endpoint ou de dado persistido.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` (sintaxe OK); contagem de chaves `{`/`}`
+  de `assets/css/styles.css` conferida (509/509, balanceada) após o ajuste. Validação visual em
+  navegador não foi feita nesta sessão (sem acesso a browser real).
+- **Validator**: autovalidação — mudança isolada a uma função de rótulo e duas regras de CSS, sem
+  tocar em endpoints, permissões ou demais telas.
+- **Security Specialist**: n/a — nenhum dado novo exposto; o texto já passava por `escapeHtml` antes
+  e continua passando.
