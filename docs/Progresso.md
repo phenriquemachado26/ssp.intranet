@@ -1085,3 +1085,41 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/
   introduz novo endpoint nem novo dado persistido, é só estado de exibição.
 - **Security Specialist**: n/a — nenhum dado sensível; nomes de órgãos públicos já são informação
   pública. Toggle não expõe nada novo (mesmos dados já visíveis na lista, só oculta/mostra).
+
+## 11/12/2026 — ID em cascata (1.0, 1.1, 1.1.1...) no organograma
+
+Usuário enviou um print mostrando o organograma já cadastrado e pediu para o layout da
+pré-visualização ficar igual à imagem original (horizontal, com os quadrados conectados por linhas
+retas). No meio dessa explicação, interrompeu e pediu uma solução diferente, mais simples: em vez de
+tentar reproduzir o layout exato (frágil sem um navegador real para ajustar pixel a pixel, com 93
+cartões), criar um **ID em cascata** por cartão (exemplo dado pelo usuário: `1.0`, `1.1`, `1.1.1`,
+`2.0`) que aparecesse (1) na lista de cartões cadastrados, (2) no campo "Vincular a" (pop-up de
+criar/editar) e (3) sozinho, dentro de cada caixa da pré-visualização — substituindo a sigla/
+descrição que apareciam ali antes.
+
+Implementado como **cálculo puro, não persistido** (`organogramaCodeMap()` em
+`assets/js/painel.js`): o ID de cada cartão vem só de `parent_id` + posição entre irmãos, recalculado
+a cada render — reordenar ou trocar o "Vincular a" atualiza os IDs afetados automaticamente, sem
+risco de dado salvo ficar desatualizado. Regra de formação: cartão-raiz vira `N.0`; qualquer outro
+cartão encadeia a posição entre irmãos ao ID do pai (sem o sufixo `.0` do pai). Nova regra
+`RN-ORGANOGRAMA-012`; `RN-ORGANOGRAMA-009` ajustada (caixa da prévia mostra só o ID; sigla/descrição
+viram tooltip ao passar o mouse).
+
+**Pendência explícita**: o pedido original de deixar o layout da prévia horizontal, igual à imagem,
+não foi atendido nesta tarefa — o usuário interrompeu esse pedido antes de eu agir sobre ele e
+pivotou para a solução do ID. Deixo registrado aqui para retomar se o usuário quiser, já que o ID
+resolve o problema de legibilidade mas não o de fidelidade visual ao organograma original.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` (sintaxe OK); contagem de chaves do CSS
+  balanceada. Harness jsdom ad hoc (descartado após a execução), carregando `painel.html` com
+  `painel.js` real sobre os 93 cartões semeados, logado como Master: os 4 cartões-raiz mostram
+  `1.0`/`2.0`/`3.0`/`4.0`; expandindo o cartão raiz "SSP" seus 15 filhos diretos mostram `1.1` a
+  `1.15` corretamente, e um neto já aparece como `1.12.1`/`1.13.3.1` etc. (profundidade arbitrária
+  funcionando); a pré-visualização mostra só o código dentro de cada caixa; o select "Vincular a"
+  mostra `código — nome` para cada opção. Validação visual real (legibilidade com todos os 93
+  cartões expandidos ao mesmo tempo) não foi feita — recomendo conferir no navegador.
+- **Validator**: autovalidação — mudança isolada ao frontend (`painel.js`/CSS), sem alteração de
+  endpoint, schema ou dado persistido; `organogramaCodeMap()` reaproveita `organogramaChildren()`
+  (já usado por lista/prévia/drag), então a ordem do ID sempre bate com a ordem visual.
+- **Security Specialist**: n/a — nenhum dado novo exposto; o código é só uma posição numérica
+  derivada da própria árvore, sem relação com nenhum dado sensível.

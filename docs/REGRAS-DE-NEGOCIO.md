@@ -560,11 +560,12 @@ Administrador do Site.
   opção de "promover" os filhos para o avô nem de bloquear a exclusão enquanto houver filhos
   (decisão explícita do usuário).
 - **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
-  mostra a montagem do organograma em tempo real como caixas (um quadrado por cartão, com a sigla —
-  ou a descrição completa, se não houver sigla — dentro, podendo quebrar em até duas linhas) ligadas
-  por linhas simples à caixa do cartão do qual dependem. Representação apenas ilustrativa da
-  hierarquia (posição, zoom e alinhamento não são exatos) — o formato definitivo da página pública
-  ainda será desenhado à parte (`RN-ORGANOGRAMA-001`).
+  mostra a montagem do organograma em tempo real como caixas (um quadrado por cartão, contendo
+  **apenas o ID em cascata** do cartão — ver `RN-ORGANOGRAMA-012` — passando o mouse sobre a caixa
+  mostra a sigla/descrição via tooltip nativo do navegador) ligadas por linhas simples à caixa do
+  cartão do qual dependem. Representação apenas ilustrativa da hierarquia (posição, zoom e
+  alinhamento não são exatos) — o formato definitivo da página pública ainda será desenhado à parte
+  (`RN-ORGANOGRAMA-001`).
 - **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
   expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
   abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
@@ -579,6 +580,18 @@ Administrador do Site.
   confiável — podem conter erro de leitura. Ver pendência detalhada em `docs/Progresso.md`
   (entrada de 11/12/2026). Semeado apenas quando o Organograma está vazio (não sobrescreve cartões
   que o usuário já tenha criado/editado manualmente); `SEED_VERSION` 26→27.
+- **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
+  `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
+  recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
+  "Vincular a" de um cartão atualiza o ID de todo mundo afetado automaticamente, sem risco de ficar
+  desatualizado. Regra de formação: cada cartão-raiz vira `N.0` (`N` = posição entre as raízes,
+  1-based); qualquer outro cartão encadeia a posição entre irmãos ao ID "base" do pai (removendo o
+  sufixo `.0` quando o pai é raiz) — ex.: 1º filho do cartão raiz `1.0` é `1.1`; 1º filho deste é
+  `1.1.1`. O ID aparece: (1) na lista de cartões cadastrados do painel, ao lado da alça de arrastar;
+  (2) no campo "Vincular a" do pop-up de criar/editar, antes do nome de cada cartão candidato a pai;
+  (3) sozinho, sem sigla nem descrição, dentro de cada caixa da pré-visualização
+  (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo com a árvore
+  completa semeada (`RN-ORGANOGRAMA-011`, 93 cartões).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -758,6 +771,15 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 11/12/2026: a pedido do usuário ("para facilitar a prévia, crie um id... em cascata"), todo
+  cartão do organograma ganhou um ID calculado pela posição na árvore (`1.0`, `1.1`, `1.1.1`, `2.0`
+  ...; `RN-ORGANOGRAMA-012`), exibido na lista do painel, no select "Vincular a" e, sozinho (sem
+  sigla/descrição), dentro de cada caixa da pré-visualização — substituindo o texto que a caixa
+  mostrava antes (`RN-ORGANOGRAMA-009` ajustada). Pedido também incluía deixar o organograma com o
+  mesmo layout horizontal da imagem enviada pelo usuário; esse ajuste de layout ficou pendente (o
+  usuário interrompeu esse pedido e pivotou direto para a solução do ID, que resolve o problema de
+  legibilidade sem depender de refazer o CSS da árvore). `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 11/12/2026: a pedido do usuário, organograma institucional da SSP-SP semeado por completo (93
   cartões, transcritos manualmente de uma imagem fornecida pelo usuário — `⚠ inferida`,
   `RN-ORGANOGRAMA-011`, aguardando conferência) e lista do painel ganhou expandir/recolher por
