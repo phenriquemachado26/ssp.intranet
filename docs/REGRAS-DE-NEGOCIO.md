@@ -96,13 +96,15 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 ### Cabeçalho e navegação
 
 - **RN-PORTAL-001** `confirmada`: Na página inicial (`index.html`), o cabeçalho exibe marca
-  (logomarca + "Intranet SSP"), menu responsivo (`menu-toggle`), acessos rápidos, botão "Avisos"
-  (oculto quando a página de avisos está bloqueada — ver `RN-BLOQ-006`), botão "Organograma" logo
-  após "Avisos" (oculto quando a página de organograma está bloqueada — ver `RN-ORGANOGRAMA-002`) e
-  o link "Adm" para `admin.html`. **Nas páginas de Avisos e Organograma**, desde 12/12/2026 (a
-  pedido do usuário), o cabeçalho (nav estática, `open-static`) não faz mais referência cruzada à
-  outra página de conteúdo — mostra só "Página inicial" e "Adm". Ou seja: `organograma.html` não
-  exibe mais link para Avisos, e `avisos.html` não exibe mais link para Organograma (cada uma só
+  (logomarca + "Intranet SSP"), menu responsivo (`menu-toggle`) e, no nav (`#main-nav`), nesta
+  **ordem** (ajustada em 12/12/2026, a pedido do usuário): botão "Organograma" (oculto quando a
+  página de organograma está bloqueada — ver `RN-ORGANOGRAMA-002`), botão "Resoluções/Contrato"
+  (`RN-PORTAL-016`, sempre visível, sem flag de bloqueio ainda), acessos rápidos
+  (`#quick-access-anchor`), botão "Avisos" (oculto quando a página de avisos está bloqueada — ver
+  `RN-BLOQ-006`) e o link "Adm" para `admin.html`. **Nas páginas de Avisos e Organograma**, desde
+  12/12/2026 (a pedido do usuário), o cabeçalho (nav estática, `open-static`) não faz mais referência
+  cruzada à outra página de conteúdo — mostra só "Página inicial" e "Adm". Ou seja: `organograma.html`
+  não exibe mais link para Avisos, e `avisos.html` não exibe mais link para Organograma (cada uma só
   linka de volta para `index.html`, que continua sendo o hub com os dois links).
 - **RN-PORTAL-002** `E-ACESSO` `confirmada`: Os acessos rápidos são carregados de `GET
   /api/quick-access` e inseridos antes do botão "Avisos". Links internos (`#` ou `/`) abrem na
@@ -172,6 +174,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   (todo elemento marcado `data-theme-logo` ou cujo `src` termine em `logo-ssp.svg`), o texto da
   marca (título fixo "Intranet SSP") e o favicon — a mesma imagem da logomarca, com tipo MIME
   deduzido do prefixo `data:` (upload) ou da extensão do arquivo estático.
+- **RN-PORTAL-016** `a definir`: A pedido do usuário (12/12/2026), o cabeçalho da página inicial
+  ganhou um item "Resoluções/Contrato" (`#resolucoes-nav-link`), posicionado logo após "Organograma"
+  (ver ordem em `RN-PORTAL-001`). **A página de destino (`resolucoes.html`) ainda não existe** — o
+  usuário confirmou explicitamente que ela "será criada no futuro"; por ora o link é só um lugar
+  reservado no cabeçalho, sem página, sem flag de bloqueio (`*_page_blocked`) e sem gestão no painel.
+  A definir, quando a página for criada: conteúdo e estrutura da tela, se terá CRUD no painel (mesmo
+  padrão de Avisos/Organograma) ou conteúdo estático, se precisa de flag de bloqueio própria em
+  `site-settings`, e se o nome do arquivo/rota final será mesmo `resolucoes.html`.
 
 ## T-02 — Página de Avisos (`avisos.html`)
 
@@ -1305,6 +1315,16 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, a ordem dos itens do cabeçalho da página inicial mudou para
+  "Organograma, Resoluções/Contrato, acessos rápidos, Avisos" (ajusta `RN-PORTAL-001`) — antes era
+  "acessos rápidos, Avisos, Organograma". Reordenação pura de HTML: o item de acessos rápidos
+  continua sendo inserido via `insertAdjacentHTML('beforebegin', ...)` relativo ao mesmo elemento-
+  âncora (`#quick-access-anchor`), que só mudou de posição no `<nav>`; nenhuma lógica de JS precisou
+  mudar. Também adicionado o novo item "Resoluções/Contrato" (`RN-PORTAL-016` nova, `a definir`) logo
+  após "Organograma" — a pedido do usuário, que confirmou que a página de destino ainda não existe e
+  "será criada no futuro"; por ora é só um item de navegação sem página, sem flag de bloqueio e sem
+  gestão no painel. Confirmado via Playwright: ordem renderizada no DOM confere exatamente com a
+  pedida, sem erros de console. `index.html`.
 - 12/12/2026: usuário reportou dois trechos da árvore principal sem conexão entre a linha que sai de
   um cartão e a linha que chega à seção seguinte dele — a distribuição para "Chefia de Gabinete"/
   "Subsecretaria de Gestão Corporativa"/"Diretoria dos Conselhos..."/"Subsecretaria de Políticas..."
