@@ -620,6 +620,116 @@
     { categoria: 'Grupos', sigla: 'GSTD-TIC', descricao: 'Grupo Setorial de Transformação Digital e Tecnologia da Informação e Comunicação', lei: '' },
   ];
 
+  // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
+  // outro sistema — a Intranet apenas consome e exibe, sem tela de gestão/CRUD. Por isso estas
+  // constantes NÃO entram em `seedDb`/`db` (nada de `SEED_VERSION`/`reconcileSeed` para isto):
+  // os endpoints abaixo as devolvem diretamente, sempre as mesmas para todo visitante, independente
+  // do que estiver salvo no `localStorage` daquele navegador. Dados e textos transcritos do
+  // protótipo fornecido pelo usuário (`prototipo-resolucoes`), mesmos campos/valores.
+  const DEMO_RESOLUCOES = [
+    { id: 'resolucao-024-2026', numero: '024/2026', assunto: 'Protocolos de atendimento ao cidadão', publicacao: '2026-11-18', descricao: 'Estabelece orientações para o registro e o encaminhamento de solicitações aos canais de atendimento. A norma fixa prazos de resposta, critérios de priorização por natureza da demanda e os procedimentos para encaminhamento entre unidades quando o atendimento inicial não for suficiente para a solução completa do pedido. Também define os responsáveis por acompanhar o cumprimento dos prazos em cada unidade, os registros mínimos que devem constar no sistema de protocolo e as hipóteses em que a solicitação poderá ser reclassificada. Por fim, a resolução prevê a divulgação periódica de indicadores de atendimento e estabelece que eventuais dúvidas de interpretação sejam dirimidas pela área responsável pela gestão de processos administrativos.', pdfs: [
+      { nome: 'Texto da resolução', arquivo: 'resolucao-024-2026.pdf' },
+      { nome: 'Anexo I - Formulário padrão', arquivo: 'resolucao-024-2026-anexo-1.pdf' },
+    ] },
+    { id: 'resolucao-013-2026', numero: '013/2026', assunto: 'Capacitação em segurança pública', publicacao: '2026-08-12', descricao: 'Define diretrizes para o planejamento de atividades de formação e atualização profissional.' },
+    { id: 'resolucao-006-2026', numero: '006/2026', assunto: 'Gestão de documentos administrativos', publicacao: '2026-03-25', descricao: 'Disciplina o registro, a classificação e o encaminhamento de documentos administrativos.' },
+    { id: 'resolucao-031-2025', numero: '031/2025', assunto: 'Integração de informações operacionais', publicacao: '2025-11-07', descricao: 'Estabelece orientações para o compartilhamento de informações entre unidades da Secretaria. O texto detalha os fluxos de solicitação e resposta entre áreas operacionais, os formatos de registro aceitos para troca de dados e os prazos máximos para atendimento de pedidos classificados como urgentes. Define ainda os papéis de cada unidade na validação das informações recebidas, os mecanismos de controle de acesso aplicáveis a cada tipo de dado compartilhado e as diretrizes para auditoria periódica dos registros de integração. A resolução reforça a necessidade de observância das normas de proteção de dados pessoais em todas as etapas do processo.', pdfs: [
+      { nome: 'Texto da resolução', arquivo: 'resolucao-031-2025.pdf' },
+      { nome: 'Anexo I - Fluxos de solicitação', arquivo: 'resolucao-031-2025-anexo-1.pdf' },
+      { nome: 'Anexo II - Diretrizes de auditoria', arquivo: 'resolucao-031-2025-anexo-2.pdf' },
+    ] },
+    { id: 'resolucao-015-2025', numero: '015/2025', assunto: 'Comitê de acompanhamento de projetos', publicacao: '2025-06-17', descricao: 'Descreve as atribuições e a composição do comitê responsável pelo acompanhamento de projetos institucionais.' },
+    { id: 'resolucao-009-2024', numero: '009/2024', assunto: 'Padronização de relatórios de atividades', publicacao: '2024-03-04', descricao: 'Define o conteúdo mínimo dos relatórios de atividades das unidades administrativas.', pdfs: [
+      { nome: 'Texto da resolução', arquivo: 'resolucao-009-2024.pdf' },
+      { nome: 'Anexo I - Modelo de relatório', arquivo: 'resolucao-009-2024-anexo-1.pdf' },
+      { nome: 'Anexo II - Tabela de indicadores', arquivo: 'resolucao-009-2024-anexo-2.pdf' },
+      { nome: 'Anexo III - Cronograma de entregas', arquivo: 'resolucao-009-2024-anexo-3.pdf' },
+    ] },
+    { id: 'resolucao-001-2022', numero: '001/2022', assunto: 'Critérios de escala de serviço', publicacao: '2022-01-01', descricao: 'Dispõe sobre critérios de escala de serviço no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-001-2023', numero: '001/2023', assunto: 'Uso de equipamentos de proteção individual', publicacao: '2023-02-08', descricao: 'Dispõe sobre uso de equipamentos de proteção individual no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-001-2024', numero: '001/2024', assunto: 'Procedimentos de ocorrências policiais', publicacao: '2024-03-15', descricao: 'Dispõe sobre procedimentos de ocorrências policiais no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-001-2025', numero: '001/2025', assunto: 'Gestão de almoxarifado e materiais', publicacao: '2025-04-22', descricao: 'Dispõe sobre gestão de almoxarifado e materiais no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-001-2026', numero: '001/2026', assunto: 'Normas de conduta em viaturas oficiais', publicacao: '2026-05-02', descricao: 'Dispõe sobre normas de conduta em viaturas oficiais no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-002-2022', numero: '002/2022', assunto: 'Atendimento psicossocial a servidores', publicacao: '2022-06-09', descricao: 'Dispõe sobre atendimento psicossocial a servidores no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-002-2023', numero: '002/2023', assunto: 'Controle de acesso a unidades administrativas', publicacao: '2023-07-16', descricao: 'Dispõe sobre controle de acesso a unidades administrativas no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-002-2024', numero: '002/2024', assunto: 'Padronização de uniformes e fardamento', publicacao: '2024-08-23', descricao: 'Dispõe sobre padronização de uniformes e fardamento no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-002-2025', numero: '002/2025', assunto: 'Registro de ocorrências ambientais', publicacao: '2025-09-03', descricao: 'Dispõe sobre registro de ocorrências ambientais no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-002-2026', numero: '002/2026', assunto: 'Procedimentos de perícia técnica', publicacao: '2026-10-10', descricao: 'Dispõe sobre procedimentos de perícia técnica no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-003-2022', numero: '003/2022', assunto: 'Gestão de frotas de viaturas', publicacao: '2022-11-17', descricao: 'Dispõe sobre gestão de frotas de viaturas no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-003-2023', numero: '003/2023', assunto: 'Treinamento de tiro e uso de força', publicacao: '2023-12-24', descricao: 'Dispõe sobre treinamento de tiro e uso de força no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-003-2024', numero: '003/2024', assunto: 'Controle de armamento institucional', publicacao: '2024-01-04', descricao: 'Dispõe sobre controle de armamento institucional no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-003-2025', numero: '003/2025', assunto: 'Normas de arquivamento de processos', publicacao: '2025-02-11', descricao: 'Dispõe sobre normas de arquivamento de processos no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-003-2026', numero: '003/2026', assunto: 'Critérios para concessão de diárias', publicacao: '2026-03-18', descricao: 'Dispõe sobre critérios para concessão de diárias no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-004-2022', numero: '004/2022', assunto: 'Procedimentos de custódia de bens apreendidos', publicacao: '2022-04-25', descricao: 'Dispõe sobre procedimentos de custódia de bens apreendidos no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-004-2023', numero: '004/2023', assunto: 'Gestão de convênios e parcerias', publicacao: '2023-05-05', descricao: 'Dispõe sobre gestão de convênios e parcerias no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-004-2024', numero: '004/2024', assunto: 'Normas de uso de sistemas corporativos', publicacao: '2024-06-12', descricao: 'Dispõe sobre normas de uso de sistemas corporativos no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-004-2025', numero: '004/2025', assunto: 'Critérios de avaliação de desempenho', publicacao: '2025-07-19', descricao: 'Dispõe sobre critérios de avaliação de desempenho no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-004-2026', numero: '004/2026', assunto: 'Procedimentos de atendimento a emergências', publicacao: '2026-08-26', descricao: 'Dispõe sobre procedimentos de atendimento a emergências no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-005-2022', numero: '005/2022', assunto: 'Normas de segurança da informação', publicacao: '2022-09-06', descricao: 'Dispõe sobre normas de segurança da informação no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-005-2023', numero: '005/2023', assunto: 'Gestão de estágios e aprendizagem', publicacao: '2023-10-13', descricao: 'Dispõe sobre gestão de estágios e aprendizagem no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-005-2024', numero: '005/2024', assunto: 'Critérios de lotação de pessoal', publicacao: '2024-11-20', descricao: 'Dispõe sobre critérios de lotação de pessoal no âmbito da Secretaria da Segurança Pública.' },
+    { id: 'resolucao-005-2025', numero: '005/2025', assunto: 'Procedimentos de prestação de contas', publicacao: '2025-12-27', descricao: 'Dispõe sobre procedimentos de prestação de contas no âmbito da Secretaria da Segurança Pública.' },
+  ];
+
+  const DEMO_CONVENIOS = [
+    { id: 'convenio-018-2026', numero: '018/2026', objeto: 'Cooperação para ações de prevenção', tipo: 'BASE COMUNITÁRIA DE SEGURANÇA', municipio: 'Campinas', assinatura: '2026-11-03', publicacao: '2026-11-10', inicio: '2026-11-10', encerramento: '2028-11-09', descricao: 'Convênio voltado ao fortalecimento de ações preventivas em parceria com o município envolvido.' },
+    { id: 'convenio-011-2026', numero: '011/2026', objeto: 'Modernização da infraestrutura de comunicação', tipo: 'INSTALAÇÃO E MANUTENÇÃO DE UNIDADE POLICIAL', municipio: 'São Paulo', assinatura: '2026-07-29', publicacao: '2026-08-05', inicio: '2026-08-15', encerramento: '2028-08-14', descricao: 'Convênio destinado à modernização de equipamentos e sistemas de comunicação utilizados no apoio às atividades operacionais. O instrumento prevê a substituição de equipamentos obsoletos, a ampliação da cobertura de rede em áreas identificadas como prioritárias e a capacitação das equipes responsáveis pela operação dos novos sistemas. Também estabelece cronograma de implantação por etapas, indicadores de desempenho a serem acompanhados periodicamente pelas partes e as responsabilidades de manutenção preventiva e corretiva durante toda a vigência do ajuste. Eventuais aditivos deverão ser formalizados antes do término do prazo vigente, mediante justificativa técnica.', pdfs: [
+      { nome: 'Texto do convênio', arquivo: 'convenio-011-2026.pdf' },
+      { nome: 'Anexo I - Plano de implantação', arquivo: 'convenio-011-2026-anexo-1.pdf' },
+    ] },
+    { id: 'convenio-004-2026', numero: '004/2026', objeto: 'Formação de equipes de atendimento', tipo: 'ESTÁGIO OBRIGATÓRIO', municipio: 'Santos', assinatura: '2026-03-02', publicacao: '2026-03-09', inicio: '2026-03-09', encerramento: '2027-03-08', descricao: 'Convênio para capacitação de equipes locais responsáveis pelo atendimento ao público.' },
+    { id: 'convenio-021-2025', numero: '021/2025', objeto: 'Integração de centros de atendimento', tipo: 'ACORDO DE COOPERAÇÃO TÉCNICA - GERAL', municipio: 'Sorocaba', assinatura: '2025-11-14', publicacao: '2025-11-21', inicio: '2025-12-01', encerramento: '2027-11-30', descricao: 'Convênio firmado para a integração operacional entre os centros de atendimento envolvidos, com o objetivo de padronizar procedimentos e ampliar a capacidade de resposta a solicitações recebidas pelos canais compartilhados. O ajuste prevê a definição de protocolos comuns de triagem, a troca periódica de relatórios de desempenho entre as partes envolvidas e a realização de reuniões de acompanhamento a cada trimestre. Estabelece também critérios para substituição de equipamentos compartilhados, hipóteses de suspensão temporária do atendimento integrado e o procedimento para comunicação formal de eventuais incidentes operacionais identificados durante a execução do convênio.', pdfs: [
+      { nome: 'Texto do convênio', arquivo: 'convenio-021-2025.pdf' },
+      { nome: 'Anexo I - Protocolos de triagem', arquivo: 'convenio-021-2025-anexo-1.pdf' },
+      { nome: 'Anexo II - Cronograma de reuniões', arquivo: 'convenio-021-2025-anexo-2.pdf' },
+    ] },
+    { id: 'convenio-008-2025', numero: '008/2025', objeto: 'Capacitação em gestão de riscos', tipo: 'CURSO DE ATUALIZAÇÃO DE GCM - ACADEPOL', municipio: 'São Paulo', assinatura: '2025-05-28', publicacao: '2025-06-04', inicio: '2025-06-04', encerramento: '2026-06-03', descricao: 'Convênio destinado à qualificação de servidores em práticas de gestão de riscos operacionais.' },
+    { id: 'convenio-005-2024', numero: '005/2024', objeto: 'Apoio ao planejamento integrado', tipo: 'TERMO DE COOPERAÇÃO', municipio: 'Ribeirão Preto', assinatura: '2024-02-26', publicacao: '2024-03-06', inicio: '2024-03-06', encerramento: '2026-03-05', descricao: 'Convênio destinado ao apoio técnico para o planejamento integrado de ações entre as partes envolvidas, com previsão de elaboração conjunta de diagnósticos situacionais e de planos de ação específicos para cada área prioritária identificada. O instrumento estabelece reuniões periódicas de alinhamento, a definição de responsáveis técnicos por frente de trabalho e os critérios de revisão do planejamento sempre que houver mudança relevante no cenário operacional. Prevê ainda a produção de relatórios consolidados ao final de cada ciclo de planejamento, a serem encaminhados às áreas competentes para conhecimento e eventual adoção de medidas complementares.', pdfs: [
+      { nome: 'Texto do convênio', arquivo: 'convenio-005-2024.pdf' },
+      { nome: 'Anexo I - Diagnóstico situacional', arquivo: 'convenio-005-2024-anexo-1.pdf' },
+      { nome: 'Anexo II - Plano de ação', arquivo: 'convenio-005-2024-anexo-2.pdf' },
+      { nome: 'Anexo III - Relatório consolidado', arquivo: 'convenio-005-2024-anexo-3.pdf' },
+    ] },
+    { id: 'convenio-001-2024', numero: '001/2024', objeto: 'Cooperação para patrulhamento comunitário', tipo: 'ACORDO DE COOPERAÇÃO', municipio: 'São Paulo', assinatura: '2024-04-01', publicacao: '2024-04-08', inicio: '2024-04-08', encerramento: '2025-04-08', descricao: 'Convênio destinado a cooperação para patrulhamento comunitário, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-001-2025', numero: '001/2025', objeto: 'Apoio à perícia criminal municipal', tipo: 'ACORDO DE COOPERAÇÃO TÉCNICA - CESSÃO DE ESTAGIÁRIOS', municipio: 'Campinas', assinatura: '2025-05-06', publicacao: '2025-05-13', inicio: '2025-05-14', encerramento: '2027-05-14', descricao: 'Convênio destinado a apoio à perícia criminal municipal, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-001-2026', numero: '001/2026', objeto: 'Modernização de central de monitoramento', tipo: 'ACORDO DE COOPERAÇÃO TÉCNICA - CESSÃO DE FUNCIONÁRIOS', municipio: 'Santos', assinatura: '2026-06-11', publicacao: '2026-06-18', inicio: '2026-06-20', encerramento: '2029-06-20', descricao: 'Convênio destinado a modernização de central de monitoramento, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-001-2022', numero: '001/2022', objeto: 'Capacitação em primeiros socorros', tipo: 'ACORDO DE COOPERAÇÃO TÉCNICA - GERAL', municipio: 'Sorocaba', assinatura: '2022-07-16', publicacao: '2022-07-23', inicio: '2022-07-26', encerramento: '2023-07-26', descricao: 'Convênio destinado a capacitação em primeiros socorros, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-001-2023', numero: '001/2023', objeto: 'Ampliação de rede de videomonitoramento', tipo: 'ATIVIDADE DELEGADA - PC', municipio: 'Ribeirão Preto', assinatura: '2023-08-21', publicacao: '2023-08-28', inicio: '2023-09-01', encerramento: '2025-09-01', descricao: 'Convênio destinado a ampliação de rede de videomonitoramento, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-002-2024', numero: '002/2024', objeto: 'Apoio logístico a unidades policiais', tipo: 'ATIVIDADE DELEGADA PM', municipio: 'Guarulhos', assinatura: '2024-09-26', publicacao: '2024-10-03', inicio: '2024-10-08', encerramento: '2027-10-08', descricao: 'Convênio destinado a apoio logístico a unidades policiais, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-002-2025', numero: '002/2025', objeto: 'Cooperação para prevenção de incêndios', tipo: 'ATIVIDADE DELEGADA PM - AMBIENTAL', municipio: 'Osasco', assinatura: '2025-10-04', publicacao: '2025-10-11', inicio: '2025-10-17', encerramento: '2026-10-17', descricao: 'Convênio destinado a cooperação para prevenção de incêndios, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-002-2026', numero: '002/2026', objeto: 'Qualificação de guardas municipais', tipo: 'ATIVIDADE DELEGADA PM - SAMU', municipio: 'São Bernardo do Campo', assinatura: '2026-11-09', publicacao: '2026-11-16', inicio: '2026-11-23', encerramento: '2028-11-23', descricao: 'Convênio destinado a qualificação de guardas municipais, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-002-2022', numero: '002/2022', objeto: 'Apoio técnico a sistemas de comunicação', tipo: 'BASE COMUNITÁRIA DE SEGURANÇA', municipio: 'Santo André', assinatura: '2022-12-14', publicacao: '2022-12-21', inicio: '2022-12-29', encerramento: '2025-12-29', descricao: 'Convênio destinado a apoio técnico a sistemas de comunicação, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-002-2023', numero: '002/2023', objeto: 'Integração de bases de dados criminais', tipo: 'BASE COMUNITÁRIA DE SEGURANÇA DISTRITAL', municipio: 'Bauru', assinatura: '2023-01-19', publicacao: '2023-01-26', inicio: '2023-02-04', encerramento: '2024-02-04', descricao: 'Convênio destinado a integração de bases de dados criminais, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-003-2024', numero: '003/2024', objeto: 'Cooperação para patrulhamento rodoviário', tipo: 'CONSTRUÇÃO - REFORMA - AMPLIAÇÃO', municipio: 'São José dos Campos', assinatura: '2024-02-24', publicacao: '2024-03-02', inicio: '2024-03-02', encerramento: '2026-03-02', descricao: 'Convênio destinado a cooperação para patrulhamento rodoviário, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-003-2025', numero: '003/2025', objeto: 'Reforma de unidade de atendimento', tipo: 'CONVÊNIO GERAL', municipio: 'Piracicaba', assinatura: '2025-03-02', publicacao: '2025-03-09', inicio: '2025-03-10', encerramento: '2028-03-10', descricao: 'Convênio destinado a reforma de unidade de atendimento, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-003-2026', numero: '003/2026', objeto: 'Apoio a programas de vizinhança solidária', tipo: 'CURSO DE ATUALIZAÇÃO DE GCM - ACADEPOL', municipio: 'Jundiaí', assinatura: '2026-04-07', publicacao: '2026-04-14', inicio: '2026-04-16', encerramento: '2027-04-16', descricao: 'Convênio destinado a apoio a programas de vizinhança solidária, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-003-2022', numero: '003/2022', objeto: 'Cessão de servidores para cooperação técnica', tipo: 'DEJEC', municipio: 'Araraquara', assinatura: '2022-05-12', publicacao: '2022-05-19', inicio: '2022-05-22', encerramento: '2024-05-22', descricao: 'Convênio destinado a cessão de servidores para cooperação técnica, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-003-2023', numero: '003/2023', objeto: 'Fornecimento de combustível para viaturas', tipo: 'DEJEM', municipio: 'Marília', assinatura: '2023-06-17', publicacao: '2023-06-24', inicio: '2023-06-28', encerramento: '2026-06-28', descricao: 'Convênio destinado a fornecimento de combustível para viaturas, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-004-2024', numero: '004/2024', objeto: 'Manutenção preventiva de frota policial', tipo: 'EMENDA PARLAMENTAR - LOA', municipio: 'Presidente Prudente', assinatura: '2024-07-22', publicacao: '2024-07-29', inicio: '2024-08-03', encerramento: '2025-08-03', descricao: 'Convênio destinado a manutenção preventiva de frota policial, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-004-2025', numero: '004/2025', objeto: 'Capacitação em direitos humanos', tipo: 'ESTÁGIO OBRIGATÓRIO', municipio: 'Franca', assinatura: '2025-08-27', publicacao: '2025-09-03', inicio: '2025-09-09', encerramento: '2027-09-09', descricao: 'Convênio destinado a capacitação em direitos humanos, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-005-2026', numero: '005/2026', objeto: 'Apoio a ações de trânsito urbano', tipo: 'FORNECIMENTO DE COMBUSTÍVEL', municipio: 'Limeira', assinatura: '2026-09-05', publicacao: '2026-09-12', inicio: '2026-09-19', encerramento: '2029-09-19', descricao: 'Convênio destinado a apoio a ações de trânsito urbano, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-004-2022', numero: '004/2022', objeto: 'Cooperação para fiscalização ambiental', tipo: 'INSTALAÇÃO E MANUTENÇÃO DE UNIDADE POLICIAL', municipio: 'Americana', assinatura: '2022-10-10', publicacao: '2022-10-17', inicio: '2022-10-25', encerramento: '2023-10-25', descricao: 'Convênio destinado a cooperação para fiscalização ambiental, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-004-2023', numero: '004/2023', objeto: 'Doação de equipamentos de proteção', tipo: 'MANUTENÇÃO DE VIATURAS', municipio: 'Taubaté', assinatura: '2023-11-15', publicacao: '2023-11-22', inicio: '2023-12-01', encerramento: '2025-12-01', descricao: 'Convênio destinado a doação de equipamentos de proteção, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-006-2024', numero: '006/2024', objeto: 'Apoio a eventos de segurança comunitária', tipo: 'MURALHA PAULISTA', municipio: 'Sertãozinho', assinatura: '2024-12-20', publicacao: '2024-12-27', inicio: '2024-12-27', encerramento: '2027-12-27', descricao: 'Convênio destinado a apoio a eventos de segurança comunitária, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-005-2025', numero: '005/2025', objeto: 'Modernização de postos de identificação', tipo: 'PÁTIO UNIFICADO', municipio: 'Barueri', assinatura: '2025-01-25', publicacao: '2025-02-01', inicio: '2025-02-02', encerramento: '2026-02-02', descricao: 'Convênio destinado a modernização de postos de identificação, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-006-2026', numero: '006/2026', objeto: 'Cooperação técnica em perícia digital', tipo: 'POSTO DO IIRGD', municipio: 'Mogi das Cruzes', assinatura: '2026-02-03', publicacao: '2026-02-10', inicio: '2026-02-12', encerramento: '2028-02-12', descricao: 'Convênio destinado a cooperação técnica em perícia digital, com acompanhamento periódico das partes envolvidas.' },
+    { id: 'convenio-005-2022', numero: '005/2022', objeto: 'Apoio à construção de base comunitária', tipo: 'PROTOCOLO DE INTENÇÕES', municipio: 'Indaiatuba', assinatura: '2022-03-08', publicacao: '2022-03-15', inicio: '2022-03-18', encerramento: '2025-03-18', descricao: 'Convênio destinado a apoio à construção de base comunitária, com acompanhamento periódico das partes envolvidas.' },
+  ];
+
+  // Lista fixa de "tipo de ajuste" para o filtro de Convênios — mesma enumeração do protótipo.
+  const TIPOS_AJUSTE_CONVENIO = [
+    'ACORDO DE COOPERAÇÃO', 'ACORDO DE COOPERAÇÃO TÉCNICA - CESSÃO DE ESTAGIÁRIOS',
+    'ACORDO DE COOPERAÇÃO TÉCNICA - CESSÃO DE FUNCIONÁRIOS', 'ACORDO DE COOPERAÇÃO TÉCNICA - GERAL',
+    'ATIVIDADE DELEGADA - PC', 'ATIVIDADE DELEGADA PM', 'ATIVIDADE DELEGADA PM - AMBIENTAL',
+    'ATIVIDADE DELEGADA PM - SAMU', 'BASE COMUNITÁRIA DE SEGURANÇA', 'BASE COMUNITÁRIA DE SEGURANÇA DISTRITAL',
+    'CONSTRUÇÃO - REFORMA - AMPLIAÇÃO', 'CONVÊNIO GERAL', 'CURSO DE ATUALIZAÇÃO DE GCM - ACADEPOL',
+    'DEJEC', 'DEJEM', 'EMENDA PARLAMENTAR - LOA', 'ESTÁGIO OBRIGATÓRIO', 'FORNECIMENTO DE COMBUSTÍVEL',
+    'INSTALAÇÃO E MANUTENÇÃO DE UNIDADE POLICIAL', 'MANUTENÇÃO DE VIATURAS', 'MURALHA PAULISTA',
+    'PÁTIO UNIFICADO', 'POSTO DO IIRGD', 'PROTOCOLO DE INTENÇÕES', 'REFORÇO POLICIAL',
+    'SERVIÇOS DE BOMBEIROS', 'TERMO DE COOPERAÇÃO', 'TERMO DE DOAÇÃO DE ARMAS',
+    'TRANSFERÊNCIA VOLUNTÁRIA', 'TRÂNSITO - COM ESTRUTURA', 'TRÂNSITO - SEM ESTRUTURA',
+  ];
+
   // Incrementar sempre que DEMO_ACCOUNTS/DEMO_ACCESS_REQUESTS/DEMO_EXTRA_PROFILES/
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
@@ -1542,6 +1652,16 @@
     if (method === 'GET' && path === '/api/organograma') {
       const items = db.organograma_items.slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
       return [200, { items }];
+    }
+
+    // Resoluções/Convênios (`RN-RESOLUCONV-001`): conteúdo só-leitura, sem autenticação — mesmo
+    // padrão de `/api/organograma`. Sem `POST`/`PUT`/`DELETE`: o conteúdo é cadastrado em outro
+    // sistema; esta API só consome/exibe o que já está em `DEMO_RESOLUCOES`/`DEMO_CONVENIOS`.
+    if (method === 'GET' && path === '/api/resolucoes') {
+      return [200, { items: DEMO_RESOLUCOES }];
+    }
+    if (method === 'GET' && path === '/api/convenios') {
+      return [200, { items: DEMO_CONVENIOS, tiposAjuste: TIPOS_AJUSTE_CONVENIO }];
     }
 
     // Quadros complementares (Autarquia/Fundos/Grupos), fora da árvore principal — leitura pública,

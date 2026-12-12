@@ -597,3 +597,24 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   o segmento que leva até lá; (2) um ajuste condicional (`afterLateral?X:Y`) tunado para UM ponto de
   uso não se transporta automaticamente para outro ponto de uso que faça contas diferentes com esse
   mesmo valor — reconferir a aritmética em cada lugar onde a condicional é reaproveitada.
+- **12/12/2026 — ao replicar um protótipo externo "mesma informação, visual diferente", nem todo
+  comportamento do protótipo-fonte é uma regra a copiar; pode ser um bug dele.** No protótipo de
+  Resoluções/Convênios fornecido pelo usuário, o campo "Filtrar período pela data de" (seletor entre
+  Publicação/Assinatura/Início/Encerramento da vigência) é desenhado por um único `<template>`
+  compartilhado pelas duas abas — inclusive a aba Resoluções, cujos registros só têm o campo
+  `publicacao`. Selecionar qualquer outra opção nessa aba faria o filtro tentar ler
+  `registro.assinatura`/`registro.inicio`/`registro.encerramento`, que não existem ali
+  (`undefined.split(...)` quebraria a busca). Decisão: não replicar esse comportamento — na
+  implementação da Intranet (`resolucoes.html`, `RN-RESOLUCONV-004`) o seletor só aparece na aba
+  Convênios, que de fato tem as 4 datas. Lição: ao portar um protótipo de terceiros, ler a lógica
+  (não só o HTML) o suficiente para notar quando um campo compartilhado entre duas visões só faz
+  sentido para uma delas — e registrar a divergência explicitamente (`docs/REGRAS-DE-NEGOCIO.md` +
+  aqui), em vez de copiar silenciosamente um comportamento frágil.
+- **12/12/2026 — conteúdo só-leitura sem nenhuma tela de gestão não precisa viver em
+  `seedDb`/`localStorage`.** Todas as demais coleções do mock-backend (`notices`, `menu_items`,
+  `organograma_items` etc.) passam por `seedDb`/`SEED_VERSION`/`reconcileSeed` porque o usuário pode
+  editá-las no painel, e um navegador com dado salvo precisa receber itens novos do seed sem perder
+  edições locais. `DEMO_RESOLUCOES`/`DEMO_CONVENIOS` não têm equivalente no painel (`RN-RESOLUCONV-
+  008`): são constantes do próprio arquivo, devolvidas diretamente pelo endpoint, sem nunca passar
+  por `localStorage`. Mais simples e sem necessidade de incrementar `SEED_VERSION` a cada ajuste no
+  conteúdo — válido sempre que uma nova coleção de dados for comprovadamente imutável pelo visitante.

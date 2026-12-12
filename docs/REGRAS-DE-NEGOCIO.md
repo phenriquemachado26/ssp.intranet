@@ -35,6 +35,7 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 | `T-11` | Painel — Logs de Auditoria              | `painel.html` (`#audit-view`)           |
 | `T-12` | Portal — Organograma                    | `organograma.html`, `assets/js/organograma.js` |
 | `T-13` | Painel — Organograma                    | `painel.html` (`#organograma-view`)     |
+| `T-14` | Portal — Resoluções/ Convênios          | `resolucoes.html`, `assets/js/resolucoes.js` |
 
 | Entidade        | Nome                         | Tabela em `localStorage["sspIntranetDb"]` |
 | ---------------- | ----------------------------- | -------------------------------------------- |
@@ -174,14 +175,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   (todo elemento marcado `data-theme-logo` ou cujo `src` termine em `logo-ssp.svg`), o texto da
   marca (título fixo "Intranet SSP") e o favicon — a mesma imagem da logomarca, com tipo MIME
   deduzido do prefixo `data:` (upload) ou da extensão do arquivo estático.
-- **RN-PORTAL-016** `a definir`: A pedido do usuário (12/12/2026), o cabeçalho da página inicial
-  ganhou um item "Resoluções/ Convênios" (`#resolucoes-nav-link`), posicionado logo após "Organograma"
-  (ver ordem em `RN-PORTAL-001`). **A página de destino (`resolucoes.html`) ainda não existe** — o
-  usuário confirmou explicitamente que ela "será criada no futuro"; por ora o link é só um lugar
-  reservado no cabeçalho, sem página, sem flag de bloqueio (`*_page_blocked`) e sem gestão no painel.
-  A definir, quando a página for criada: conteúdo e estrutura da tela, se terá CRUD no painel (mesmo
-  padrão de Avisos/Organograma) ou conteúdo estático, se precisa de flag de bloqueio própria em
-  `site-settings`, e se o nome do arquivo/rota final será mesmo `resolucoes.html`.
+- **RN-PORTAL-016** `confirmada`: O cabeçalho da página inicial tem um item "Resoluções/ Convênios"
+  (`#resolucoes-nav-link`), posicionado logo após "Organograma" (ver ordem em `RN-PORTAL-001`),
+  apontando para `resolucoes.html` (ver `T-14`). Criada em 12/12/2026 a partir de um protótipo
+  fornecido pelo usuário (réplica do site institucional da SSP); **sem CRUD/gestão no painel** —
+  conteúdo cadastrado em outro sistema, a Intranet só consome e exibe (instrução explícita do
+  usuário). Sem flag de bloqueio (`*_page_blocked`): como não há tela de gestão para esta página,
+  não haveria onde alternar tal flag.
 
 ## T-02 — Página de Avisos (`avisos.html`)
 
@@ -518,6 +518,60 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     com muitos níveis.
   - Continua reaproveitando `organogramaItems`/`organogramaChildren()` (dados reais da API, não os
     dados fictícios do modelo de referência).
+
+## T-14 — Página de Resoluções/ Convênios (`resolucoes.html`)
+
+- **RN-RESOLUCONV-001** `confirmada`: Página pública **somente leitura**, sem tela de gestão no
+  painel administrativo — resoluções e convênios são cadastrados em outro sistema; a Intranet
+  apenas consome (`GET /api/resolucoes`, `GET /api/convenios`, sem autenticação) e exibe. Construída
+  a partir de um protótipo fornecido pelo usuário (réplica do site institucional da SSP,
+  `prototipo-resolucoes`), reproduzindo as mesmas informações (filtros, busca, tipos de ajuste,
+  paginação), mas com o visual/componentes da Intranet (cabeçalho/rodapé padrão, cores do perfil
+  ativo via `RN-PORTAL-014`, classes `.button`/`.action-icon-btn`/`.pagination-bar` já usadas em
+  Avisos/Organograma) em vez do CSS próprio do protótipo-fonte.
+- **RN-RESOLUCONV-002** `confirmada`: Duas abas (`role="tab"`, navegação por `ArrowLeft`/
+  `ArrowRight`/`Home`/`End`, ativação imediata ao mover o foco): "Resoluções" e "Convênios
+  firmados", cada uma com seu próprio campo de busca, filtros, lista de resultados e paginação
+  independentes (`assets/js/resolucoes.js`, função `montarPainelResolucoes`).
+- **RN-RESOLUCONV-003** `confirmada`: Busca por palavra-chave (sem acento/caixa, normalizada),
+  dividida em termos (todos devem casar — "E" lógico); um termo no formato `NNN/AAAA` casa pelo
+  número+ano exato do registro (`numero`), ignorando os demais campos de texto para aquele termo.
+  Campos pesquisados: número, assunto/objeto, descrição e, nos convênios, município.
+- **RN-RESOLUCONV-004** `confirmada`: Filtros — Ano e Mês (dinâmicos, construídos a partir dos
+  dados reais retornados pela API, não uma lista fixa); na aba Convênios, adicionalmente: "Filtrar
+  período pela data de" (Publicação/Assinatura/Início da vigência/Encerramento da vigência — ao
+  trocar, o filtro de Ano/Mês passa a considerar a data escolhida), "Tipo de ajuste" (lista fixa de
+  31 valores, idêntica ao protótipo-fonte) e "Município" (dinâmico, município únicos presentes nos
+  dados, ordenados por `localeCompare('pt-BR')`). "Limpar filtros" restaura todos os campos
+  (inclusive a data escolhida, de volta a "Publicação") e refaz a busca.
+  - **Divergência deliberada do protótipo-fonte** (`⚠ inferida` tratada como bug, não regra): no
+    protótipo, o seletor "Filtrar período pela data de" é compartilhado pelas duas abas mesmo as
+    Resoluções só tendo o campo `publicacao` — escolher qualquer outra opção ali quebraria o filtro
+    (campo de data inexistente no registro). Nesta implementação o seletor **só existe na aba
+    Convênios**; a aba Resoluções sempre filtra por "Publicação". Ver `docs/Memoria.md`.
+- **RN-RESOLUCONV-005** `confirmada`: Paginação com itens por página (10/50/100), navegação
+  primeira/anterior/status/próxima/última (reaproveita `.pagination-bar`/`.action-icon-btn` de
+  Avisos) e contagem de resultados ("Exibindo X–Y de Z resultados"). Sem resultados: mensagem
+  "Nenhum resultado encontrado. Revise os filtros ou limpe a busca." quando há dados mas o filtro
+  zera a lista; "Nenhum registro disponível no momento." quando a API não retorna nenhum registro.
+- **RN-RESOLUCONV-006** `confirmada`: Cada resultado é um cartão (`.resolucoes-record`) com título
+  ("Resolução SSP nº NNN/AAAA" ou "Convênio nº NNN/AAAA"), assunto/objeto, data de publicação
+  (Resoluções) ou uma lista de 6 campos (Data da assinatura/publicação, Início/Encerramento da
+  vigência, Tipo de ajuste, Município — Convênios) e descrição com "Ver mais"/"Ver menos" (clamp de
+  2 linhas; botão só aparece se o texto realmente transbordar o clamp), mesma lógica de expandir-um-
+  por-vez já usada em Avisos (`RN-PORTAL-009`).
+- **RN-RESOLUCONV-007** `confirmada`: Botão "Abrir PDF" — registro com um único arquivo: link direto
+  (`<a target="_blank">`) para `assets/pdf/resolucoes-convenios/<arquivo>.pdf`; registro com mais de
+  um arquivo: botão que abre um diálogo (`#resolucoes-pdf-dialog`) listando todos os arquivos (nome +
+  link, cada um em nova aba, fechando o diálogo ao clicar). PDFs são arquivos de demonstração
+  (~2 KB cada, mesmo conteúdo sintético do protótipo-fonte), copiados para `assets/pdf/
+  resolucoes-convenios/`.
+- **RN-RESOLUCONV-008** `confirmada`: Dados de demonstração (`DEMO_RESOLUCOES`/`DEMO_CONVENIOS` em
+  `assets/js/mock-backend.js`) transcritos do protótipo-fonte — mesmos números, datas, textos e
+  lista fixa de "tipo de ajuste". Diferente das demais coleções do mock-backend, **não fazem parte
+  de `seedDb`/`localStorage`** (sem `SEED_VERSION`/`reconcileSeed`): como não há gestão/edição
+  possível, os endpoints devolvem sempre as mesmas constantes, independente do que o navegador tiver
+  salvo.
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -1315,6 +1369,31 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: criada a página `resolucoes.html` (`T-14`, nova), a pedido do usuário, a partir de um
+  protótipo fornecido ("prototipo-resolucoes", réplica do site institucional da SSP). Instrução
+  explícita: sem gestão/CRUD no painel — resoluções e convênios são cadastrados em outro sistema, a
+  Intranet só consome e exibe. Lidos por completo `index.html` (markup/abas/filtros/paginação/diálogo
+  de PDFs), `app.js` (dados seed, lógica de filtro/busca/paginação) e `styles.css`/`portal.css` (só
+  como referência de layout, não copiados) do protótipo-fonte. Implementado: dois endpoints
+  só-leitura no mock-backend (`GET /api/resolucoes`, `GET /api/convenios`, sem `POST`/`PUT`/`DELETE`
+  — mesmo padrão já usado em `/api/organograma-quadros`), seed `DEMO_RESOLUCOES`/`DEMO_CONVENIOS`
+  transcrito do protótipo (fora de `seedDb`/`localStorage`, já que nunca muda), a página
+  `resolucoes.html` com cabeçalho/rodapé/tema padrão da Intranet e `assets/js/resolucoes.js`
+  reproduzindo a lógica de abas/busca/filtros/paginação/diálogo de PDF do protótipo, restilizada com
+  os componentes e tokens de cor já existentes (`.button`, `.action-icon-btn`, `.pagination-bar`,
+  variáveis de tema `--primary-on-light`/`--secondary-on-light`/`--gold`). PDFs de exemplo do
+  protótipo copiados para `assets/pdf/resolucoes-convenios/`. Decisão deliberada de divergir do
+  protótipo-fonte no seletor "Filtrar período pela data de" (ver `RN-RESOLUCONV-004` e
+  `docs/Memoria.md`): no protótipo esse seletor é compartilhado pelas duas abas e quebraria o filtro
+  de Resoluções se outra opção fosse escolhida (campo de data inexistente nesse conjunto) — tratado
+  como bug do protótipo-fonte, não como regra a replicar; nesta implementação o seletor só existe na
+  aba Convênios. `RN-PORTAL-016` passou de `a definir` para `confirmada`. Testado via Playwright:
+  troca de abas e navegação por teclado, busca textual e por número/ano, cada filtro isolado e
+  combinado (ano/mês/tipo de 31 valores/município), paginação completa, diálogo de PDF com múltiplos
+  arquivos e link direto de PDF único (ambos funcionando), "Limpar filtros", aplicação das cores do
+  perfil visual ativo e ausência de rolagem horizontal em mobile (390px) — sem erros de console.
+  `resolucoes.html`, `assets/js/resolucoes.js`, `assets/js/mock-backend.js`, `assets/css/styles.css`,
+  `assets/pdf/resolucoes-convenios/*.pdf`.
 - 12/12/2026: a pedido do usuário, a ordem dos itens do cabeçalho da página inicial mudou para
   "Organograma, Resoluções/ Convênios, acessos rápidos, Avisos" (ajusta `RN-PORTAL-001`) — antes era
   "acessos rápidos, Avisos, Organograma". Reordenação pura de HTML: o item de acessos rápidos

@@ -1,6 +1,6 @@
 # API (simulada, client-side)
 
-Atualizado em: 11/12/2026.
+Atualizado em: 12/12/2026.
 
 Não existe servidor real. As rotas abaixo são atendidas por `assets/js/mock-backend.js`, que
 intercepta `window.fetch` para qualquer caminho iniciado por `/api/` e responde com dados de
@@ -37,6 +37,14 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   principal (`RN-ORGANOGRAMA-022`). Mesmo padrão de leitura pública sem autenticação de
   `/api/organograma`. Somente leitura — sem `POST`/`PUT`/`DELETE` ainda (conteúdo só editável
   alterando o seed em `assets/js/mock-backend.js`).
+- `GET /api/resolucoes` → `200 {items}` — resoluções publicadas (`{id, numero, assunto, publicacao,
+  descricao, pdfs?}`), sem filtro de autenticação. Somente leitura — sem `POST`/`PUT`/`DELETE`:
+  conteúdo cadastrado em outro sistema (`RN-RESOLUCONV-001`/`RN-RESOLUCONV-008`), só editável
+  alterando o seed `DEMO_RESOLUCOES` em `assets/js/mock-backend.js` (que, diferente das demais
+  coleções, não passa por `seedDb`/`localStorage`). Consumida por `resolucoes.html`.
+- `GET /api/convenios` → `200 {items, tiposAjuste}` — convênios firmados (`{id, numero, objeto,
+  tipo, municipio, assinatura, publicacao, inicio, encerramento, descricao, pdfs?}`) e a lista fixa
+  de 31 "tipos de ajuste" usada no filtro. Mesmo padrão de só-leitura de `/api/resolucoes`.
 - `POST /api/access-requests` — `{name, cpf, email, unit}` → `201 {message}` ou `400 {error}`.
 
 ## Administrativo (requer sessão)

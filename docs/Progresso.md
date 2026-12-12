@@ -2351,3 +2351,66 @@ Arquivos alterados: `index.html`, `docs/REGRAS-DE-NEGOCIO.md`.
   evitando que pareça uma regra confirmada por engano.
 - **Security Specialist**: sem achados críticos ou altos. Nenhuma superfície de entrada nova; link
   para página inexistente não representa risco (apenas 404 até a página ser criada).
+
+## 12/12/2026 — Nova página "Resoluções e convênios firmados" (`resolucoes.html`, só-leitura)
+
+A pedido do usuário, construída a página referenciada pelo item de cabeçalho pendente desde a
+tarefa anterior (`RN-PORTAL-016`, então `a definir`), reproduzindo o mesmo conteúdo/filtros/busca de
+um protótipo fornecido pelo usuário ("prototipo-resolucoes", réplica do site institucional da SSP),
+com o visual/componentes da Intranet em vez do CSS do protótipo-fonte. Instrução explícita: **sem
+gestão/CRUD no painel** — resoluções e convênios são cadastrados em outro sistema; a Intranet só
+consome e exibe.
+
+Lidos por completo, do protótipo fornecido: `index.html` (markup, abas, filtros, paginação, diálogo
+de PDFs), `app.js` (dados seed, lógica de filtro/busca/paginação, textos dinâmicos) e
+`styles.css`/`portal.css` (só como referência de layout/affordance — não copiados).
+
+Implementado: dois endpoints novos e só-leitura no mock-backend (`GET /api/resolucoes`,
+`GET /api/convenios`, sem `POST`/`PUT`/`DELETE`, mesmo padrão já documentado para
+`/api/organograma-quadros`), com seed `DEMO_RESOLUCOES`/`DEMO_CONVENIOS` transcrito do protótipo —
+deliberadamente fora de `seedDb`/`localStorage` (sem `SEED_VERSION` a incrementar), já que o
+conteúdo nunca muda e não há tela de gestão para editá-lo; a página `resolucoes.html` com o mesmo
+cabeçalho/rodapé/tema das demais páginas públicas; `assets/js/resolucoes.js` com abas, busca
+(incluindo busca por "número/ano"), filtros (ano/mês dinâmicos; tipo de ajuste de 31 valores fixos e
+município só na aba Convênios), paginação (reaproveitando `.pagination-bar` de Avisos) e diálogo de
+PDF (link direto para arquivo único, diálogo de lista para múltiplos); PDFs de exemplo do protótipo
+copiados para `assets/pdf/resolucoes-convenios/`.
+
+Decisão deliberada de **não** replicar um comportamento do protótipo-fonte: lá, o seletor "Filtrar
+período pela data de" é compartilhado pelas duas abas mesmo as Resoluções só tendo o campo
+`publicacao` — escolher qualquer outra opção ali quebraria o filtro (campo de data inexistente no
+registro). Tratado como bug do protótipo, não como regra a copiar: nesta implementação o seletor só
+existe na aba Convênios.
+
+Arquivos alterados/criados: `resolucoes.html`, `assets/js/resolucoes.js`, `assets/js/mock-backend.js`,
+`assets/css/styles.css`, `assets/pdf/resolucoes-convenios/*.pdf`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/ARQUITETURA.md`, `docs/Organograma.md`, `docs/API.md`, `docs/DESIGN-SYSTEM.md`,
+`docs/Memoria.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `mock-backend.js` e `resolucoes.js`; chaves de
+  `{`/`}` balanceadas em `styles.css`. Testado via Playwright (servidor estático local, removido ao
+  final): título da página e rótulos das duas abas; troca de aba por clique e por teclado
+  (`ArrowRight`/`ArrowLeft`/`Home`/`End`); contagem/paginação iniciais corretas (30 registros em cada
+  aba); filtro por "Tipo de ajuste" (`CONVÊNIO GERAL` → 1 resultado) e por "Município" (`São Paulo` →
+  3 resultados), confirmados contra os dados reais; busca por número/ano (`001/2022` → exatamente o
+  convênio correspondente); paginação (itens por página, página seguinte); diálogo de PDF com
+  múltiplos arquivos (abre, lista os 2 arquivos corretos, fecha pelo botão "Fechar"); link direto de
+  PDF único (`fetch` retornando `200`); "Limpar filtros" restaurando contagem total e campos (inclusive
+  o seletor de data voltando a "Publicação"); datalist de "Tipo de ajuste" com exatamente 31 opções e
+  de "Município" com 24 valores únicos; troca do campo "Filtrar período pela data de" para
+  "Assinatura" recalculando corretamente a lista de anos; aplicação das cores do perfil visual ativo
+  (perfil de demonstração "Governo Tarcísio", preto/branco/vermelho — confirmado via
+  `getComputedStyle`, refletindo corretamente as variáveis de tema); ausência de rolagem horizontal
+  em mobile (390×844). Nenhum erro de console/página em nenhum cenário.
+- **Validator**: autovalidação — página segue exatamente o esqueleto de cabeçalho/rodapé/scripts já
+  usado por `avisos.html`/`organograma.html`; reaproveita classes já existentes
+  (`.section-shell`/`.section-heading`/`.eyebrow`/`.button`/`.action-icon-btn`/`.pagination-bar`) em
+  vez de duplicar estilos; novo endpoint segue o mesmo contrato/padrão já documentado de
+  `/api/organograma-quadros` para conteúdo só-leitura; nenhuma regra `confirmada` foi contradita;
+  divergência do protótipo-fonte (seletor de data) justificada e registrada antes da implementação,
+  não depois.
+- **Security Specialist**: sem achados críticos ou altos. Textos dinâmicos (título, assunto/objeto,
+  descrição, nomes de arquivo PDF) passam por função de escape (`escapeResolucoes`) antes de entrar
+  no HTML; nomes de arquivo PDF também passam por `encodeURIComponent` ao montar o `href`; sem
+  endpoints de escrita (`POST`/`PUT`/`DELETE`) para este conteúdo; PDFs são arquivos de demonstração
+  sintéticos (~2 KB, mesmo conteúdo do protótipo-fonte), sem dado real ou sensível.

@@ -1,6 +1,6 @@
 # Arquitetura
 
-Atualizado em: 11/11/2026.
+Atualizado em: 12/12/2026.
 
 ## Estado atual
 
@@ -21,12 +21,19 @@ para o modelo de sessão e suas limitações de segurança.
   ícone e conectores SVG, em largura inteira, recolhida por padrão com expandir/recolher em cascata
   (`assets/js/organograma.js`, `RN-ORGANOGRAMA-023`) — desenho próprio, não mais o mesmo da
   pré-visualização do painel (`#organograma-view`); os dados vêm da mesma `GET /api/organograma`.
+- `resolucoes.html`: página pública **só-leitura** de resoluções/convênios firmados
+  (`RN-RESOLUCONV-001`), sem tela de gestão correspondente no painel — conteúdo cadastrado em outro
+  sistema, consumido via `GET /api/resolucoes`/`GET /api/convenios` (`assets/js/resolucoes.js`).
+  Construída a partir de um protótipo fornecido pelo usuário (réplica do site institucional da SSP),
+  restilizada com os componentes/cores da Intranet em vez do CSS do protótipo-fonte.
 
 ## Persistência e segurança
 
 - `localStorage["sspIntranetDb"]`: usuários, solicitações, perfis visuais, `change_control`,
   `pending_changes`, `menu_items`, `notices`, `organograma_items`, `organograma_quadros` — mesmo
-  modelo de dados do antigo SQLite, agora em JSON.
+  modelo de dados do antigo SQLite, agora em JSON. **Exceção:** `DEMO_RESOLUCOES`/`DEMO_CONVENIOS`
+  (`resolucoes.html`) são constantes fixas do próprio `mock-backend.js`, fora deste `localStorage` —
+  não há gestão/edição possível para esse conteúdo (ver `RN-RESOLUCONV-008`).
 - `localStorage["sspIntranetSession"]`: sessão ativa (token conceitual embutido no próprio objeto,
   já que não há servidor para emitir cookie), expira em oito horas.
 - Tanto a reordenação por arraste quanto a edição manual da ordem de um item (menu e avisos)
@@ -98,6 +105,11 @@ demonstração" em `admin.html` limpa tudo e reaplica a semente inicial.
 
 ## Histórico
 
+- 12/12/2026: nova página pública `resolucoes.html` (Resoluções/ Convênios, `RN-RESOLUCONV-001`),
+  a partir de um protótipo fornecido pelo usuário — só-leitura, sem gestão no painel (conteúdo
+  cadastrado em outro sistema). Dois endpoints novos e só-leitura (`GET /api/resolucoes`,
+  `GET /api/convenios`), com seed fixo fora de `localStorage`. `resolucoes.html`,
+  `assets/js/resolucoes.js`, `assets/js/mock-backend.js`.
 - 12/12/2026: página pública do organograma (`organograma.html`) ganhou desenho e conectores
   próprios (cartão-pílula, selo de ícone, SVG), recolhida por padrão com expandir/recolher em
   cascata — deixou de reaproveitar o layout CSS da pré-visualização do painel

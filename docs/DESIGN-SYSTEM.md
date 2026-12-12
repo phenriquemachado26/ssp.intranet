@@ -1,6 +1,6 @@
 # Design System — Intranet SSP
 
-Atualizado em: 12/12/2026.
+Atualizado em: 12/12/2026 (Resoluções/ Convênios).
 
 ## Direção visual
 
@@ -320,6 +320,23 @@ correspondente, não ao final da lista.
   search` em todo cartão pesquisável, não só na árvore "principal", e replicar — em vez de
   compartilhar — o parâmetro `forceOpen`/estado de busca para cada árvore, redesenhando o SVG de
   cada uma após o re-render.
+
+## Consulta com abas, filtros e paginação (Resoluções/ Convênios)
+
+- Padrão genérico para uma página pública só-leitura de consulta a um conjunto de registros
+  cadastrados em outro sistema (`resolucoes.html`, `RN-RESOLUCONV-001`): abas (`role="tab"`,
+  `.resolucoes-tab`, navegação por seta/`Home`/`End` com ativação imediata ao mover o foco — mesmo
+  padrão ARIA do protótipo-fonte) para conjuntos de dados com a mesma estrutura de consulta mas
+  campos diferentes; cada aba tem busca textual própria (`.resolucoes-search-bar`, mesmo ícone de
+  lupa de `.notices-search`), painel de filtros (`.resolucoes-filters` > `.resolucoes-filter-fields`,
+  `<input list="...">` + `<datalist>` para cada filtro — datalists dinâmicos recalculados a partir
+  dos dados reais, não uma lista fixa de validação) e paginação reaproveitando
+  `.pagination-bar`/`.pagination-controls`/`.action-icon-btn` já usados em Avisos. Resultado em
+  cartão (`.resolucoes-record`, borda de acento à esquerda igual a `.notice-list-item`) com
+  descrição clamped + "Ver mais"/"Ver menos" (mesma técnica de Avisos, `RN-PORTAL-009`) e um botão
+  de anexo que vira link direto (um arquivo) ou diálogo de lista (mais de um arquivo,
+  `#resolucoes-pdf-dialog`). Candidato a reaproveitar em qualquer futura tela pública de consulta
+  a conteúdo só-leitura com filtros múltiplos e anexos.
 
 ## Acessibilidade
 

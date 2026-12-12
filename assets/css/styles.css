@@ -199,3 +199,61 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-quadro-tree .org-children{flex-direction:column;gap:20px;padding:40px 0 0 30px}
 .organograma-quadro-tree .org-children>.org-branch{align-items:flex-start;padding:0}
 .org-lei{font-style:italic;opacity:.75}
+/* Resoluções/ Convênios (RN-RESOLUCONV-001): abas, filtros, cartões de resultado e diálogo de PDFs */
+.resolucoes-page{min-height:65vh}
+.resolucoes-tabs{display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.resolucoes-tab{padding:12px 18px;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;font-weight:700}
+.resolucoes-tab:hover{background:var(--paper)}
+.resolucoes-tab[aria-selected="true"]{color:var(--primary-on-light);border-color:var(--detail-on-light)}
+.resolucoes-search-bar{display:flex;max-width:480px;min-height:48px;margin-bottom:8px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:0 5px 20px #0b2d4808}
+.resolucoes-termo{flex:1;min-width:0;padding:0 16px;border:0;border-radius:var(--radius) 0 0 var(--radius);background:transparent;color:var(--ink)}
+.resolucoes-termo:focus{outline:none}
+.resolucoes-search-btn{display:grid;flex:0 0 46px;place-items:center;border:0;border-radius:0 var(--radius) var(--radius) 0;background:transparent;color:var(--secondary-on-light)}
+.resolucoes-search-btn:hover{background:var(--paper)}
+.resolucoes-search-btn svg{width:16px;height:16px}
+.resolucoes-search-hint{margin:0 0 18px;color:var(--muted);font-size:13px}
+.resolucoes-filters{padding:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.resolucoes-filters h2{font-size:15px}
+.resolucoes-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0;align-items:end}
+.resolucoes-filter-fields.is-agreement{grid-template-columns:minmax(220px,1.3fr) repeat(4,minmax(0,1fr))}
+.resolucoes-filter-field{min-width:0;font-size:13px;font-weight:700}
+.resolucoes-filter-field span{display:block;margin-bottom:6px}
+.resolucoes-filter-field input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff;font-weight:400;font-size:14px}
+.resolucoes-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.resolucoes-form-actions .button{min-height:40px;padding:0 16px;font-size:13px}
+.resolucoes-page-size{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.resolucoes-page-size select{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px}
+.resolucoes-results-heading{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin:24px 0 10px}
+.resolucoes-results-heading h2{font-size:17px}
+.resolucoes-result-count{margin:0;color:var(--muted);font-size:13px}
+.resolucoes-results{display:grid;gap:14px}
+.resolucoes-record{padding:18px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--radius);box-shadow:0 5px 20px #0b2d4808}
+.resolucoes-record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.resolucoes-record-head h3{margin:0;color:var(--primary-on-light);font-size:17px}
+.resolucoes-record-head>div>p{margin:4px 0 0;font-size:14px}
+.resolucoes-record-head .button{flex:none;min-height:38px;padding:0 16px;font-size:13px;white-space:nowrap}
+.resolucoes-published{color:var(--muted);font-size:13px}
+.resolucoes-record-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.resolucoes-record-details dt{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.resolucoes-record-details dd{margin:2px 0 0;font-size:13px;font-weight:700}
+.resolucoes-record-details time{font-variant-numeric:tabular-nums}
+.resolucoes-description-wrap{margin-top:10px}
+.resolucoes-description{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.resolucoes-description.expanded{-webkit-line-clamp:unset;overflow:visible}
+.resolucoes-toggle-description{display:block;margin:6px 0 0 auto;width:fit-content;padding:0;border:0;background:none;color:var(--secondary-on-light);font-weight:700;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.resolucoes-pdf-dialog{width:min(26rem,94vw);padding:22px 24px}
+.resolucoes-pdf-dialog h2{margin:0 0 6px;font-size:16px}
+.resolucoes-pdf-dialog-contagem{margin:0 0 14px;color:var(--muted);font-size:13px}
+.resolucoes-pdf-dialog-list{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.resolucoes-pdf-dialog-list a{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--secondary-on-light);font-weight:700}
+.resolucoes-pdf-dialog-list a:hover{background:var(--paper)}
+@media(max-width:720px){
+  .resolucoes-filter-fields.is-agreement{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .resolucoes-filter-fields.is-agreement .resolucoes-data-tipo-field{grid-column:1/-1}
+}
+@media(max-width:480px){
+  .resolucoes-search-bar{max-width:none}
+  .resolucoes-filter-fields{grid-template-columns:1fr}
+  .resolucoes-record-head{flex-direction:column}
+  .resolucoes-record-details{grid-template-columns:1fr 1fr}
+}
