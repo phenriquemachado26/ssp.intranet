@@ -1774,3 +1774,54 @@ Arquivos alterados: `assets/js/painel.js`, `assets/js/organograma.js`, `assets/c
   passando por `escapeOrg`/`escapeHtml` antes de entrar no HTML, inclusive nos novos cartões de
   quadros e na pré-visualização reduzida — sem XSS novo. Nenhum endpoint novo, credencial, segredo
   ou dado pessoal envolvido nesta tarefa (só client-side).
+
+## 12/12/2026 — Três ajustes de acompanhamento no Organograma (quadros, linhas da preview, lateral/árvore)
+
+A pedido do usuário, três correções sobre as mudanças acima, no mesmo dia:
+
+1. **"Fundos" e "Grupos" criavam rolagem horizontal dentro do próprio quadro.** Filhos de uma
+   categoria agora sempre empilham verticalmente (`.organograma-quadro-tree .org-children` força
+   `flex-direction:column`), nunca lado a lado — como cada quadro é só um cartão-raiz com um nível
+   de filhos numa coluna estreita do grid, empilhar evita a barra de rolagem mesmo com vários itens.
+   `RN-ORGANOGRAMA-026` ajustada.
+2. **Linhas da pré-visualização do painel não ligavam os cartões.** O SVG novo da preview usa um id
+   próprio (`#organograma-preview-lines`, para não colidir com `#organograma-lines` da página
+   pública), mas o CSS que torna o SVG um overlay (`position:absolute;inset:0`) só mirava
+   `#organograma-lines` — o elemento novo renderizava sem overlay, então as linhas existiam no DOM
+   mas apareciam fora de posição. Corrigido agrupando os dois ids no mesmo seletor CSS. Lição
+   registrada em `docs/Memoria.md`.
+3. **Campo "modo de exibição" (árvore/lateral) do cadastro não tinha mais efeito em lugar nenhum.**
+   O redesenho da pré-visualização em cartão-pílula (entrada anterior deste mesmo dia) derrubou por
+   descuido o comportamento de `RN-ORGANOGRAMA-019` (confirmada, nunca revogada) — cartões
+   `lateral` passaram a aparecer na fileira normal, igual a `arvore`, inclusive para os 7 cartões do
+   seed real marcados assim (ex.: "Secretaria Executiva", "Chefia de Gabinete"). Restaurado: cartões
+   `lateral` sem filhos próprios voltam a sair da fileira/empilhado e formar uma lista vertical
+   alternando esquerda/direita, ligada a um tronco central em CSS (`.org-lateral-preview`), igual à
+   regra original — só que agora com cartões em pílula em vez da caixa antiga. Conectores em SVG
+   continuam só para os cartões `arvore`/com filhos (`.org-children-row`); a lista lateral usa só
+   tronco CSS, mesma divisão da implementação original. `RN-ORGANOGRAMA-019` ajustada (não revogada
+   — a regra sempre esteve certa, a implementação que ficou desatualizada).
+
+`docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-019`, `RN-ORGANOGRAMA-026` ajustadas),
+`docs/DESIGN-SYSTEM.md` (lista lateral corrigida de "removida" para "reimplementada"),
+`docs/Memoria.md` (lição do id do SVG) atualizados.
+
+Arquivos alterados: `assets/js/painel.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): Playwright confirmou os três pontos. (1) Depois de expandir "Fundos" e
+  "Grupos", `tree.scrollWidth === tree.clientWidth` nos três quadros (sem rolagem horizontal),
+  conferido também por screenshot (FUNDESP/FISP e GSPOFP/GSTD-TIC empilhados). (2) Após expandir a
+  raiz na preview, `#organograma-preview-lines` com `position:absolute` e múltiplos `<path>`
+  desenhados, visíveis no screenshot ligando o cartão-raiz aos filhos. (3) Usando os dados reais do
+  seed (sem precisar simular nada): expandir a raiz na preview mostra 7 cartões (`Secretaria
+  Executiva`, `Unidade de Gestão da Integridade`, `Assessoria Técnica de Gabinete`, `Assessoria de
+  Inteligência`, `Assessoria de Direitos Humanos`, `Assessoria de Relações Internacionais`, `CICC`)
+  alternando esquerda/direita abaixo da fileira de 8 cartões `arvore`, confirmado por screenshot e
+  pela ordem esquerda/direita exata esperada pela regra. Nenhum erro de console/página em nenhum
+  cenário. Arquivos de teste temporários e processo do servidor local removidos ao final.
+- **Validator**: autovalidação — a divisão `.org-children-row`/`.org-lateral-preview` não duplica
+  lógica de busca de filhos (continua usando `organogramaChildren()`); o desenhador de SVG foi
+  generalizado (busca `.org-branch` filtrando por classe, ou dentro de `.org-children-row` quando
+  há lateral) sem quebrar o caso sem lateral, que é a maioria dos 87 cartões reais.
+- **Security Specialist**: n/a — ajustes de CSS/layout client-side, sem novo endpoint nem dado
+  sensível envolvido.

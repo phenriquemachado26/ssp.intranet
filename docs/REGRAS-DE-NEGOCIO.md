@@ -265,7 +265,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   comum, que continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore
   horizontal continua abaixo da lista lateral, no mesmo tronco. Desde `RN-ORGANOGRAMA-023`, aplicado
   **só na pré-visualização do painel** — a página pública não distingue mais `arvore`/`lateral`
-  (`RN-ORGANOGRAMA-018`).
+  (`RN-ORGANOGRAMA-018`). A regra em si (quais cartões saem da fileira, alternância de lado, tronco
+  central) continua a mesma; só a implementação visual mudou com `RN-ORGANOGRAMA-025` (cartão em
+  pílula em vez da caixa `.org-box`, nova classe `.org-lateral-preview` em vez de `.org-lateral`) —
+  o redesenho da pré-visualização havia derrubado esse comportamento por descuido (cartões `lateral`
+  passaram a aparecer na fileira normal, igual aos `arvore`); corrigido no mesmo dia (12/12/2026),
+  a pedido do usuário, sem reabrir esta RN.
 - **RN-ORGANOGRAMA-021** `confirmada`: Revoga `RN-ORGANOGRAMA-011`. A transcrição provisória da
   imagem original (85 cartões, `⚠ inferida`) foi **substituída por completo** pela estrutura
   institucional real da SSP-SP fornecida pelo usuário em 12/12/2026 (texto + JSON estruturado,
@@ -307,7 +312,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   itálico), sem repetir texto (mesma regra de `RN-ORGANOGRAMA-023`). Os três quadros continuam
   **fora da árvore principal** — cada um é uma mini-árvore independente, sem conexão entre
   categorias, lado a lado num grid responsivo (`#organograma-quadros`), com os próprios conectores
-  SVG e rolagem horizontal quando necessário.
+  SVG. Diferente da árvore principal, os filhos diretos de cada categoria **sempre empilham
+  verticalmente** (um abaixo do outro, nunca lado a lado) em vez de alternar entre linha horizontal
+  e empilhado por profundidade — como cada quadro é só um cartão-raiz com um único nível de filhos
+  dentro de uma coluna estreita do grid, empilhar evita rolagem horizontal mesmo com vários itens na
+  categoria (ajuste de 12/12/2026, depois de "Fundos"/"Grupos" criarem rolagem horizontal dentro do
+  próprio quadro).
 - **RN-ORGANOGRAMA-023** `confirmada`: Redesenho completo do visual e da interação da árvore pública,
   a partir de um modelo de referência fornecido pelo usuário (pasta `modelo/`, 12/12/2026) —
   `assets/js/organograma.js`, `assets/css/styles.css`. Revoga a parte de `RN-ORGANOGRAMA-001`/

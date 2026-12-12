@@ -413,6 +413,19 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   linha (não nas setas, que usam `fill` de propósito para formar o triângulo). Qualquer novo path
   de SVG desenhado via string JS que seja só traço (linha, não forma fechada) precisa de
   `fill="none"` explícito.
+- **12/12/2026 — dar um `id` diferente a um elemento copiado perde o CSS que o posicionava.** Ao
+  portar o `<svg>` de conectores do organograma público para a pré-visualização do painel, o novo
+  elemento ganhou um id próprio (`#organograma-preview-lines`) para não colidir com
+  `#organograma-lines` (ambos existiriam na mesma página se os dois scripts fossem carregados
+  juntos). Só que a regra de CSS que torna o SVG um overlay (`position:absolute;inset:0;...`)
+  continuava seletora só por `#organograma-lines` — o SVG novo renderizava como elemento de bloco
+  normal (sem overlay, sem `position:absolute`), então os `<path>` desenhados existiam no DOM mas
+  apareciam fora de lugar/invisíveis atrás do conteúdo, dando a impressão de "as linhas não ligam os
+  cartões". Só percebido inspecionando `getComputedStyle(svg).position` via Playwright — visualmente
+  parecia só "sem linha nenhuma". Corrigido agrupando os dois ids no mesmo seletor CSS
+  (`#organograma-lines,#organograma-preview-lines{...}`). Sempre que um elemento com estilo via `id`
+  for duplicado/portado para outro contexto com um id novo, conferir se o seletor de CSS
+  correspondente foi atualizado junto.
 - **11/12/2026 — `.org-tree{display:table}` sem `width:max-content` quebra a árvore do organograma
   em várias linhas, de forma silenciosa.** O layout clássico de organograma só-CSS
   (`display:table`+`float:left` nos `<li>`) depende do `display:table` para conter os floats e

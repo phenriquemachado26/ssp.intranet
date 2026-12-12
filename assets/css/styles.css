@@ -123,6 +123,17 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-preview{overflow:auto;padding:24px;margin-top:20px;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
 .organograma-preview-tree{overflow-x:auto;padding:6px 4px 20px}
 .organograma-preview-tree .org-tree-canvas{min-width:100%;justify-content:center;zoom:.72}
+.organograma-preview-tree .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
+.organograma-preview-tree .org-children-row{display:flex;padding-top:60px;position:relative}
+.organograma-preview-tree .org-children-row>.org-branch{padding:0 10px}
+.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;position:relative;display:flex;flex-direction:column;gap:16px;width:calc(var(--org-lateral-col)*2 + 28px);margin:0 auto;padding-top:20px}
+.organograma-preview-tree .org-lateral-preview::before{content:'';position:absolute;top:0;bottom:-16px;left:50%;width:0;border-left:2px solid var(--line)}
+.organograma-preview-tree .org-lateral-preview-row{position:relative;display:grid;grid-template-columns:var(--org-lateral-col) 28px var(--org-lateral-col);grid-template-rows:1fr;align-items:center}
+.organograma-preview-tree .org-lateral-preview-row::after{content:'';grid-row:1;grid-column:2;height:2px;background:var(--line)}
+.organograma-preview-tree .org-lateral-preview-row.side-left{grid-row:1}
+.organograma-preview-tree .org-lateral-preview-row.side-left>.org-branch{grid-row:1;grid-column:1;justify-self:end}
+.organograma-preview-tree .org-lateral-preview-row.side-right{grid-row:1}
+.organograma-preview-tree .org-lateral-preview-row.side-right>.org-branch{grid-row:1;grid-column:3;justify-self:start}
 .organograma-page{min-height:65vh;padding:48px 0 70px}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{margin-bottom:6px}
@@ -136,7 +147,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-hint{max-width:640px;margin:10px auto 0;padding:0 24px;text-align:center;color:var(--muted);font-size:13px}
 .organograma-tree-wrap{overflow-x:auto;padding:28px 12px 48px}
 .org-tree-canvas{position:relative;display:inline-flex;min-width:100%;justify-content:center}
-#organograma-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke-width:2.2}
+#organograma-lines,#organograma-preview-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke-width:2.2}
 .org-branch{position:relative;display:flex;flex-direction:column;align-items:center}
 .org-children{display:flex;padding-top:60px;position:relative}
 .org-children[hidden]{display:none}
@@ -169,4 +180,6 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-quadro{min-width:0;padding:10px 4px;background:white;border:1px solid var(--line);border-radius:12px}
 .organograma-quadro-tree{position:relative;overflow-x:auto;padding:16px 4px 36px}
 .organograma-quadro-tree .org-tree-canvas{min-width:100%;justify-content:center}
+.organograma-quadro-tree .org-children{flex-direction:column;gap:20px;padding:40px 0 0 30px}
+.organograma-quadro-tree .org-children>.org-branch{align-items:flex-start;padding:0}
 .org-lei{font-style:italic;opacity:.75}
