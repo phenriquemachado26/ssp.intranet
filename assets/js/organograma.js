@@ -106,7 +106,7 @@ function drawOrganogramaLines(wrap){
         if(isLeft) line(`M${x} ${cy-10} q0 10 -10 10 H${tip+5}`);
         else line(`M${x} ${cy-10} q0 10 10 10 H${tip-5}`);
         arrow(tip,cy,isLeft?90:-90);
-        y=cy+10;
+        y=box.bottom-origin.top+10;
       });
     }
     // Fallback para `group` cobre árvores sem a divisão árvore/lateral (quadros complementares,

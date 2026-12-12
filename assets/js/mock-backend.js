@@ -585,17 +585,17 @@
     { key: 'subsecretaria_de_politicas', sigla: '', descricao: 'Subsecretaria de Políticas e Planejamento Estratégico', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_adjunta_da2', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'subsecretaria_de_politicas' },
     { key: 'divisao_de_apoio2', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'subsecretaria_de_politicas' },
-    { key: 'diretoria_de_consolidacao', sigla: '', descricao: 'Diretoria de Consolidação de Dados Estatísticos', parent: 'subsecretaria_de_politicas' },
+    { key: 'diretoria_de_consolidacao', sigla: 'DCDE', descricao: 'Diretoria de Consolidação de Dados Estatísticos', parent: 'subsecretaria_de_politicas' },
     { key: 'coordenadoria_de_consolidacao', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'diretoria_de_consolidacao' },
     { key: 'divisao_de_fusao', sigla: '', descricao: 'Divisão de Fusão de Dados do Programa Muralha Paulista', parent: 'coordenadoria_de_consolidacao' },
     { key: 'coordenadoria_de_divulgacao', sigla: '', descricao: 'Coordenadoria de Divulgação de Transparência de Dados', parent: 'diretoria_de_consolidacao' },
     { key: 'coordenadoria_de_monitoramento', sigla: '', descricao: 'Coordenadoria de Monitoramento e Avaliação de Políticas', parent: 'diretoria_de_consolidacao' },
     { key: 'divisao_de_gestao3', sigla: '', descricao: 'Divisão de Gestão da Bonificação por Resultados', parent: 'coordenadoria_de_monitoramento' },
-    { key: 'diretoria_de_gestao', sigla: '', descricao: 'Diretoria de Gestão de Informações e Projetos', parent: 'subsecretaria_de_politicas' },
+    { key: 'diretoria_de_gestao', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações e Projetos', parent: 'subsecretaria_de_politicas' },
     { key: 'coordenadoria_de_gestao7', sigla: '', descricao: 'Coordenadoria de Gestão de Projetos e Processos', parent: 'diretoria_de_gestao' },
     { key: 'divisao_de_projetos', sigla: '', descricao: 'Divisão de Projetos', parent: 'coordenadoria_de_gestao7' },
     { key: 'divisao_de_processos', sigla: '', descricao: 'Divisão de Processos', parent: 'coordenadoria_de_gestao7' },
-    { key: 'coordenadoria_de_gestao8', sigla: '', descricao: 'Coordenadoria de Gestão da Informação', parent: 'diretoria_de_gestao' },
+    { key: 'coordenadoria_de_gestao8', sigla: 'CGI', descricao: 'Coordenadoria de Gestão da Informação', parent: 'diretoria_de_gestao' },
     { key: 'divisao_de_infraestrutura', sigla: '', descricao: 'Divisão de Infraestrutura e Operações de Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
     { key: 'divisao_de_estrategia', sigla: '', descricao: 'Divisão de Estratégia e Inovação em Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
     { key: 'diretoria_de_formulacao', sigla: '', descricao: 'Diretoria de Formulação e Implementação de Políticas de Segurança Pública', parent: 'subsecretaria_de_politicas' },
@@ -622,7 +622,7 @@
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 33;
+  const SEED_VERSION = 34;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1013,6 +1013,19 @@
     // conteúdo explicitamente pedida pelo usuário, não um preenchimento de campo vazio.
     db.organograma_items.forEach((i) => {
       if (ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(i.descricao)) i.layout = 'lateral';
+    });
+    // Upgrade: a pedido do usuário, "Diretoria de Gestão de Informações e Projetos" ganha a sigla
+    // "DGIP" e "Coordenadoria de Gestão da Informação" ganha a sigla "CGI", mantendo a descrição
+    // completa como está em ambos — aplicado também a bancos já semeados antes desta mudança
+    // (preenche só quando a sigla ainda está vazia, não sobrescreve edição manual).
+    const ORGANOGRAMA_SIGLA_UPGRADES = {
+      'Diretoria de Gestão de Informações e Projetos': 'DGIP',
+      'Coordenadoria de Gestão da Informação': 'CGI',
+      'Diretoria de Consolidação de Dados Estatísticos': 'DCDE',
+    };
+    db.organograma_items.forEach((i) => {
+      const sigla = ORGANOGRAMA_SIGLA_UPGRADES[i.descricao];
+      if (sigla && !i.sigla) i.sigla = sigla;
     });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     if (!db.audit_logs) db.audit_logs = [];

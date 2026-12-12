@@ -294,6 +294,17 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   usuário, não um merge campo a campo — cartões que o visitante tivesse criado manualmente fora
   dessa estrutura são perdidos; aceitável neste protótipo sem persistência compartilhada entre
   visitantes, ver `CLAUDE.md`); `SEED_VERSION` 32→33.
+- **RN-ORGANOGRAMA-032** `confirmada`: Ajusta `RN-ORGANOGRAMA-021` (cartões que ficaram "sem sigla"
+  na transcrição original agora têm sigla confirmada pelo usuário, 12/12/2026): "Diretoria de Gestão
+  de Informações e Projetos" ganha sigla **"DGIP"**, "Coordenadoria de Gestão da Informação" ganha
+  sigla **"CGI"**, "Diretoria de Consolidação de Dados Estatísticos" ganha sigla **"DCDE"** — a
+  descrição completa de todos permanece exatamente como estava (o pedido do usuário para este
+  último grafou "Estatístico" no singular; mantida a forma já transcrita, "Estatísticos" no plural,
+  por entender como typo e não pedido explícito de alterar a descrição). Aplicado no seed
+  (`DEMO_ORGANOGRAMA_SEED`) e via upgrade (`ORGANOGRAMA_SIGLA_UPGRADES`) para bancos já semeados,
+  preenchendo só quando a sigla ainda está vazia (não sobrescreve edição manual do usuário). Não
+  resolve a pendência `⚠ inferida` de `RN-ORGANOGRAMA-021` sobre o vínculo hierárquico entre
+  DGIP/CGI e a coordenadoria vizinha — é só a sigla que ficou confirmada aqui.
 - **RN-ORGANOGRAMA-022** `confirmada`: Três categorias de unidade — **Autarquia**, **Fundos**,
   **Grupos** — não têm subordinação indicada na imagem oficial do organograma e por isso **não
   entram na árvore principal** (nem como cartão-raiz adicional, nem com cartão intermediário
@@ -903,7 +914,17 @@ Administrador do Site.
   encontrava esse elemento nos quadros (`organogramaQuadroBranchHtml` nunca usou esse wrapper, já
   que quadros não têm a divisão árvore/lateral). Corrigido com um *fallback* (`||group`) que usa o
   próprio grupo de filhos quando não há `.org-children-row` — cobre os quadros sem alterar o
-  comportamento da árvore principal.
+  comportamento da árvore principal. (5) **Transição da lista lateral para a fileira em árvore do
+  mesmo pai**: quando o último cartão lateral é seguido por filhos `arvore` do mesmo pai (ex.: "1.0"
+  → 11 filhos lateral + 4 filhos árvore, último lateral é "CIISP-SP"), a linha horizontal que liga o
+  tronco aos cartões em árvore começava a ser calculada só 10px abaixo do **centro vertical** do
+  último cartão lateral, sem reservar a metade de baixo da altura do cartão — como o cartão tem
+  altura fixa de 88px (ver item 1 acima), a linha nascia **14px dentro do próprio cartão**,
+  visualmente cortando/sobrepondo sua metade inferior (reportado pelo usuário com captura de tela:
+  "último filho do item 1.0, cadastrado como lateral, está sobrepondo a linha dos demais filhos,
+  cadastrados como árvore"). Corrigido usando a borda inferior real do cartão
+  (`box.bottom-origin.top+10`) em vez do centro vertical, em `drawOrganogramaLines` e
+  `organogramaPreviewDrawLines`.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -1157,6 +1178,24 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: usuário reportou, com captura de tela, que o último filho lateral do item "1.0"
+  (SSP, cartão "CIISP-SP") sobrepunha a linha dos demais filhos cadastrados em árvore (1.12-1.15).
+  Causa: a linha horizontal que liga o tronco à fileira em árvore nascia 10px abaixo do **centro**
+  vertical do último cartão lateral, não da sua borda inferior — com o cartão em altura fixa de
+  88px (`RN-ORGANOGRAMA-031`), a linha nascia 14px dentro do próprio cartão. Corrigido (ajusta
+  `RN-ORGANOGRAMA-031`) usando `box.bottom-origin.top+10` em vez de `cy+10` em
+  `drawOrganogramaLines`/`organogramaPreviewDrawLines`. `assets/js/organograma.js`,
+  `assets/js/painel.js`.
+- 12/12/2026: a pedido do usuário, três cartões do Organograma que ficaram "sem sigla" na
+  transcrição original ganharam sigla confirmada (`RN-ORGANOGRAMA-032` nova, ajusta
+  `RN-ORGANOGRAMA-021`): "Diretoria de Gestão de Informações e Projetos" → **DGIP**, "Coordenadoria
+  de Gestão da Informação" → **CGI**, "Diretoria de Consolidação de Dados Estatísticos" → **DCDE**
+  (descrição mantida como já estava nos três). Adicionado ao seed
+  (`DEMO_ORGANOGRAMA_SEED`) e via upgrade (`ORGANOGRAMA_SIGLA_UPGRADES` em `reconcileSeed`) para
+  bancos já existentes no navegador do usuário — exigiu incrementar `SEED_VERSION` (33→34), sem o
+  qual a reconciliação não roda em bancos já na versão atual (armadilha já registrada em
+  `docs/Memoria.md`, quase repetida aqui — só percebida por testar o caminho de upgrade, não só o
+  seed novo). `assets/js/mock-backend.js`.
 - 12/12/2026: a pedido do usuário, cabeçalho de `organograma.html` e `avisos.html` deixa de linkar
   para a outra página de conteúdo (ajusta `RN-PORTAL-001`): `organograma.html` não exibe mais o
   link "Avisos" e `avisos.html` não exibe mais o link "Organograma" — cada um mostra só "Página

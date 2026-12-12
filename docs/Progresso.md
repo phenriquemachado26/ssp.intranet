@@ -2056,3 +2056,42 @@ Arquivos alterados: `assets/css/styles.css`, `assets/js/organograma.js`, `assets
   de toggle, sem introduzir componente novo), sem alterar o comportamento de `index.html`.
 - **Security Specialist**: n/a — ajustes de CSS/SVG e navegação client-side, sem novo endpoint,
   sem dado sensível envolvido.
+
+## 12/12/2026 — Três siglas confirmadas no Organograma e sobreposição lateral→árvore corrigida
+
+Duas solicitações do usuário:
+
+1. **Siglas confirmadas**: "Diretoria de Gestão de Informações e Projetos" → DGIP, "Coordenadoria
+   de Gestão da Informação" → CGI, "Diretoria de Consolidação de Dados Estatísticos" → DCDE
+   (descrição mantida igual nos três; o pedido do usuário para o terceiro grafou "Estatístico" no
+   singular, mantida a forma já transcrita no plural por entender como typo). Adicionado ao seed e
+   via upgrade (`ORGANOGRAMA_SIGLA_UPGRADES`) para quem já tem banco salvo — exigiu incrementar
+   `SEED_VERSION` (33→34). `RN-ORGANOGRAMA-032` nova. `assets/js/mock-backend.js`.
+2. **Sobreposição lateral→árvore**: usuário reportou, com captura de tela, que o último filho
+   lateral do item "1.0" (CIISP-SP) sobrepunha a linha dos filhos em árvore do mesmo pai
+   (1.12-1.15). Causa: a linha horizontal da fileira em árvore nascia a partir do **centro**
+   vertical do último cartão lateral (`cy+10`), não da sua borda inferior — com o cartão em altura
+   fixa de 88px, a linha nascia 14px dentro do próprio cartão. Corrigido usando
+   `box.bottom-origin.top+10`. Ajusta `RN-ORGANOGRAMA-031`. `assets/js/organograma.js`,
+   `assets/js/painel.js`.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/organograma.js`, `assets/js/painel.js`,
+`docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): (1) Playwright confirmou as três siglas num seed fresco
+  (`organogramaItems.find(...).sigla`); testei também o caminho de **upgrade** simulando um banco
+  já existente (sigla apagada manualmente + `seedVersion` uma versão abaixo da atual) — sem o
+  incremento de `SEED_VERSION`, a reconciliação não rodava e a sigla continuava vazia; só depois de
+  incrementar `SEED_VERSION` o upgrade reaplicou as três siglas corretamente. (2) Com SSP e
+  CIISP-SP expandidos, screenshot confirma a linha da fileira em árvore (1.12-1.15) nascendo
+  claramente abaixo da borda inferior do cartão "CIISP-SP", sem sobreposição; screenshot de página
+  inteira confirma que os 11 cartões da lista lateral continuam com folga e espaçamento corretos
+  (sem regressão da correção anterior). Nenhum erro de console/página em nenhum cenário. `node
+  --check` sem erros em `mock-backend.js`/`organograma.js`/`painel.js`. Arquivos de teste
+  temporários e processo do servidor local removidos ao final.
+- **Validator**: autovalidação — o upgrade de sigla segue o mesmo padrão (`if (!i.sigla) ...`) já
+  usado para cor/layout em `reconcileSeed`, sem introduzir mecanismo novo; a correção da
+  sobreposição troca só a origem do cálculo de `y` (de centro vertical para borda inferior real do
+  cartão), sem alterar a fórmula de curva/seta já validada nas rodadas anteriores.
+- **Security Specialist**: n/a — dado institucional público (sigla) e ajuste de geometria SVG
+  client-side, sem novo endpoint, sem dado sensível envolvido.
