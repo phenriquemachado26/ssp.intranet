@@ -137,7 +137,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-page{min-height:65vh;padding:48px 0 70px;overflow-x:hidden}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{position:relative;margin-bottom:6px}
-.organograma-info-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:0 0 0 1px;padding:0;vertical-align:baseline;color:var(--muted);background:none;border:0;border-radius:50%;cursor:pointer}
+.organograma-info-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:0 0 0 -4px;padding:0;vertical-align:baseline;color:var(--muted);background:none;border:0;border-radius:50%;cursor:pointer}
 .organograma-info-btn svg{position:relative;top:-0.7em;width:14px;height:14px}
 .organograma-info-btn:hover,.organograma-info-btn:focus-visible{color:var(--secondary-on-light)}
 .organograma-info-tooltip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:min(280px,calc(100vw - 48px));padding:8px 12px;color:white;background:#1a2733;border-radius:8px;font-size:13px;font-weight:500;text-align:left;line-height:1.4;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .15s ease;pointer-events:none;z-index:5}

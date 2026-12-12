@@ -1333,7 +1333,8 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   da correção, só o tooltip invisível já causava 53px de vão mesmo com a árvore recolhida); tooltip
   continua totalmente visível e legível ao abrir. `organograma.html`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, o ícone de informação do título "Organograma" aproximou mais da
-  última letra da palavra (`margin-left` de 4px para 1px). `assets/css/styles.css`.
+  última letra da palavra, em dois ajustes sucessivos (`margin-left` de 4px para 1px, depois para
+  -4px — quase colado na letra "a"). `assets/css/styles.css`.
 - 12/12/2026: usuário reportou que clicar no ícone de link do cartão "SSP" não abria o site da SSP
   (ajusta `RN-ORGANOGRAMA-016`). Causa: `.org-toggle` (botão de expandir/recolher) usa
   `position:absolute;inset:0` — cobre o cartão inteiro — e, como vem **depois** de `.org-go` no HTML,
