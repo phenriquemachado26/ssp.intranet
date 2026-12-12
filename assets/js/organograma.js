@@ -46,12 +46,22 @@ function organogramaNodeHtml(item,isOpen){
   return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}" title="${escapeOrg(label)}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}</div>`;
 }
 
+// RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
+// junto dos outros cartões "lateral" do mesmo pai, forma uma lista vertical alternando lado
+// esquerdo/direito, ligada por um tronco central em CSS puro (`.org-lateral-public`) — mesma regra
+// já aplicada na pré-visualização do painel (`.org-lateral-preview`), agora também na página
+// pública, a pedido do usuário.
 function organogramaBranchHtml(item,forceOpen){
   const children=organogramaChildren(item.id);
   const hasChildren=children.length>0;
   const isOpen=hasChildren&&(forceOpen||organogramaPublicOpen.has(item.id));
   const node=organogramaNodeHtml(item,isOpen);
-  const childrenHtml=hasChildren?`<div class="org-children" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${children.map(child=>`<div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div>`).join('')}</div>`:'';
+  if(!hasChildren) return node;
+  const lateralChildren=children.filter(c=>c.layout==='lateral'&&!organogramaChildren(c.id).length);
+  const treeChildren=children.filter(c=>!lateralChildren.includes(c));
+  const treeHtml=treeChildren.length?`<div class="org-children-row">${treeChildren.map(child=>`<div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div>`).join('')}</div>`:'';
+  const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>`<div class="org-lateral-public-row ${i%2===0?'side-left':'side-right'}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`).join('')}</div>`:'';
+  const childrenHtml=`<div class="org-children${lateralChildren.length?' has-lateral':''}" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${treeHtml}${lateralHtml}</div>`;
   return node+childrenHtml;
 }
 
@@ -76,8 +86,12 @@ function drawOrganogramaLines(wrap){
     const from=card.getBoundingClientRect();
     const x=from.left+from.width/2-origin.left,y=from.bottom-origin.top+14;
     const color=card.dataset.orgInk;
-    const stacked=getComputedStyle(group).flexDirection==='column';
-    const targets=Array.from(group.children,b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
+    const hasLateral=group.classList.contains('has-lateral');
+    const rowEl=hasLateral?group.querySelector(':scope>.org-children-row'):group;
+    const branchEls=hasLateral?Array.from(rowEl?rowEl.children:[]):Array.from(group.children).filter(el=>el.classList.contains('org-branch'));
+    if(!branchEls.length) return;
+    const stacked=getComputedStyle(rowEl).flexDirection==='column';
+    const targets=branchEls.map(b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
     const line=d=>{markup+=`<path stroke="${color}" opacity=".68" fill="none" d="${d}"/>`};
     const arrow=(a,b,angle)=>{markup+=`<path transform="translate(${a} ${b}) rotate(${angle})" d="M-5 -9 L0 0 L5 -9 L0 -7 Z" fill="${color}" stroke="${color}" stroke-width="1.2"/>`};
     if(stacked){

@@ -244,11 +244,11 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   permissões de administrador); desmarcada (padrão) = `arvore`, marcada = `lateral`. O modo
   `lateral` só tem efeito em cartões **sem filhos** — se um cartão marcado `lateral` ganhar um filho
   depois, ele volta a ser tratado como `arvore` na renderização. `POST`/`PUT` validam o valor
-  (`lateral` ou cai para `arvore`, nunca rejeita o cadastro). Desde `RN-ORGANOGRAMA-023`, este campo
-  só tem efeito visual na **pré-visualização do painel** (`RN-ORGANOGRAMA-009`/`RN-ORGANOGRAMA-019`)
-  — o novo desenho da página pública não distingue `arvore`/`lateral`, todo cartão vira um ramo
-  expansível igual (ver `RN-ORGANOGRAMA-023`). Campo continua existindo e editável no painel, sem
-  efeito público até/se uma versão futura da página pública o reintroduzir.
+  (`lateral` ou cai para `arvore`, nunca rejeita o cadastro). Entre `RN-ORGANOGRAMA-023` e
+  `RN-ORGANOGRAMA-027`, este campo chegou a ter efeito só na **pré-visualização do painel**
+  (`RN-ORGANOGRAMA-009`/`RN-ORGANOGRAMA-019`) — o redesenho da página pública em cartão-pílula não
+  distinguia `arvore`/`lateral` ali. Desde `RN-ORGANOGRAMA-027` (12/12/2026), a página pública
+  também respeita o campo, com a mesma regra de `RN-ORGANOGRAMA-019`.
 - **RN-ORGANOGRAMA-020** `confirmada`: Ao abrir a página, a árvore já carrega **centralizada no
   cartão-raiz** (o único cartão sem `parent_id` — "SSP", Secretaria da Segurança Pública), tanto na
   rolagem horizontal própria da árvore (`RN-ORGANOGRAMA-014`) quanto na rolagem vertical da página —
@@ -263,14 +263,15 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   primeiro cartão `lateral` do grupo fica à esquerda, o segundo à direita, o terceiro à esquerda, e
   assim por diante; não há escolha manual de lado. Cada linha se liga a um tronco vertical central
   comum, que continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore
-  horizontal continua abaixo da lista lateral, no mesmo tronco. Desde `RN-ORGANOGRAMA-023`, aplicado
-  **só na pré-visualização do painel** — a página pública não distingue mais `arvore`/`lateral`
-  (`RN-ORGANOGRAMA-018`). A regra em si (quais cartões saem da fileira, alternância de lado, tronco
-  central) continua a mesma; só a implementação visual mudou com `RN-ORGANOGRAMA-025` (cartão em
-  pílula em vez da caixa `.org-box`, nova classe `.org-lateral-preview` em vez de `.org-lateral`) —
-  o redesenho da pré-visualização havia derrubado esse comportamento por descuido (cartões `lateral`
-  passaram a aparecer na fileira normal, igual aos `arvore`); corrigido no mesmo dia (12/12/2026),
-  a pedido do usuário, sem reabrir esta RN.
+  horizontal continua abaixo da lista lateral, no mesmo tronco. Entre `RN-ORGANOGRAMA-023` e
+  `RN-ORGANOGRAMA-027`, aplicado **só na pré-visualização do painel** — a página pública não
+  distinguia `arvore`/`lateral`. A regra em si (quais cartões saem da fileira, alternância de lado,
+  tronco central) continua a mesma; só a implementação visual mudou com `RN-ORGANOGRAMA-025`
+  (cartão em pílula em vez da caixa `.org-box`, nova classe `.org-lateral-preview` em vez de
+  `.org-lateral`) — o redesenho da pré-visualização havia derrubado esse comportamento por descuido
+  (cartões `lateral` passaram a aparecer na fileira normal, igual aos `arvore`); corrigido no mesmo
+  dia (12/12/2026), a pedido do usuário, sem reabrir esta RN. Desde `RN-ORGANOGRAMA-027`, a mesma
+  regra também vale para a página pública.
 - **RN-ORGANOGRAMA-021** `confirmada`: Revoga `RN-ORGANOGRAMA-011`. A transcrição provisória da
   imagem original (85 cartões, `⚠ inferida`) foi **substituída por completo** pela estrutura
   institucional real da SSP-SP fornecida pelo usuário em 12/12/2026 (texto + JSON estruturado,
@@ -318,6 +319,23 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   dentro de uma coluna estreita do grid, empilhar evita rolagem horizontal mesmo com vários itens na
   categoria (ajuste de 12/12/2026, depois de "Fundos"/"Grupos" criarem rolagem horizontal dentro do
   próprio quadro).
+- **RN-ORGANOGRAMA-027** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-018`/`RN-ORGANOGRAMA-019`
+  que restringia o modo de exibição `arvore`/`lateral` só à pré-visualização do painel. A pedido do
+  usuário (12/12/2026, depois de testar um cartão real marcado `lateral` — "Secretaria Executiva" —
+  e notar que a página pública não refletia o cadastro), a **página pública também passa a aplicar
+  a mesma regra de `RN-ORGANOGRAMA-019`**: dentro de um grupo de irmãos, cartões `lateral` sem
+  filhos próprios saem da fileira/empilhado padrão (`.org-children-row`) e formam uma lista vertical
+  alternando lado esquerdo/direito (`.org-lateral-public`/`.org-lateral-public-row`), ligada a um
+  tronco central em CSS puro, que continua a partir do mesmo eixo do cartão-pai — mesma técnica já
+  usada na pré-visualização (`.org-lateral-preview`, `RN-ORGANOGRAMA-025`), com classes próprias
+  para a página pública. O desenhador de conectores em SVG (`drawOrganogramaLines`) só mira os
+  ramos dentro de `.org-children-row`; a lista lateral nunca usa SVG, só o tronco CSS. Em telas
+  estreitas (`max-width:720px`), a lista lateral deixa de alternar lado e empilha em coluna única,
+  mesmo comportamento de degradação já aplicado à fileira `arvore`. Os 7 cartões do seed real já
+  marcados `lateral` (filhos diretos da SSP: "Secretaria Executiva", "Unidade de Gestão da
+  Integridade", "Assessoria Técnica de Gabinete", "Assessoria de Inteligência", "Assessoria de
+  Direitos Humanos", "Assessoria de Relações Internacionais", "CICC") passam a aparecer assim também
+  para quem visita o site, sem precisar de migração de dados (o campo `layout` já existia salvo).
 - **RN-ORGANOGRAMA-023** `confirmada`: Redesenho completo do visual e da interação da árvore pública,
   a partir de um modelo de referência fornecido pelo usuário (pasta `modelo/`, 12/12/2026) —
   `assets/js/organograma.js`, `assets/css/styles.css`. Revoga a parte de `RN-ORGANOGRAMA-001`/
@@ -1035,6 +1053,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário (depois de notar que um cartão real marcado "lateral" —
+  "Secretaria Executiva" — não aparecia diferente na página pública), o modo de exibição
+  `arvore`/`lateral` do cadastro passa a valer **também na página pública**, não só na
+  pré-visualização do painel (`RN-ORGANOGRAMA-027`, revoga a restrição de `RN-ORGANOGRAMA-018`/
+  `RN-ORGANOGRAMA-019`). Mesma técnica já usada na pré-visualização (fileira/empilhado para cartões
+  `arvore`, lista vertical alternando lado para cartões `lateral` sem filhos, tronco central em
+  CSS), com classes próprias (`org-lateral-public`/`org-lateral-public-row`). `assets/js/organograma.js`,
+  `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, (1) lista e pré-visualização do painel do Organograma deixam de
   compartilhar o estado de expandir/recolher — agora são independentes (`organogramaListCollapsed`/
   `organogramaPreviewCollapsed`, `RN-ORGANOGRAMA-024` revoga parte de `RN-ORGANOGRAMA-010`); (2) a

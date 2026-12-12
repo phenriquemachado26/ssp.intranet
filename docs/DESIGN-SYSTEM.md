@@ -143,19 +143,25 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   e esmaece os demais (`.is-searching .org-node:not(.is-match)`), porque esconder quebraria a
   estrutura visual da árvore. Candidato a reaproveitar em qualquer busca sobre uma estrutura
   hierárquica/visual que não deva ser desmontada pelo filtro.
-- Lista lateral alternada para filhos sem filhos (Organograma, só na pré-visualização do painel —
-  `RN-ORGANOGRAMA-019`): dentro de um grupo de irmãos, cartões `arvore` (ou com filhos próprios)
-  continuam na fileira/empilhado padrão (`.org-children-row`); cartões `lateral` **sem filhos**
-  saem dessa fileira e formam uma lista vertical abaixo dela (`.org-lateral-preview` >
-  `.org-lateral-preview-row.side-left`/`.side-right`, alternando automaticamente pela ordem), ligada
-  a um tronco vertical central em CSS puro (`::before`), que continua a partir do mesmo eixo do
-  cartão-pai. Reimplementado em 12/12/2026 sobre o cartão em pílula (antes era `.org-box`, técnica
-  de `display:table`) depois que o redesenho da pré-visualização (`RN-ORGANOGRAMA-025`, mesmo dia)
-  derrubou esse comportamento por descuido — a função de montar a árvore da pré-visualização passou
-  a ignorar o campo `layout`, fazendo cartões `lateral` reais do seed (7 dos filhos diretos da SSP)
-  aparecerem na fileira normal. O desenhador de conectores em SVG (`organogramaPreviewDrawLines`)
-  só mira os ramos dentro de `.org-children-row` — a lista lateral nunca usa SVG, só o tronco CSS,
-  mesma divisão de responsabilidade da implementação original. Pegadinha de CSS Grid reaproveitada
+- Lista lateral alternada para filhos sem filhos (Organograma, painel **e** página pública desde
+  `RN-ORGANOGRAMA-027` — `RN-ORGANOGRAMA-019`): dentro de um grupo de irmãos, cartões `arvore` (ou
+  com filhos próprios) continuam na fileira/empilhado padrão (`.org-children-row`); cartões
+  `lateral` **sem filhos** saem dessa fileira e formam uma lista vertical abaixo dela
+  (`.org-lateral-preview`/`.org-lateral-public` > `...-row.side-left`/`.side-right`, alternando
+  automaticamente pela ordem), ligada a um tronco vertical central em CSS puro (`::before`), que
+  continua a partir do mesmo eixo do cartão-pai. Reimplementado em 12/12/2026 sobre o cartão em
+  pílula (antes era `.org-box`, técnica de `display:table`) depois que o redesenho da
+  pré-visualização (`RN-ORGANOGRAMA-025`, mesmo dia) derrubou esse comportamento por descuido — a
+  função de montar a árvore da pré-visualização passou a ignorar o campo `layout`, fazendo cartões
+  `lateral` reais do seed (7 dos filhos diretos da SSP) aparecerem na fileira normal; corrigido
+  ainda no mesmo dia, primeiro na pré-visualização e depois, a pedido do usuário, também na página
+  pública (`org-lateral-public`/`org-lateral-public-row`, mesma técnica, classes próprias). Em telas
+  estreitas (`max-width:720px`) a página pública empilha a lista lateral em coluna única, sem
+  alternar lado (mesma degradação já aplicada à fileira `arvore`); a pré-visualização não precisa
+  dessa variante porque sempre roda em `zoom` reduzido dentro de um painel com rolagem própria. O
+  desenhador de conectores em SVG (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) só mira os
+  ramos dentro de `.org-children-row` — a lista lateral nunca usa SVG, só o tronco CSS, mesma
+  divisão de responsabilidade da implementação original. Pegadinha de CSS Grid reaproveitada
   da implementação original, mantida como lição: quando dois itens da mesma linha têm `grid-column`
   explícito mas nenhum `grid-row`, o auto-posicionamento "esparso" do Grid só avança a coluna —
   nunca retrocede. Se os itens aparecem no DOM em ordem **decrescente** de coluna, o segundo item

@@ -1825,3 +1825,34 @@ Arquivos alterados: `assets/js/painel.js`, `assets/css/styles.css`.
   há lateral) sem quebrar o caso sem lateral, que é a maioria dos 87 cartões reais.
 - **Security Specialist**: n/a — ajustes de CSS/layout client-side, sem novo endpoint nem dado
   sensível envolvido.
+
+## 12/12/2026 — Modo de exibição árvore/lateral passa a valer também na página pública
+
+A pedido do usuário: ao testar um cartão real marcado "lateral" ("Secretaria Executiva"), notou que
+a página pública não refletia o cadastro — comportamento correto até então (`RN-ORGANOGRAMA-018`
+restringia o efeito só à pré-visualização do painel), mas que o usuário decidiu expandir depois de
+perguntado. A página pública (`organograma.html`) passa a aplicar a mesma regra já usada na
+pré-visualização (`RN-ORGANOGRAMA-019`): cartões `lateral` sem filhos próprios saem da
+fileira/empilhado padrão e formam uma lista vertical alternando esquerda/direita, ligada a um
+tronco central em CSS, separada do conector em SVG usado pelos cartões `arvore`. Os 7 cartões do
+seed real já marcados `lateral` (ex.: "Secretaria Executiva", "Chefia de Gabinete") passam a
+aparecer assim também para quem visita o site, sem precisar de migração de dados.
+
+`RN-ORGANOGRAMA-027` nova (revoga a restrição de `RN-ORGANOGRAMA-018`/`RN-ORGANOGRAMA-019` que
+limitava o efeito à pré-visualização). `docs/DESIGN-SYSTEM.md` ajustado.
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): Playwright confirmou — expandindo a raiz na página pública, "Secretaria
+  Executiva" aparece dentro de `.org-lateral-public-row`, visível, alternando lado junto dos outros
+  6 cartões `lateral` reais do seed; a fileira de cartões `arvore` continua acima, com conectores em
+  SVG normais. Regressão conferida: busca por "gabinete" continua encontrando as 3 ocorrências
+  esperadas; nenhum erro de console/página. Arquivos de teste temporários e processo do servidor
+  local removidos ao final.
+- **Validator**: autovalidação — mesma implementação já usada e testada na pré-visualização do
+  painel (`RN-ORGANOGRAMA-019`/ajuste anterior), portada para `organograma.js` com nomes de classe
+  próprios (`org-lateral-public*`) para não colidir com as da pré-visualização; `drawOrganogramaLines`
+  generalizado da mesma forma que `organogramaPreviewDrawLines`, sem duplicar a lógica de busca de
+  filhos (`organogramaChildren`).
+- **Security Specialist**: n/a — ajuste de CSS/layout client-side, sem novo endpoint nem dado
+  sensível envolvido.
