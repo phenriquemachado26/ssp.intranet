@@ -115,7 +115,14 @@ function drawOrganogramaLines(wrap){
         y=cy-10;
         lastBottom=box.bottom-origin.top+10;
       });
-      if(lastBottom!=null) y=lastBottom;
+      if(lastBottom!=null){
+        // Fecha o tronco até a borda inferior do último cartão lateral antes de prosseguir —
+        // sem este trecho, o trono ficava "cortado" no ponto de ramificação do último lateral
+        // (`cy-10`) e a seção seguinte (fileira em árvore ou coluna empilhada) recomeçava mais
+        // abaixo (`lastBottom`) sem nenhum traço ligando as duas, criando um vão visível.
+        line(`M${x} ${y} V${lastBottom}`);
+        y=lastBottom;
+      }
     }
     // Fallback para `group` cobre árvores sem a divisão árvore/lateral (quadros complementares,
     // `organogramaQuadroBranchHtml`), cujos filhos continuam diretos de `.org-children`.
@@ -126,7 +133,11 @@ function drawOrganogramaLines(wrap){
     const targets=branchEls.map(b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
     if(stacked){
       const rail=targets[0].left-origin.left-26;
-      const bend=y+(afterLateral?6:14);
+      // Diferente do caso não-empilhado (`split`), aqui a curva seguinte consome 9px fixos
+      // (`bend-9`) — um afastamento menor que 9 (como o `+6` usado na transição lateral→árvore
+      // horizontal) faz o trecho "V${bend-9}" desenhar para trás, deixando a linha visivelmente
+      // quebrada; por isso este afastamento não encolhe depois de uma lista lateral.
+      const bend=y+14;
       const last=targets.at(-1);
       const end=last.top-origin.top+last.height/2;
       line(`M${x} ${y} V${bend-9} q0 9 -9 9 H${rail+12} q-12 0 -12 12 V${end-8}`);

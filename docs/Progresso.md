@@ -2290,3 +2290,39 @@ Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `docs/REGRAS-DE
 - **Security Specialist**: sem achados críticos ou altos. Correção de `z-index` é puramente visual
   de empilhamento (CSS), sem implicação de segurança; não há exposição de dado nem mudança de
   permissão.
+
+## 12/12/2026 — Rolagem horizontal no mobile corrigida; conectores da árvore sem vãos; ícone de info mais próximo do "a"
+
+A pedido do usuário, três ajustes no Organograma: (1) corrigido vão de rolagem horizontal da página
+inteira no mobile — causado por um tooltip invisível (`visibility:hidden`) que ainda ocupava espaço
+de layout e se estendia além da borda da tela (ajusta `RN-ORGANOGRAMA-014`); (2) **bug real
+encontrado e corrigido**: duas linhas da árvore principal sem conexão — a distribuição para "Chefia
+de Gabinete"/"Subsecretaria de Gestão Corporativa"/"Diretoria dos Conselhos..."/"Subsecretaria de
+Políticas..." (filhos da SSP) e a chegada ao cartão "DCDE" (ajusta `RN-ORGANOGRAMA-031`, item 8
+novo); (3) ícone de informação do título aproximado da última letra da palavra "Organograma".
+
+Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `assets/js/organograma.js`,
+`assets/js/painel.js`, `docs/REGRAS-DE-NEGOCIO.md`, `docs/Memoria.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos dois arquivos JS alterados. Testado via
+  Playwright: (1) `document.documentElement.scrollWidth` confirmado igual ao `innerWidth` num
+  viewport de 390px, tanto com a árvore recolhida (estado padrão) quanto totalmente expandida (antes
+  da correção, só o tooltip invisível já causava ~53px de vão mesmo com a árvore recolhida); tooltip
+  confirmado totalmente visível e legível ao abrir; (2) vãos nos conectores confirmados e corrigidos
+  via inspeção direta das coordenadas do atributo `d` do `<path>` — antes, dois segmentos distintos
+  terminavam e recomeçavam em pontos diferentes do mesmo eixo vertical (vão real, não oculto atrás de
+  cartão); depois da correção, cada segmento termina exatamente onde o próximo começa, confirmado
+  tanto na página pública quanto na pré-visualização do painel (login real, expansão de "SSP" e
+  "Subsecretaria de Políticas e Planejamento Estratégico"), sem erros de console em nenhum cenário;
+  (3) posição do ícone confirmada por captura de tela em alta resolução. Arquivos de teste
+  temporários e servidores locais removidos ao final.
+- **Validator**: autovalidação — a correção do vão de rolagem usa a mesma técnica já estabelecida
+  nesta sessão (centralizar relativo a um contêiner mais largo e já seguro, mais `overflow-x:hidden`
+  como rede de segurança — não como única linha de defesa); a correção dos conectores segue
+  exatamente o mesmo padrão de diagnóstico (inspeção direta do atributo `d`) e o mesmo tipo de
+  correção (fechar um segmento antes de reatribuir a posição da "caneta") já usado e aprovado nesta
+  sessão para o tronco da lista lateral — aplicado de forma consistente aos dois arquivos
+  (`organograma.js`/`painel.js`) que compartilham a mesma lógica de desenho.
+- **Security Specialist**: sem achados críticos ou altos. Todas as três mudanças são puramente
+  visuais/client-side (CSS e cálculo de coordenadas SVG), sem leitura/escrita de dado novo, sem nova
+  superfície de entrada do usuário e sem implicação de autenticação/autorização.

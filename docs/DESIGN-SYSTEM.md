@@ -297,7 +297,11 @@ correspondente, não ao final da lista.
   tooltip se tiver sido aberto por clique. Tooltip em `position:absolute` ancorado no próprio botão
   (`position:relative`), oculto por padrão com `opacity:0;visibility:hidden` (não `display:none`,
   para permitir transição e não quebrar leitura por teclado/clique). Ver `#organograma-info` em
-  `organograma.html`.
+  `organograma.html`. Importante: um tooltip assim, mesmo oculto por `visibility:hidden`/`opacity:0`,
+  continua ocupando espaço de layout e pode causar rolagem horizontal inesperada da página se
+  centralizado sob um ícone pequeno perto da borda da tela em mobile — centralizar o tooltip relativo
+  a um contêiner mais largo e já contido com segurança (ex.: o título inteiro, não o ícone) evita o
+  problema sem abrir mão da transição suave.
 
 ## Busca flutuante (página pública do Organograma)
 

@@ -563,3 +563,37 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   (ícone/botão) a um controle maior que cobre toda a área (`inset:0`, comum em cartões clicáveis por
   inteiro), sempre dar `z-index` explícito ao controle menor — não contar com a ordem do HTML nem com
   a aparência visual para garantir qual elemento recebe o clique.
+- **12/12/2026 — um elemento oculto com `visibility:hidden` (ou `opacity:0`) continua ocupando
+  espaço de layout e contribuindo para o `scrollWidth` da página, mesmo totalmente invisível; só
+  `display:none` remove um elemento do cálculo de overflow.** O tooltip do ícone de informação do
+  Organograma (`#organograma-info-tooltip`, oculto por padrão via `visibility:hidden` para permitir
+  transição suave de `opacity` no hover) ficava centralizado (`left:50%;transform:translateX(-50%)`)
+  sob um ícone pequeno posicionado perto do lado direito do título — em telas estreitas, essa
+  centralização fazia o tooltip (invisível) se estender além da borda direita da viewport, e esse
+  "vazamento" bastava para forçar a **página inteira** a ganhar rolagem horizontal no mobile, mesmo
+  com a árvore do organograma totalmente recolhida (nenhum cartão grande visível). Só ficou claro
+  comparando `document.documentElement.scrollWidth` antes/depois de forçar `display:none` no
+  elemento via script de diagnóstico — inspecionar o HTML/CSS visualmente não revela o problema,
+  porque o elemento problemático nunca aparece na tela. Corrigido centralizando o tooltip relativo a
+  um contêiner mais largo e já contido com segurança (o título inteiro, não o ícone), e reforçado com
+  `overflow-x:hidden` no contêiner da página como rede de segurança geral. Lição: ao investigar uma
+  barra de rolagem horizontal inesperada, não presumir que a causa é um elemento **visível** — medir
+  `scrollWidth` e procurar elementos `position:absolute`/`fixed` cujo retângulo (via
+  `getBoundingClientRect()`, que não se importa com `visibility`/`opacity`) ultrapasse a viewport,
+  estejam eles visíveis ou não no momento da medição.
+- **12/12/2026 — reatribuir a "posição da caneta" (`y`) para um novo valor, sem antes desenhar o
+  segmento que liga o ponto antigo ao novo, deixa um vão real no desenho — mesmo que o novo valor
+  tenha sido calculado corretamente.** Depois de desenhar a lista lateral de um cartão do Organograma,
+  o código fazia `y=lastBottom` para preparar a seção seguinte (fileira em árvore ou coluna
+  empilhada) a partir da borda inferior do último cartão lateral — mas nunca desenhava o trecho entre
+  o último ponto de ramificação já traçado (`cy-10`) e esse novo `y`, deixando o tronco visivelmente
+  cortado em qualquer cartão com lista lateral seguida de outra seção (reproduzido tanto no
+  cartão-raiz "SSP" quanto num cartão filho, "Subsecretaria de Políticas..."). Relacionado: a mesma
+  correção revelou que um afastamento condicional (`bend=y+(afterLateral?6:14)`, reduzido para `+6`
+  depois de uma lista lateral) tinha sido copiado do caso de distribuição horizontal (`split`) para o
+  caso de coluna empilhada **sem reconferir** se a conta seguinte (`bend-9`) continuava não-negativa
+  nesse novo contexto — não continuava (`6-9=-3`), causando um traço de 3px para trás. Lição dupla:
+  (1) ao reatribuir uma coordenada usada como "onde o próximo traço começa", sempre desenhar primeiro
+  o segmento que leva até lá; (2) um ajuste condicional (`afterLateral?X:Y`) tunado para UM ponto de
+  uso não se transporta automaticamente para outro ponto de uso que faça contas diferentes com esse
+  mesmo valor — reconferir a aritmética em cada lugar onde a condicional é reaproveitada.

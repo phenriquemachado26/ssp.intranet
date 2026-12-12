@@ -227,7 +227,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   vertical próprias (`#organograma-tree-wrap`) quando maior que a área visível — relevante sobretudo
   ao expandir vários ramos de uma árvore de 87 cartões, que fica mais larga que a tela. Desde
   `RN-ORGANOGRAMA-023`, o visual deixou de ser o mesmo da pré-visualização do painel
-  (`RN-ORGANOGRAMA-009`) — são dois desenhos independentes.
+  (`RN-ORGANOGRAMA-009`) — são dois desenhos independentes. **Desde 12/12/2026**, a rolagem
+  horizontal **intencional** continua restrita à própria árvore (`#organograma-tree-wrap`) — a
+  **página em si** (`main.organograma-page`) ganhou `overflow-x:hidden` como rede de segurança, a
+  pedido do usuário ("no mobile, evitar ao máximo a criação de barra de rolagem horizontal"), contra
+  qualquer elemento posicionado (`position:absolute`/`fixed`) que extrapole a largura da tela e force
+  rolagem horizontal da página inteira — não afeta a rolagem própria da árvore, que é um contêiner
+  aninhado com seu próprio `overflow-x:auto`.
 - **RN-ORGANOGRAMA-015** `confirmada`: Cada cartão da página pública tem **tamanho padronizado**
   (largura e altura fixas, cartão em formato de pílula desde `RN-ORGANOGRAMA-023`), independente do
   tamanho do texto, e mostra **sigla e descrição juntos** (quando ambas existirem) — diferente da
@@ -1023,7 +1029,29 @@ Administrador do Site.
   continua usando a borda inferior do **último** cartão lateral. Confirmado por inspeção direta das
   coordenadas do `<path>` (fim de um segmento = início exato do próximo) e por captura de tela
   mostrando o tronco como uma linha reta e contínua. Distância entre os cartões não muda — só o
-  traço do tronco deixou de ter lacuna. `assets/js/organograma.js`, `assets/js/painel.js`.
+  traço do tronco deixou de ter lacuna. `assets/js/organograma.js`, `assets/js/painel.js`. (8)
+  **Lacuna na transição lista lateral → seção seguinte (fileira em árvore ou coluna empilhada)**: o
+  usuário reportou (12/12/2026) que a linha que distribui os cartões "Chefia de Gabinete",
+  "Subsecretaria de Gestão Corporativa", "Diretoria dos Conselhos..." e "Subsecretaria de
+  Políticas..." não estava ligada à linha que vem da SSP, e que o mesmo acontecia com a linha que
+  chega a "DCDE" (vinda de "Subsecretaria de Políticas e Planejamento Estratégico"). Causa: depois do
+  laço que desenha a lista lateral (item 7 acima), o código reatribui `y=lastBottom` (borda inferior
+  do último cartão lateral) **sem antes desenhar o trecho que liga esse ponto ao último ponto de
+  ramificação desenhado** (`cy-10` do último cartão lateral) — resultado: um vão real e visível no
+  tronco, sempre que um cartão com lista lateral também tem uma seção seguinte (fileira em árvore ou
+  coluna empilhada), reproduzido tanto no cartão-raiz "SSP" quanto em "Subsecretaria de Políticas e
+  Planejamento Estratégico". Corrigido desenhando esse trecho (`M${x} ${y} V${lastBottom}`) antes da
+  reatribuição. Na mesma correção, também ajustado um erro de sinal na coluna empilhada
+  (`organograma_children` aninhado 3 níveis, ex.: DCDE/DGIP): a fórmula do afastamento pré-curva
+  (`bend`) encolhia para `+6` depois de uma lista lateral (mesmo ajuste do item 6), mas a curva
+  seguinte subtrai 9px fixos (`bend-9`) — com `+6`, o resultado ficava **negativo em relação ao
+  ponto de partida**, fazendo o traço desenhar 3px **para trás** em vez de descer; corrigido mantendo
+  o afastamento fixo em `+14` nesse caso específico (a coluna empilhada — `.org-children` aninhado 3
+  níveis, ex.: DCDE/DGIP — tem seu próprio `padding` CSS, não compartilha o orçamento apertado da
+  fileira em árvore que motivou o encolhimento original). Confirmado por inspeção direta das
+  coordenadas do `<path>` (os dois vãos fechados,
+  sem mais segmentos "soltos") e por captura de tela da árvore completa expandida.
+  `assets/js/organograma.js`, `assets/js/painel.js`.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -1277,6 +1305,35 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: usuário reportou dois trechos da árvore principal sem conexão entre a linha que sai de
+  um cartão e a linha que chega à seção seguinte dele — a distribuição para "Chefia de Gabinete"/
+  "Subsecretaria de Gestão Corporativa"/"Diretoria dos Conselhos..."/"Subsecretaria de Políticas..."
+  (filhos diretos da SSP) e a chegada ao cartão "DCDE" (filho de "Subsecretaria de Políticas e
+  Planejamento Estratégico") — ajusta `RN-ORGANOGRAMA-031`, item 8 novo. Causa: depois de desenhar a
+  lista lateral de um cartão, o tronco pulava direto para a borda inferior do último cartão lateral
+  sem desenhar o trecho que liga esse ponto ao ponto de ramificação anterior, deixando um vão real;
+  um bug relacionado de sinal também fazia a coluna empilhada (DCDE/DGIP) desenhar 3px para trás em
+  vez de descer. Corrigido fechando o trecho que faltava e corrigindo o afastamento da coluna
+  empilhada. Confirmado por inspeção direta das coordenadas do `<path>` (sem mais segmentos soltos)
+  e por captura de tela da árvore completa expandida, tanto na página pública quanto na
+  pré-visualização do painel. `assets/js/organograma.js`, `assets/js/painel.js`.
+- 12/12/2026: a pedido do usuário ("no mobile, evitar ao máximo a criação de barra de rolagem
+  horizontal"), investigado e corrigido um vão de rolagem horizontal da **página inteira** do
+  Organograma no mobile, presente mesmo com a árvore recolhida (ajusta `RN-ORGANOGRAMA-014`). Causa:
+  o tooltip do ícone de informação (`#organograma-info-tooltip`, introduzido numa tarefa anterior)
+  fica oculto via `visibility:hidden` (não `display:none`), então continua ocupando espaço de
+  layout mesmo invisível — centralizado sob um ícone próximo ao lado direito do título, ele se
+  estendia ~54px além da borda direita da tela num viewport de 390px, forçando a página inteira a
+  ganhar rolagem horizontal. Corrigido de duas formas: (1) o tooltip passou a se centralizar sob o
+  título inteiro (`h1`, com `position:relative`) em vez de sob o ícone pequeno, ficando
+  automaticamente dentro da área já seguramente contida pelo padding da página; (2)
+  `.organograma-page{overflow-x:hidden}` como rede de segurança geral contra qualquer elemento
+  futuro que extrapole a largura da tela. Confirmado via Playwright: `document.documentElement.
+  scrollWidth` igual ao `innerWidth` tanto com a árvore recolhida quanto totalmente expandida (antes
+  da correção, só o tooltip invisível já causava 53px de vão mesmo com a árvore recolhida); tooltip
+  continua totalmente visível e legível ao abrir. `organograma.html`, `assets/css/styles.css`.
+- 12/12/2026: a pedido do usuário, o ícone de informação do título "Organograma" aproximou mais da
+  última letra da palavra (`margin-left` de 4px para 1px). `assets/css/styles.css`.
 - 12/12/2026: usuário reportou que clicar no ícone de link do cartão "SSP" não abria o site da SSP
   (ajusta `RN-ORGANOGRAMA-016`). Causa: `.org-toggle` (botão de expandir/recolher) usa
   `position:absolute;inset:0` — cobre o cartão inteiro — e, como vem **depois** de `.org-go` no HTML,
