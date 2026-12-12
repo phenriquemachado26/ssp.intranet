@@ -61,7 +61,7 @@ function organogramaBranchHtml(item,forceOpen){
   const treeChildren=children.filter(c=>!lateralChildren.includes(c));
   const treeHtml=treeChildren.length?`<div class="org-children-row">${treeChildren.map(child=>`<div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div>`).join('')}</div>`:'';
   const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>`<div class="org-lateral-public-row ${i%2===0?'side-left':'side-right'}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`).join('')}</div>`:'';
-  const childrenHtml=`<div class="org-children${lateralChildren.length?' has-lateral':''}" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${treeHtml}${lateralHtml}</div>`;
+  const childrenHtml=`<div class="org-children${lateralChildren.length?' has-lateral':''}" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${lateralHtml}${treeHtml}</div>`;
   return node+childrenHtml;
 }
 
@@ -84,16 +84,37 @@ function drawOrganogramaLines(wrap){
     const group=branch.querySelector(':scope>.org-children');
     if(!card||!group||group.hidden) return;
     const from=card.getBoundingClientRect();
-    const x=from.left+from.width/2-origin.left,y=from.bottom-origin.top+14;
+    const x=from.left+from.width/2-origin.left;
+    let y=from.bottom-origin.top+14;
     const color=card.dataset.orgInk;
-    const hasLateral=group.classList.contains('has-lateral');
-    const rowEl=hasLateral?group.querySelector(':scope>.org-children-row'):group;
-    const branchEls=hasLateral?Array.from(rowEl?rowEl.children:[]):Array.from(group.children).filter(el=>el.classList.contains('org-branch'));
+    const line=d=>{markup+=`<path stroke="${color}" opacity=".68" fill="none" d="${d}"/>`};
+    const arrow=(a,b,angle)=>{markup+=`<path transform="translate(${a} ${b}) rotate(${angle})" d="M-5 -9 L0 0 L5 -9 L0 -7 Z" fill="${color}" stroke="${color}" stroke-width="1.2"/>`};
+    // RN-ORGANOGRAMA-028: lista lateral agora ganha seta no mesmo padrão visual do restante do
+    // organograma (antes era só um tronco/talo em CSS, sem seta); o tronco principal desce a partir
+    // do cartão pai, passa por cada cartão lateral (na ordem de exibição) e só depois continua até a
+    // fileira em árvore, se houver.
+    const lateralWrap=group.querySelector(':scope>.org-lateral-public');
+    if(lateralWrap){
+      Array.from(lateralWrap.children).forEach(rowEl=>{
+        const targetBranch=rowEl.querySelector(':scope>.org-branch');
+        if(!targetBranch) return;
+        const box=targetBranch.querySelector(':scope>.org-node').getBoundingClientRect();
+        const cy=box.top-origin.top+box.height/2;
+        const isLeft=rowEl.classList.contains('side-left');
+        const tip=isLeft?box.right-origin.left+8:box.left-origin.left-8;
+        line(`M${x} ${y} V${cy-8}`);
+        if(isLeft) line(`M${x} ${cy-8} q0 8 -8 8 H${tip+5}`);
+        else line(`M${x} ${cy-8} q0 8 8 8 H${tip-5}`);
+        arrow(tip,cy,isLeft?90:-90);
+        y=cy+8;
+      });
+    }
+    const rowEl=group.querySelector(':scope>.org-children-row');
+    if(!rowEl) return;
+    const branchEls=Array.from(rowEl.children).filter(el=>el.classList.contains('org-branch'));
     if(!branchEls.length) return;
     const stacked=getComputedStyle(rowEl).flexDirection==='column';
     const targets=branchEls.map(b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
-    const line=d=>{markup+=`<path stroke="${color}" opacity=".68" fill="none" d="${d}"/>`};
-    const arrow=(a,b,angle)=>{markup+=`<path transform="translate(${a} ${b}) rotate(${angle})" d="M-5 -9 L0 0 L5 -9 L0 -7 Z" fill="${color}" stroke="${color}" stroke-width="1.2"/>`};
     if(stacked){
       const rail=targets[0].left-origin.left-26;
       const bend=y+14;

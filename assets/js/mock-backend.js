@@ -488,17 +488,22 @@
   // 1.15.2). Igual à cor, é só a aparência inicial do seed; o usuário pode trocar para "árvore" a
   // qualquer momento no painel.
   const ORGANOGRAMA_LATERAL_SEED_DESCRICOES = new Set([
-    'Ouvidoria da Secretaria de Segurança Pública',
+    // 1.1 a 1.11 (os 11 primeiros filhos diretos da Secretaria, em ordem de cascata) — a pedido do
+    // usuário (12/12/2026), todos marcados "lateral". Strings copiadas literalmente de
+    // DEMO_ORGANOGRAMA_SEED (abaixo); divergências de acento/preposição aqui não batiam com o seed
+    // e faziam o `.has()` falhar silenciosamente, deixando o cartão em "arvore" por engano.
     'Secretaria Executiva',
+    'Ouvidoria da Secretaria da Segurança Pública',
+    'Ouvidoria da Polícia do Estado de São Paulo',
     'Unidade de Gestão da Integridade',
-    'Ouvidoria de Polícia do Estado de São Paulo',
-    'Assessoria de Inteligência',
     'Assessoria Técnica de Gabinete',
+    'Assessoria de Inteligência',
+    'Assessoria de Estudo e Pesquisa em Segurança Pública',
     'Assessoria de Direitos Humanos',
-    'Assessoria de Estudos e Pesquisa em Segurança Pública',
-    'Centro Integrado de Comando e Controle',
     'Assessoria de Relações Internacionais',
-    'Centro Integrado de Inteligência da Segurança Pública do Estado de São Paulo',
+    'Centro Integrado de Comando e Controle',
+    'Centro Integrado de Inteligência de Segurança Pública do Estado de São Paulo',
+    // 1.15.1 e 1.15.2 (filhos de "Subsecretaria de Políticas e Planejamento Estratégico")
     'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico',
     'Divisão de Apoio Administrativo',
   ]);

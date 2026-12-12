@@ -438,3 +438,39 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   CSS, e jsdom não calcula layout o suficiente para pegar isso. Corrigido com `width:max-content`
   no `.org-tree`. Qualquer novo uso dessa técnica de árvore só-CSS (reaproveitada em
   `organograma.html`, página pública) precisa manter essa regra.
+- **12/12/2026 — introduzir um wrapper novo entre pai e filhos silenciosamente quebra um seletor de
+  "filho direto" que não foi atualizado junto.** Ao separar cartões `lateral` dos `arvore` dentro de
+  um grupo de irmãos (`RN-ORGANOGRAMA-019`), os filhos em árvore passaram a ficar sempre dentro de
+  um novo wrapper (`.org-children-row`), mesmo quando não havia nenhum cartão `lateral` no grupo —
+  ou seja, deixaram de ser filhos diretos de `.org-children`. O desenhador de conectores em SVG
+  (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) continuou buscando `.org-branch` como filho
+  direto de `.org-children` nesse caso (só olhava dentro de `.org-children-row` quando o grupo tinha
+  a classe `has-lateral`), então passou a não encontrar nenhum alvo e não desenhar nenhuma linha
+  para a imensa maioria dos ramos (todo ramo sem filho `lateral` — a maior parte da árvore de 87
+  cartões). Passou despercebido porque os testes anteriores só verificavam os ramos que tinham
+  cartões `lateral` (onde o código "certo" por acaso cobria o caso). Só detectado inspecionando
+  `pathCount` via Playwright antes/depois de expandir um ramo sem `lateral` — visualmente, sem
+  conector nenhum, a árvore ainda parecia "funcionar" (cartões apareciam, só sem linha). Corrigido
+  generalizando a busca do alvo para sempre `:scope>.org-children-row` (existe sempre que o grupo
+  tem algum filho em árvore, com ou sem `lateral` junto). Lição: ao introduzir um wrapper
+  intermediário numa estrutura de árvore, conferir todo código que soma `:scope>filho-direto` dessa
+  estrutura — não só o código escrito ao mesmo tempo que o wrapper.
+- **12/12/2026 — `zoom` do CSS aplica o fator de escala de novo a coordenadas já pós-zoom vindas de
+  `getBoundingClientRect()`, se usadas como coordenada local de um SVG descendente do elemento com
+  `zoom`.** A pré-visualização do painel desenha o organograma em tamanho reduzido via
+  `zoom:.72` no `.org-tree-canvas` (`RN-ORGANOGRAMA-025`). O desenhador de conectores calcula
+  posições de cartão com `getBoundingClientRect()` — que já retorna pixels de tela **depois** do
+  zoom ser aplicado — e usa essas distâncias diretamente como coordenadas no atributo `d` de um
+  `<path>` dentro de um `<svg>` que é descendente do mesmo elemento com `zoom`. Como o `zoom` escala
+  a renderização de **todo** o subtree, incluindo o espaço de coordenadas local do SVG, o navegador
+  aplicava o fator `.72` uma segunda vez só para o SVG — resultando num erro cumulativo que cresce
+  com a distância da origem (pouco visível perto da raiz, bem visível no fim de uma lista lateral
+  longa, onde as linhas acabavam desenhadas bem acima de onde os cartões realmente estavam).
+  Só ficou óbvio com uma lista lateral comprida (11 cartões) — o organograma público, sem `zoom`,
+  nunca teve esse problema, o que mascarou o bug em telas anteriores (listas laterais mais curtas e
+  sem conector em SVG até `RN-ORGANOGRAMA-028`). Corrigido sem tocar nas fórmulas de coordenada:
+  o `markup` inteiro é envolvido num `<g transform="scale(${1/zoomFactor})">` antes de ser atribuído
+  ao `svg.innerHTML`, cancelando o zoom duplicado (o zoom do ancestral escala o `<g>` de volta ao
+  tamanho correto). Regra geral: nunca misturar coordenadas de `getBoundingClientRect()` (pixel de
+  tela, pós-zoom) com coordenadas locais de um elemento SVG que vive dentro de um ancestral com
+  `zoom` (ou qualquer `transform:scale()`), sem compensar o fator numa ponta ou na outra.

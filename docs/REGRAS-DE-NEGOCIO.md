@@ -336,6 +336,49 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   Integridade", "Assessoria Técnica de Gabinete", "Assessoria de Inteligência", "Assessoria de
   Direitos Humanos", "Assessoria de Relações Internacionais", "CICC") passam a aparecer assim também
   para quem visita o site, sem precisar de migração de dados (o campo `layout` já existia salvo).
+- **RN-ORGANOGRAMA-028** `confirmada`: Ajusta `RN-ORGANOGRAMA-019`/`RN-ORGANOGRAMA-027` em três
+  pontos, a pedido do usuário (12/12/2026):
+  1. **Todos os 11 filhos diretos da Secretaria** (cascata `1.1` a `1.11`: "Secretaria Executiva",
+     "Ouvidoria da Secretaria da Segurança Pública", "Ouvidoria da Polícia do Estado de São Paulo",
+     "Unidade de Gestão da Integridade", "Assessoria Técnica de Gabinete", "Assessoria de
+     Inteligência", "Assessoria de Estudo e Pesquisa em Segurança Pública", "Assessoria de Direitos
+     Humanos", "Assessoria de Relações Internacionais", "CICC", "CIISP-SP") passam a nascer `lateral`
+     no seed — antes só 7 desses 11 ficavam `lateral` (bug de digitação em
+     `ORGANOGRAMA_LATERAL_SEED_DESCRICOES`, em `assets/js/mock-backend.js`: 4 strings do allowlist
+     não batiam ao caractere com a `descricao` real do seed — preposição errada, plural errado —
+     então o `.has()` falhava silenciosamente e o cartão ficava `arvore` por engano; corrigido
+     copiando as strings verbatim do seed). Reaplicado **sem** subir `SEED_VERSION`, pois o valor já
+     era reaplicado a cada carga (ver `RN-ORGANOGRAMA-018`).
+  2. **A lista lateral ganha seta**, no mesmo padrão visual do restante do organograma — antes a
+     ligação era só um tronco/talo em CSS puro (`::before`/`::after`, sem seta), descrito em
+     `RN-ORGANOGRAMA-019`/`027`. Agora o próprio desenhador de conectores em SVG
+     (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) desenha o tronco e, para cada cartão
+     `lateral` (na ordem de exibição), uma curva + seta entrando pela lateral do cartão (esquerda ou
+     direita, conforme o lado alternado já definido por `RN-ORGANOGRAMA-019`); o tronco então
+     continua até a fileira `arvore`, se houver. As regras CSS `::before`/`::after` que desenhavam o
+     tronco/talo foram removidas (redundantes); o layout em grid que posiciona os cartões
+     esquerda/direita foi mantido — o SVG só mede a posição final renderizada.
+  3. **Cartões `lateral` passam a aparecer acima da fileira/empilhado `arvore`** do mesmo pai, não
+     abaixo — "irmãos mais velhos" que respeitam a ordem de exibição entre si. Muda só a ordem de
+     empilhamento vertical dentro do grupo (`.org-children`, que já empilha os dois blocos via
+     `flex-direction:column` desde `RN-ORGANOGRAMA-019`); não muda a regra de quais cartões entram na
+     lista lateral nem a alternância de lado.
+  Aplica-se às duas superfícies afetadas por `RN-ORGANOGRAMA-027` (página pública e pré-visualização
+  do painel), nos mesmos arquivos (`assets/js/organograma.js`, `assets/js/painel.js`,
+  `assets/css/styles.css`). Durante a correção, também foi encontrado e corrigido um bug **anterior
+  a este pedido, introduzido pelo próprio redesenho de `RN-ORGANOGRAMA-025`**: o desenhador de linhas
+  não enxergava mais nenhum cartão em árvore (sem ser `lateral`) porque os filhos em árvore passaram
+  a ficar sempre dentro de um wrapper `.org-children-row` (não mais filhos diretos de
+  `.org-children`), e o desenhador só olhava dentro desse wrapper quando o grupo tinha a classe
+  `has-lateral` — ou seja, nenhum conector de árvore era desenhado para nenhum ramo sem filhos
+  `lateral`. Corrigido generalizando a busca do alvo para sempre `:scope>.org-children-row`. Também
+  corrigido, só na pré-visualização do painel (que usa `zoom:.72` no canvas via
+  `RN-ORGANOGRAMA-025`), um zoom duplicado nas coordenadas dos conectores: como as coordenadas vêm de
+  `getBoundingClientRect()` (já em pixel pós-zoom) e o SVG é descendente do mesmo elemento com
+  `zoom:.72`, o navegador aplicava o fator de zoom **de novo** ao desenhar o SVG, desalinhando as
+  linhas (erro cumulativo, maior quanto mais distante da raiz). Corrigido envolvendo todo o `markup`
+  num `<g transform="scale(1/zoom)">` antes de atribuí-lo ao SVG, cancelando o zoom duplicado. Ver
+  lição equivalente em `docs/Memoria.md`.
 - **RN-ORGANOGRAMA-023** `confirmada`: Redesenho completo do visual e da interação da árvore pública,
   a partir de um modelo de referência fornecido pelo usuário (pasta `modelo/`, 12/12/2026) —
   `assets/js/organograma.js`, `assets/css/styles.css`. Revoga a parte de `RN-ORGANOGRAMA-001`/
@@ -1053,6 +1096,19 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, três ajustes na lista lateral do Organograma
+  (`RN-ORGANOGRAMA-028`, ajusta `RN-ORGANOGRAMA-019`/`027`): (1) corrigido
+  `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` em `assets/js/mock-backend.js` — 4 strings com erro de
+  digitação faziam só 7 dos 11 filhos diretos da Secretaria (`1.1` a `1.11`) nascerem `lateral`;
+  agora os 11 nascem corretamente; (2) a lista lateral ganha seta em SVG no mesmo padrão visual do
+  resto do organograma, em vez do tronco/talo só em CSS sem seta; (3) cartões `lateral` passam a
+  aparecer **acima** da fileira/empilhado `arvore` do mesmo pai, não abaixo. Durante a correção,
+  também corrigido um bug anterior (introduzido pelo redesenho de `RN-ORGANOGRAMA-025`): o
+  desenhador de conectores não desenhava nenhuma linha para ramos em árvore sem filhos `lateral`
+  (buscava o alvo errado depois que os filhos em árvore passaram a ficar sempre dentro de
+  `.org-children-row`); e um zoom duplicado nas coordenadas dos conectores, só na pré-visualização
+  do painel (que usa `zoom:.72`). `assets/js/organograma.js`, `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário (depois de notar que um cartão real marcado "lateral" —
   "Secretaria Executiva" — não aparecia diferente na página pública), o modo de exibição
   `arvore`/`lateral` do cadastro passa a valer **também na página pública**, não só na

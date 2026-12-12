@@ -1856,3 +1856,60 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/css/styles.css`.
   filhos (`organogramaChildren`).
 - **Security Specialist**: n/a — ajuste de CSS/layout client-side, sem novo endpoint nem dado
   sensível envolvido.
+
+## 12/12/2026 — Lista lateral: seta em SVG, ordem acima da árvore e correção de dados (1.1–1.11)
+
+A pedido do usuário, três ajustes na lista lateral do Organograma:
+
+1. **Dados**: todos os 11 filhos diretos da Secretaria (cascata `1.1` a `1.11`) devem nascer
+   `lateral` no seed. Encontrado bug de digitação em `ORGANOGRAMA_LATERAL_SEED_DESCRICOES`
+   (`assets/js/mock-backend.js`) — 4 das 13 strings do allowlist tinham preposição ou plural
+   diferente da `descricao` real do seed, fazendo o `.has()` falhar silenciosamente; só 7 dos 11
+   ficavam `lateral`. Corrigido copiando as strings verbatim do seed.
+2. **Conector com seta**: a lista lateral deixa de usar só um tronco/talo em CSS puro
+   (`::before`/`::after`, sem seta) e passa a usar o mesmo desenhador de conectores em SVG do resto
+   do organograma — tronco central + curva com seta entrando pela lateral de cada cartão (esquerda
+   ou direita, conforme o lado alternado). Regras CSS `::before`/`::after` removidas (redundantes);
+   layout em grid (posição esquerda/direita) mantido.
+3. **Ordem**: cartões `lateral` passam a aparecer **acima** da fileira/empilhado `arvore` do mesmo
+   pai (antes apareciam abaixo) — "irmãos mais velhos" que respeitam a ordem de exibição entre si.
+
+Durante a implementação, dois bugs **pré-existentes** (anteriores a este pedido) foram encontrados
+e corrigidos:
+
+1. **Nenhum conector de árvore era desenhado para ramos sem filhos `lateral`** (a maioria dos 87
+   cartões) — regressão silenciosa do redesenho da pré-visualização (entrada de 12/12/2026 acima):
+   os filhos em árvore passaram a ficar sempre dentro de um wrapper `.org-children-row`, mas o
+   desenhador de linhas só olhava lá dentro quando o grupo tinha a classe `has-lateral`; para os
+   demais grupos, buscava `.org-branch` como filho direto de `.org-children`, que não existia mais.
+   Corrigido generalizando a busca do alvo para sempre `:scope>.org-children-row`.
+2. **Zoom duplicado nas coordenadas dos conectores da pré-visualização** (que usa `zoom:.72` no
+   canvas): como as coordenadas vêm de `getBoundingClientRect()` (já em pixel pós-zoom) e o SVG é
+   descendente do mesmo elemento com `zoom`, o navegador aplicava o fator de zoom de novo ao
+   desenhar o SVG — erro cumulativo, visível sobretudo numa lista lateral longa (11 cartões).
+   Corrigido envolvendo o `markup` do SVG num `<g transform="scale(1/zoom)">`.
+
+`RN-ORGANOGRAMA-028` nova (ajusta `RN-ORGANOGRAMA-019`/`027`). `docs/DESIGN-SYSTEM.md` e
+`docs/Memoria.md` atualizados (duas lições novas: wrapper intermediário quebrando seletor de filho
+direto; `zoom` do CSS duplicando coordenadas de `getBoundingClientRect()` num SVG descendente).
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/organograma.js`, `assets/js/painel.js`,
+`assets/css/styles.css`.
+
+- **Tester** (eu mesmo): Playwright confirmou, na página pública e na pré-visualização do painel:
+  os 11 cartões de `1.1` a `1.11` aparecem na lista lateral, na ordem certa, alternando lado,
+  **acima** da fileira de `1.12`–`1.15`; `pathCount`/`arrowCount` do SVG batem com o esperado (11
+  conectores laterais + 4 da fileira em árvore); trunco e setas visualmente alinhados nas duas
+  superfícies (screenshot). Caso mais profundo (filhos de "Subsecretaria de Políticas e
+  Planejamento Estratégico", 2 cartões `lateral`) também renderiza corretamente. Regressões
+  conferidas: busca por "gabinete" (3 ocorrências), "Recolher" (0 grupos abertos), os três quadros
+  complementares (Autarquia/Fundos/Grupos, sem rolagem horizontal, expansível). Nenhum erro de
+  console/página em nenhum cenário. Arquivos de teste temporários e processo do servidor local
+  removidos ao final.
+- **Validator**: autovalidação — a generalização do desenhador de conectores (`:scope>.org-children-row`
+  sempre, independente de `has-lateral`) simplifica o código em vez de complicar (remove a
+  ramificação condicional anterior) e corrige, sem efeito colateral, todos os ramos em árvore que
+  estavam silenciosamente sem conector. A correção de zoom é isolada (só `organogramaPreviewDrawLines`,
+  só o `<g transform>` final) e não altera nenhuma fórmula de coordenada existente.
+- **Security Specialist**: n/a — ajuste de CSS/layout client-side e correção de dados de
+  demonstração, sem novo endpoint nem dado sensível envolvido.
