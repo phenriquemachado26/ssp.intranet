@@ -137,7 +137,11 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-page{min-height:65vh;padding:48px 0 70px}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{margin-bottom:6px}
-.organograma-heading>p:last-of-type{margin-bottom:0;color:var(--muted)}
+.organograma-info-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 8px 3px 0;padding:0;vertical-align:middle;color:var(--muted);background:none;border:0;border-radius:50%;cursor:pointer}
+.organograma-info-btn svg{width:20px;height:20px}
+.organograma-info-btn:hover,.organograma-info-btn:focus-visible{color:var(--secondary-on-light)}
+.organograma-info-tooltip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:280px;padding:8px 12px;color:white;background:#1a2733;border-radius:8px;font-size:13px;font-weight:500;text-align:left;line-height:1.4;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .15s ease;pointer-events:none;z-index:5}
+.organograma-info-btn:hover .organograma-info-tooltip,.organograma-info-btn:focus-visible .organograma-info-tooltip,.organograma-info-btn.is-open .organograma-info-tooltip{opacity:1;visibility:visible}
 .organograma-search-row{position:fixed;z-index:15;top:96px;left:16px;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 32px));padding:10px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .organograma-search{flex:1;min-width:0;position:relative}
 .organograma-search input{width:100%;height:44px;padding:0 36px 0 42px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 14px center;background-size:16px;border:1px solid var(--line);border-radius:10px}

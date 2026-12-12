@@ -207,7 +207,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   sem olho editorial acima do título) seguidos da árvore de cartões propriamente dita. Revoga o
   texto de espaço reservado original ("O organograma institucional ainda está sendo preparado...").
   A partir de `RN-ORGANOGRAMA-023`, a árvore nasce **recolhida** (só o cartão-raiz visível) em vez
-  de inteira — ver aquela regra para o comportamento de expandir/recolher.
+  de inteira — ver aquela regra para o comportamento de expandir/recolher. **Desde 12/12/2026**, o
+  subtítulo fixo abaixo do título ("Estrutura organizacional da Secretaria de Segurança Pública.")
+  deixa de ficar sempre visível na tela — o texto passa a aparecer só sob demanda, num tooltip
+  anexado a um ícone de informação à frente da palavra "Organograma" (`#organograma-info`), exibido
+  tanto ao passar o mouse (`:hover`/`:focus-visible`) quanto ao clicar (toggle, para dispositivos
+  sem mouse) — clicar fora do ícone fecha o tooltip se estiver aberto por clique.
 - **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
   de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
   para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
@@ -235,7 +240,8 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   `RN-ORGANOGRAMA-023` o cartão inteiro também pode ter um botão de expandir/recolher sobreposto,
   então clicar nele não pode navegar). Cartão sem link não mostra o botão circular. O cartão-raiz
   "SSP" (Secretaria da Segurança Pública) tem como link oficial `https://www.ssp.sp.gov.br/`
-  (preenchido em 12/12/2026).
+  (preenchido em 12/12/2026). O cartão "Ouvidoria da Polícia do Estado de São Paulo" tem como link
+  oficial `https://www.ssp.sp.gov.br/ouvidoria/` (preenchido em 12/12/2026, a pedido do usuário).
 - **RN-ORGANOGRAMA-017** `confirmada`: Um campo de busca no topo da página filtra em tempo real por
   sigla ou descrição (normalizado, ignora acento e caixa, mesmo padrão de `RN-AVISO-018`). Não
   esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
@@ -373,6 +379,10 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   link** do organograma principal (`RN-ORGANOGRAMA-016`): campo `link` opcional, mesma validação de
   URL segura (`safeUrl`: deve começar com `#`, `/`, `http://` ou `https://`), badge "🔗" na lista do
   painel e botão circular de link (ícone de globo com cursor) na página pública quando preenchido.
+  O cartão "Caixa Beneficente da Polícia Militar" (Autarquia) ganhou o link oficial
+  `https://www.cbpm.sp.gov.br/cbpm` a pedido do usuário (preenchido no seed e via upgrade para
+  bancos já existentes, mesmo mecanismo do link da SSP — preenche só quando o campo ainda está
+  vazio, não sobrescreve edição manual).
 - **RN-ORGANOGRAMA-026** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-022` que descrevia os três
   quadros complementares como lista simples (`<ul><li>`). A pedido do usuário (12/12/2026), cada
   quadro passa a usar o **mesmo visual e a mesma regra de interação do organograma público**
@@ -1259,6 +1269,24 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, o cartão "Ouvidoria da Polícia do Estado de São Paulo" (árvore
+  principal) ganhou o link oficial `https://www.ssp.sp.gov.br/ouvidoria/` (ajusta
+  `RN-ORGANOGRAMA-016`), preenchido no seed e via upgrade (`ORGANOGRAMA_LINK_UPGRADES`) para bancos
+  já existentes, mesmo mecanismo do link da SSP. Confirmado via Playwright que o botão de link do
+  cartão abre a URL correta em nova aba. `assets/js/mock-backend.js`.
+- 12/12/2026: a pedido do usuário, o cartão "Caixa Beneficente da Polícia Militar" (quadro
+  Autarquia) ganhou o link oficial `https://www.cbpm.sp.gov.br/cbpm` (ajusta `RN-ORGANOGRAMA-035`),
+  preenchido no seed e via upgrade (`ORGANOGRAMA_QUADROS_LINK_UPGRADES`) para bancos já existentes.
+  Confirmado via Playwright que o botão de link do cartão abre a URL correta em nova aba.
+  `assets/js/mock-backend.js`.
+- 12/12/2026: a pedido do usuário, o subtítulo fixo "Estrutura organizacional da Secretaria de
+  Segurança Pública." foi retirado da tela e passou a aparecer só sob demanda, num tooltip de um
+  ícone de informação colocado à frente da palavra "Organograma" (ajusta `RN-ORGANOGRAMA-001`). O
+  tooltip aparece ao passar o mouse (`:hover`/`:focus-visible`, acessível por teclado) e também ao
+  clicar no ícone (alterna uma classe `is-open`, para telas sem mouse); clicar fora do ícone fecha o
+  tooltip se tiver sido aberto por clique. Confirmado via Playwright: texto some da árvore de
+  acessibilidade/leitura da tela por padrão, aparece ao `hover`, alterna ao clicar e fecha ao clicar
+  fora. `organograma.html`, `assets/css/styles.css`, `assets/js/organograma.js`.
 - 12/12/2026: a pedido do usuário ("o campo de busca devem considerar a busca nos cartões dos
   quadros complementares"), a busca da página pública do Organograma passa a alcançar também os
   cartões da seção Quadros complementares, que até então tinham árvore/estado de expandir-recolher

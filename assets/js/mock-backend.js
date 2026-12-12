@@ -519,7 +519,7 @@
     { key: 'secretaria_da_seguranca', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null, link: 'https://www.ssp.sp.gov.br/' },
     { key: 'secretaria_executiva', sigla: '', descricao: 'Secretaria Executiva', parent: 'secretaria_da_seguranca' },
     { key: 'ouvidoria_da_secretaria', sigla: '', descricao: 'Ouvidoria da Secretaria da Segurança Pública', parent: 'secretaria_da_seguranca' },
-    { key: 'ouvidoria_da_policia', sigla: '', descricao: 'Ouvidoria da Polícia do Estado de São Paulo', parent: 'secretaria_da_seguranca' },
+    { key: 'ouvidoria_da_policia', sigla: '', descricao: 'Ouvidoria da Polícia do Estado de São Paulo', parent: 'secretaria_da_seguranca', link: 'https://www.ssp.sp.gov.br/ouvidoria/' },
     { key: 'unidade_de_gestao', sigla: '', descricao: 'Unidade de Gestão da Integridade', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_tecnica_de', sigla: '', descricao: 'Assessoria Técnica de Gabinete', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_de_inteligencia', sigla: '', descricao: 'Assessoria de Inteligência', parent: 'secretaria_da_seguranca' },
@@ -613,7 +613,7 @@
   // seed inicial, não mais uma lista fixa de validação.
   const DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED = ['Autarquia', 'Fundos', 'Grupos'];
   const DEMO_ORGANOGRAMA_QUADROS_SEED = [
-    { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74' },
+    { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74', link: 'https://www.cbpm.sp.gov.br/cbpm' },
     { categoria: 'Fundos', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública', lei: 'Lei 17219/2019' },
     { categoria: 'Fundos', sigla: 'FISP', descricao: 'Fundo de Incentivo à Segurança Pública', lei: 'Lei 10328/1999' },
     { categoria: 'Grupos', sigla: 'GSPOFP', descricao: 'Grupo Setorial de Planejamento, Orçamento e Finanças Públicas', lei: '' },
@@ -1050,9 +1050,19 @@
     // quando o link ainda está vazio, não sobrescreve edição manual).
     const ORGANOGRAMA_LINK_UPGRADES = {
       'Secretaria da Segurança Pública': 'https://www.ssp.sp.gov.br/',
+      'Ouvidoria da Polícia do Estado de São Paulo': 'https://www.ssp.sp.gov.br/ouvidoria/',
     };
     db.organograma_items.forEach((i) => {
       const link = ORGANOGRAMA_LINK_UPGRADES[i.descricao];
+      if (link && !i.link) i.link = link;
+    });
+    // Upgrade: link oficial da Caixa Beneficente da Polícia Militar, aplicado também a bancos já
+    // semeados (preenche só quando o link ainda está vazio, não sobrescreve edição manual).
+    const ORGANOGRAMA_QUADROS_LINK_UPGRADES = {
+      'Caixa Beneficente da Polícia Militar': 'https://www.cbpm.sp.gov.br/cbpm',
+    };
+    db.organograma_quadros.forEach((i) => {
+      const link = ORGANOGRAMA_QUADROS_LINK_UPGRADES[i.descricao];
       if (link && !i.link) i.link = link;
     });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);

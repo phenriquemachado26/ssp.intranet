@@ -287,6 +287,18 @@ correspondente, não ao final da lista.
   genérico), reaproveitando o mesmo sistema de `<path>` com `stroke:currentColor;fill:none` dos
   demais ícones do Organograma (`ORGANOGRAMA_ICONS`).
 
+## Ícone de informação com tooltip ao lado de um título
+
+- Para texto explicativo que não precisa ficar sempre visível (ex.: subtítulo de uma página),
+  prefira um ícone de informação (círculo com "i", `stroke:currentColor;fill:none`) ao lado do
+  título, com o texto completo num tooltip (`role="tooltip"`), em vez de um parágrafo fixo abaixo do
+  título. Padrão de interação: `:hover`/`:focus-visible` (CSS puro, mouse e teclado) **e** clique
+  (classe `.is-open` alternada via JS, para telas sem mouse) — um clique fora do botão fecha o
+  tooltip se tiver sido aberto por clique. Tooltip em `position:absolute` ancorado no próprio botão
+  (`position:relative`), oculto por padrão com `opacity:0;visibility:hidden` (não `display:none`,
+  para permitir transição e não quebrar leitura por teclado/clique). Ver `#organograma-info` em
+  `organograma.html`.
+
 ## Busca flutuante (página pública do Organograma)
 
 - Campo de busca + botão de ação (ex.: "Recolher") podem flutuar fixos no canto superior esquerdo

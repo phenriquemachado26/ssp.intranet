@@ -2231,3 +2231,33 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/j
   superfície de entrada do usuário além do já existente: o campo `link` do quadro usa a mesma
   validação de URL segura já em produção; a busca e o tronco de conectores são puramente
   client-side, sem leitura/escrita de dado novo; o ajuste de CSS não tem implicação de segurança.
+
+## 12/12/2026 — Ícone de informação no título do Organograma; links da CBPM e da Ouvidoria da Polícia
+
+A pedido do usuário, três ajustes no Organograma: (1) o subtítulo fixo "Estrutura organizacional da
+Secretaria de Segurança Pública." foi retirado da tela e passou a aparecer só sob demanda, num
+tooltip de um ícone de informação à frente da palavra "Organograma" (ajusta `RN-ORGANOGRAMA-001`),
+exibido ao passar o mouse ou ao clicar; (2) cartão "Caixa Beneficente da Polícia Militar" (quadro
+Autarquia) ganhou o link oficial `https://www.cbpm.sp.gov.br/cbpm` (ajusta `RN-ORGANOGRAMA-035`);
+(3) cartão "Ouvidoria da Polícia do Estado de São Paulo" (árvore principal) ganhou o link oficial
+`https://www.ssp.sp.gov.br/ouvidoria/` (ajusta `RN-ORGANOGRAMA-016`).
+
+Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `assets/js/organograma.js`,
+`assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos dois arquivos JS alterados. Testado via
+  Playwright: (1) tooltip do ícone de informação confirmado **oculto por padrão**
+  (`visibility:hidden`), **visível ao passar o mouse**, **alternando (abre/fecha) ao clicar** no
+  ícone, e **fechando ao clicar fora** dele; parágrafo antigo confirmado ausente do texto do
+  cabeçalho; (2) link da CBPM confirmado no cartão correto (`href` e `target="_blank"` corretos); (3)
+  link da Ouvidoria da Polícia confirmado no cartão correto da árvore principal (`href` e
+  `target="_blank"` corretos). Nenhum erro de console em nenhum cenário. Arquivos de teste
+  temporários e servidor local de verificação removidos ao final.
+- **Validator**: autovalidação — o ícone de informação reaproveita o mesmo sistema de ícones SVG
+  (`stroke:currentColor;fill:none`) já usado no Organograma, sem introduzir uma nova biblioteca ou
+  padrão visual; os dois links seguem exatamente o mesmo mecanismo de seed + upgrade
+  (`*_LINK_UPGRADES`, preenche só quando o campo ainda está vazio) já aprovado para o link da SSP e
+  o da CBPM anterior — sem risco de sobrescrever edição manual do usuário em bancos já semeados.
+- **Security Specialist**: sem achados críticos ou altos. Os dois links são URLs institucionais
+  públicas fixas no código (sem entrada de usuário envolvida); o ícone de informação é
+  puramente apresentacional (sem novo endpoint, sem novo dado persistido).

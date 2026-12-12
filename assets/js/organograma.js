@@ -230,6 +230,15 @@ function applyOrganogramaSearch(term,skipReopen){
   if(hint) hint.hidden=organogramaSearchActive||!organogramaBranchIdsWithChildren().length;
 }
 
+document.querySelector('#organograma-info').onclick=e=>{
+  e.stopPropagation();
+  document.querySelector('#organograma-info').classList.toggle('is-open');
+};
+document.addEventListener('click',e=>{
+  const btn=document.querySelector('#organograma-info');
+  if(btn.classList.contains('is-open')&&!btn.contains(e.target)) btn.classList.remove('is-open');
+});
+
 document.querySelector('#organograma-search').oninput=e=>{document.querySelector('#organograma-search-clear').hidden=!e.target.value;applyOrganogramaSearch(e.target.value)};
 document.querySelector('#organograma-search-clear').onclick=()=>{
   const input=document.querySelector('#organograma-search');
