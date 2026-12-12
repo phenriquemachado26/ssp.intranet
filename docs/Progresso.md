@@ -2327,11 +2327,11 @@ Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `assets/js/orga
   visuais/client-side (CSS e cálculo de coordenadas SVG), sem leitura/escrita de dado novo, sem nova
   superfície de entrada do usuário e sem implicação de autenticação/autorização.
 
-## 12/12/2026 — Reordenado cabeçalho da home; novo item "Resoluções/Contrato" (página pendente)
+## 12/12/2026 — Reordenado cabeçalho da home; novo item "Resoluções/ Convênios" (página pendente)
 
 A pedido do usuário, a ordem do cabeçalho da página inicial mudou para "Organograma, Resoluções/
 Contrato, acessos rápidos, Avisos" (antes: "acessos rápidos, Avisos, Organograma") — ajusta
-`RN-PORTAL-001`. Também incluído um novo item "Resoluções/Contrato" logo após "Organograma"
+`RN-PORTAL-001`. Também incluído um novo item "Resoluções/ Convênios" logo após "Organograma"
 (`RN-PORTAL-016` nova, status `a definir`): antes de implementar, perguntei ao usuário se o destino
 deveria ser uma página nova (como Avisos/Organograma), um link estático, ou um placeholder sem
 destino — respondeu "nova página própria", mas em seguida esclareceu que a página **será criada
@@ -2341,7 +2341,7 @@ no futuro**, não nesta tarefa. Por ora o item só aparece no cabeçalho, aponta
 Arquivos alterados: `index.html`, `docs/REGRAS-DE-NEGOCIO.md`.
 
 - **Tester** (eu mesmo): testado via Playwright — ordem renderizada no DOM do `#main-nav` conferida
-  item a item contra a ordem pedida (Organograma → Resoluções/Contrato → acessos rápidos →
+  item a item contra a ordem pedida (Organograma → Resoluções/ Convênios → acessos rápidos →
   quick-access-anchor → Avisos → Adm), com os acessos rápidos carregando corretamente na nova
   posição (inserção via `insertAdjacentHTML` continua relativa ao mesmo elemento-âncora, que só
   mudou de lugar no HTML); nenhum erro de console. Não testado: navegação real para
