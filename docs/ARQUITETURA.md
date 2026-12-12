@@ -17,14 +17,16 @@ para o modelo de sessão e suas limitações de segurança.
 - `admin.html`: autenticação e criação de solicitação de acesso.
 - `painel.html`: visão geral e módulo Cadastro de Usuários.
 - `avisos.html`: lista pública de todos os avisos ativos.
-- `organograma.html`: organograma institucional público, árvore de cartões em largura inteira
-  (`assets/js/organograma.js`) a partir dos mesmos dados montados no painel (`#organograma-view`).
+- `organograma.html`: organograma institucional público, árvore de cartões em pílula com selo de
+  ícone e conectores SVG, em largura inteira, recolhida por padrão com expandir/recolher em cascata
+  (`assets/js/organograma.js`, `RN-ORGANOGRAMA-023`) — desenho próprio, não mais o mesmo da
+  pré-visualização do painel (`#organograma-view`); os dados vêm da mesma `GET /api/organograma`.
 
 ## Persistência e segurança
 
 - `localStorage["sspIntranetDb"]`: usuários, solicitações, perfis visuais, `change_control`,
-  `pending_changes`, `menu_items`, `notices`, `organograma_items` — mesmo modelo de dados do antigo
-  SQLite, agora em JSON.
+  `pending_changes`, `menu_items`, `notices`, `organograma_items`, `organograma_quadros` — mesmo
+  modelo de dados do antigo SQLite, agora em JSON.
 - `localStorage["sspIntranetSession"]`: sessão ativa (token conceitual embutido no próprio objeto,
   já que não há servidor para emitir cookie), expira em oito horas.
 - Tanto a reordenação por arraste quanto a edição manual da ordem de um item (menu e avisos)
@@ -96,6 +98,13 @@ demonstração" em `admin.html` limpa tudo e reaplica a semente inicial.
 
 ## Histórico
 
+- 12/12/2026: página pública do organograma (`organograma.html`) ganhou desenho e conectores
+  próprios (cartão-pílula, selo de ícone, SVG), recolhida por padrão com expandir/recolher em
+  cascata — deixou de reaproveitar o layout CSS da pré-visualização do painel
+  (`#organograma-view`). `organograma_items` foi substituído por completo pela estrutura
+  institucional real da SSP-SP (87 cartões), com nova entidade `organograma_quadros` (Autarquia/
+  Fundos/Grupos, fora da árvore) e novo endpoint `GET /api/organograma-quadros`. Ver
+  `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-021..023`) e `docs/API.md`.
 - 11/12/2026: `organograma.html` deixou de ser espaço reservado — passou a renderizar o organograma
   institucional completo (árvore de cartões em largura inteira, reaproveitando o layout CSS da
   pré-visualização do painel), com `assets/js/organograma.js` reescrito para buscar

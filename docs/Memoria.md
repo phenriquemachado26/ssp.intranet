@@ -359,6 +359,38 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   de novo com os dois pacotes juntos (`npm install --no-save --no-package-lock playwright jsdom`).
   Lição: neste repositório sem `package.json`, sempre listar **todos** os pacotes de depuração que
   precisam continuar instalados no mesmo comando `npm install`, nunca instalar um de cada vez.
+- **12/12/2026 — `overflow-x:auto` sem `overflow-y` definido faz o eixo vertical virar `auto`
+  também (CSS spec), transformando o contêiner num segundo scroll container inesperado.** Em
+  `.organograma-tree-wrap{overflow-x:auto}` (sem `overflow-y`), a especificação do CSS diz que se um
+  eixo é `visible` e o outro não, o eixo `visible` é recomputado para `auto` — então o wrap virou,
+  sem intenção, um contêiner que também captura overflow vertical, e não só horizontal. Isso só
+  importa na prática se algo depender de o documento inteiro crescer com o conteúdo (ex.: um
+  screenshot `fullPage` do Playwright, que mede a altura do `<html>`, não a de contêineres internos
+  com scroll próprio) — conteúdo "existe" e está corretamente posicionado, só não aparece na captura
+  porque ficou dentro de uma área com scroll interno. Ao depurar "onde sumiu o conteúdo" num
+  contêiner com overflow, sempre conferir `getComputedStyle(el).overflowY`, não só o que foi
+  escrito no CSS.
+- **12/12/2026 — árvore de organograma horizontal fica exponencialmente larga sem um ponto de corte
+  por profundidade.** Um layout onde cada nível de filhos é uma fileira horizontal
+  (`.org-children{display:flex}`) funciona bem para 2–3 níveis, mas com dados reais de 6 níveis e
+  até 15 irmãos no mesmo grupo, a largura de um ramo plenamente expandido soma a largura de **todo**
+  o subárvore, nível a nível — um único ramo bem recursivo (ex.: uma subsecretaria com 7
+  diretorias, cada uma com coordenadorias e divisões) pode sozinho passar de 2000px de largura.
+  Resolvido replicando a técnica do modelo de referência do usuário: a partir do 3º nível de
+  aninhamento (`.org-children .org-children .org-children{flex-direction:column}`), os irmãos
+  passam a empilhar verticalmente em vez de ficar lado a lado — o algoritmo de desenho de conector
+  (SVG) já precisa detectar esse modo (`getComputedStyle(group).flexDirection==='column'`) para
+  desenhar a linha certa, então os dois (CSS e JS) têm que mudar de modo juntos.
+- **12/12/2026 — centralizar no elemento-raiz dentro da própria função de render dispara a cada
+  re-render, não só na carga inicial.** Ao reaproveitar uma função `renderArvore()` única tanto para
+  o primeiro carregamento quanto para toda atualização de estado (expandir/recolher um cartão,
+  busca), um `scrollIntoView` no cartão-raiz escrito direto no corpo da função roda de novo a cada
+  clique em qualquer `+`/`−` da árvore inteira — a tela "pula" de volta à raiz a cada interação,
+  mascarando o próprio resultado do clique. Só percebido testando cliques sequenciais com
+  Playwright (screenshot único não revela o salto). Corrigido com uma flag de módulo
+  (`organogramaInitialCenterDone`) que só deixa o `scrollIntoView` disparar uma vez. Qualquer
+  "centralizar ao abrir" feito dentro de uma função de render compartilhada precisa desse tipo de
+  guarda.
 - **12/12/2026 — `<dialog>` reutilizado entre aberturas mantém `scrollTop` da vez anterior.** Ao
   dar a todo `dialog{max-height:90vh;overflow:auto}` (para pop-ups mais altos que a tela, como o do
   Organograma, não estourarem a viewport), um efeito colateral apareceu: como cada pop-up é o

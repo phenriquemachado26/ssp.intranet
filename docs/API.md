@@ -32,6 +32,11 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   `/api/menu`). `color` é um hex da paleta fixa `ORGANOGRAMA_COLORS` (15 valores). `layout` é
   `"arvore"` ou `"lateral"` (ver `RN-ORGANOGRAMA-018`). Consumida tanto pelo painel quanto pela
   página pública (`organograma.html`, `RN-ORGANOGRAMA-001`).
+- `GET /api/organograma-quadros` → `200 {items}` — quadros complementares "Autarquia"/"Fundos"/
+  "Grupos" (`{id, categoria, sigla, descricao, lei, display_order, created_at}`), fora da árvore
+  principal (`RN-ORGANOGRAMA-022`). Mesmo padrão de leitura pública sem autenticação de
+  `/api/organograma`. Somente leitura — sem `POST`/`PUT`/`DELETE` ainda (conteúdo só editável
+  alterando o seed em `assets/js/mock-backend.js`).
 - `POST /api/access-requests` — `{name, cpf, email, unit}` → `201 {message}` ou `400 {error}`.
 
 ## Administrativo (requer sessão)

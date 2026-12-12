@@ -471,12 +471,15 @@
     if (d === 'Secretaria Executiva') return ORGANOGRAMA_COLORS[1].value;
     if (d === 'Consultoria Jurídica') return ORGANOGRAMA_COLORS[2].value;
     if (d === 'Chefia de Gabinete') return ORGANOGRAMA_COLORS[6].value;
+    if (d === 'Unidade de Gestão da Integridade') return ORGANOGRAMA_COLORS[3].value;
+    if (/^Ouvidoria/.test(d)) return ORGANOGRAMA_COLORS[12].value;
+    if (/^Centro Integrado/.test(d)) return ORGANOGRAMA_COLORS[14].value;
     if (/^Assessoria/.test(d)) return ORGANOGRAMA_COLORS[5].value;
     if (/^Subsecretaria/.test(d)) return ORGANOGRAMA_COLORS[7].value;
     if (/^Diretoria/.test(d)) return ORGANOGRAMA_COLORS[8].value;
     if (/^Coordenadoria/.test(d)) return ORGANOGRAMA_COLORS[9].value;
     if (/^Divisão/.test(d)) return ORGANOGRAMA_COLORS[10].value;
-    if (/^Serviço/.test(d)) return ORGANOGRAMA_COLORS[11].value;
+    if (/^Serviços?/.test(d)) return ORGANOGRAMA_COLORS[11].value;
     return ORGANOGRAMA_DEFAULT_COLOR;
   }
   // A pedido do usuário, estes cartões (todos sem filhos) nascem no seed com modo de exibição
@@ -499,127 +502,127 @@
     'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico',
     'Divisão de Apoio Administrativo',
   ]);
+  // Estrutura institucional real da SSP, transcrita pelo usuário a partir do organograma oficial
+  // (87 cartões, 6 níveis, 15 unidades diretamente ligadas à Secretaria) e substituindo por completo
+  // a transcrição provisória anterior (ver ORGANOGRAMA_STRUCTURE_VERSION/upgrade abaixo). Sigla usada
+  // apenas quando informada pelo usuário; os demais cartões ficam sem sigla (exibidos pelo nome
+  // completo) — nenhuma sigla ou link foi inventada aqui. ⚠ pendência registrada pelo usuário: o
+  // vínculo entre "Diretoria de Gestão de Informações e Projetos" e o par de coordenadorias abaixo
+  // dela veio de uma interrupção de linha na imagem original, inferido pela posição/traço comum —
+  // ver RN-ORGANOGRAMA-021 em docs/REGRAS-DE-NEGOCIO.md.
   const DEMO_ORGANOGRAMA_SEED = [
-    { key: 'ssp', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
+    { key: 'secretaria_da_seguranca', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
+    { key: 'secretaria_executiva', sigla: '', descricao: 'Secretaria Executiva', parent: 'secretaria_da_seguranca' },
+    { key: 'ouvidoria_da_secretaria', sigla: '', descricao: 'Ouvidoria da Secretaria da Segurança Pública', parent: 'secretaria_da_seguranca' },
+    { key: 'ouvidoria_da_policia', sigla: '', descricao: 'Ouvidoria da Polícia do Estado de São Paulo', parent: 'secretaria_da_seguranca' },
+    { key: 'unidade_de_gestao', sigla: '', descricao: 'Unidade de Gestão da Integridade', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_tecnica_de', sigla: '', descricao: 'Assessoria Técnica de Gabinete', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_de_inteligencia', sigla: '', descricao: 'Assessoria de Inteligência', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_de_estudo', sigla: '', descricao: 'Assessoria de Estudo e Pesquisa em Segurança Pública', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_de_direitos', sigla: '', descricao: 'Assessoria de Direitos Humanos', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_de_relacoes', sigla: '', descricao: 'Assessoria de Relações Internacionais', parent: 'secretaria_da_seguranca' },
+    { key: 'centro_integrado_de', sigla: 'CICC', descricao: 'Centro Integrado de Comando e Controle', parent: 'secretaria_da_seguranca' },
+    { key: 'centro_integrado_de2', sigla: 'CIISP-SP', descricao: 'Centro Integrado de Inteligência de Segurança Pública do Estado de São Paulo', parent: 'secretaria_da_seguranca' },
+    { key: 'chefia_de_gabinete', sigla: '', descricao: 'Chefia de Gabinete', parent: 'secretaria_da_seguranca' },
+    { key: 'consultoria_juridica', sigla: '', descricao: 'Consultoria Jurídica', parent: 'chefia_de_gabinete' },
+    { key: 'divisao_de_comunicacao', sigla: '', descricao: 'Divisão de Comunicação', parent: 'chefia_de_gabinete' },
+    { key: 'divisao_do_museu', sigla: '', descricao: 'Divisão do Museu da Polícia Militar', parent: 'chefia_de_gabinete' },
+    { key: 'subsecretaria_de_gestao', sigla: '', descricao: 'Subsecretaria de Gestão Corporativa', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_adjunta_da', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Gestão Corporativa', parent: 'subsecretaria_de_gestao' },
+    { key: 'divisao_de_apoio', sigla: '', descricao: 'Divisão de Apoio Administrativo, Protocolo e Expediente do Gabinete do Secretário', parent: 'subsecretaria_de_gestao' },
+    { key: 'diretoria_de_administracao', sigla: '', descricao: 'Diretoria de Administração', parent: 'subsecretaria_de_gestao' },
+    { key: 'coordenadoria_de_gestao', sigla: '', descricao: 'Coordenadoria de Gestão de Finanças', parent: 'diretoria_de_administracao' },
+    { key: 'divisao_de_orcamento', sigla: '', descricao: 'Divisão de Orçamento e Finanças', parent: 'coordenadoria_de_gestao' },
+    { key: 'servico_de_orcamento', sigla: '', descricao: 'Serviço de Orçamento', parent: 'divisao_de_orcamento' },
+    { key: 'servico_de_financas', sigla: '', descricao: 'Serviço de Finanças', parent: 'divisao_de_orcamento' },
+    { key: 'servico_de_pagamento', sigla: '', descricao: 'Serviço de Pagamento de Indenizações', parent: 'divisao_de_orcamento' },
+    { key: 'divisao_de_contratos', sigla: '', descricao: 'Divisão de Contratos', parent: 'coordenadoria_de_gestao' },
+    { key: 'servico_de_contratos', sigla: '', descricao: 'Serviço de Contratos', parent: 'divisao_de_contratos' },
+    { key: 'servico_de_sancionatorios', sigla: '', descricao: 'Serviço de Sancionatórios', parent: 'divisao_de_contratos' },
+    { key: 'servico_de_relacionamento', sigla: '', descricao: 'Serviço de Relacionamento com Órgãos de Controle', parent: 'divisao_de_contratos' },
+    { key: 'divisao_de_licitacoes', sigla: '', descricao: 'Divisão de Licitações', parent: 'coordenadoria_de_gestao' },
+    { key: 'servico_de_licitacoes', sigla: '', descricao: 'Serviço de Licitações', parent: 'divisao_de_licitacoes' },
+    { key: 'servico_de_compras', sigla: '', descricao: 'Serviço de Compras', parent: 'divisao_de_licitacoes' },
+    { key: 'servico_de_controle', sigla: '', descricao: 'Serviço de Controle de Contratos', parent: 'divisao_de_licitacoes' },
+    { key: 'coordenadoria_de_gestao2', sigla: '', descricao: 'Coordenadoria de Gestão Patrimonial', parent: 'diretoria_de_administracao' },
+    { key: 'divisao_de_administracao', sigla: '', descricao: 'Divisão de Administração Patrimonial', parent: 'coordenadoria_de_gestao2' },
+    { key: 'servico_de_apoio', sigla: '', descricao: 'Serviço de Apoio Logístico', parent: 'divisao_de_administracao' },
+    { key: 'servico_de_infraestrutura', sigla: '', descricao: 'Serviço de Infraestrutura e Patrimônio', parent: 'divisao_de_administracao' },
+    { key: 'servico_de_engenharia', sigla: '', descricao: 'Serviço de Engenharia', parent: 'divisao_de_administracao' },
+    { key: 'divisao_de_transportes', sigla: '', descricao: 'Divisão de Transportes', parent: 'coordenadoria_de_gestao2' },
+    { key: 'divisao_de_tecnologia', sigla: '', descricao: 'Divisão de Tecnologia da Informação', parent: 'coordenadoria_de_gestao2' },
+    { key: 'servicos_de_contratos', sigla: '', descricao: 'Serviços de Contratos de Tecnologia da Informação', parent: 'divisao_de_tecnologia' },
+    { key: 'servico_de_suporte', sigla: '', descricao: 'Serviço de Suporte e Gestão em Tecnologia da Informação', parent: 'divisao_de_tecnologia' },
+    { key: 'diretoria_de_recursos', sigla: '', descricao: 'Diretoria de Recursos Humanos', parent: 'subsecretaria_de_gestao' },
+    { key: 'coordenadoria_de_gestao3', sigla: '', descricao: 'Coordenadoria de Gestão de Pessoas', parent: 'diretoria_de_recursos' },
+    { key: 'divisao_de_indenizacoes', sigla: '', descricao: 'Divisão de Indenizações', parent: 'coordenadoria_de_gestao3' },
+    { key: 'servico_de_apoio2', sigla: '', descricao: 'Serviço de Apoio ao CCI', parent: 'coordenadoria_de_gestao3' },
+    { key: 'coordenadoria_de_gestao4', sigla: '', descricao: 'Coordenadoria de Gestão Funcional', parent: 'diretoria_de_recursos' },
+    { key: 'divisao_de_cadastro', sigla: '', descricao: 'Divisão de Cadastro', parent: 'coordenadoria_de_gestao4' },
+    { key: 'diretoria_de_relacoes', sigla: '', descricao: 'Diretoria de Relações Governamentais e Parlamentares', parent: 'subsecretaria_de_gestao' },
+    { key: 'coordenadoria_tecnico_parlamentar', sigla: '', descricao: 'Coordenadoria Técnico Parlamentar', parent: 'diretoria_de_relacoes' },
+    { key: 'coordenadoria_de_relacoes', sigla: '', descricao: 'Coordenadoria de Relações Governamentais', parent: 'diretoria_de_relacoes' },
+    { key: 'diretoria_tecnico_policial', sigla: '', descricao: 'Diretoria Técnico Policial', parent: 'subsecretaria_de_gestao' },
+    { key: 'coordenadoria_de_gestao5', sigla: '', descricao: 'Coordenadoria de Gestão Técnico-administrativa e Demandas – Municipais e Parlamentares', parent: 'diretoria_tecnico_policial' },
+    { key: 'divisao_de_demandas', sigla: '', descricao: 'Divisão de Demandas Parlamentares', parent: 'coordenadoria_de_gestao5' },
+    { key: 'coordenadoria_dos_colegiados', sigla: '', descricao: 'Coordenadoria dos Colegiados Policiais', parent: 'diretoria_tecnico_policial' },
+    { key: 'coordenadoria_de_planejamento', sigla: '', descricao: 'Coordenadoria de Planejamento, Orçamento e Finanças Públicas', parent: 'subsecretaria_de_gestao' },
+    { key: 'divisao_de_gestao', sigla: '', descricao: 'Divisão de Gestão de Recursos Federais', parent: 'coordenadoria_de_planejamento' },
+    { key: 'servico_de_transferencia', sigla: '', descricao: 'Serviço de Transferência Fundo a Fundo', parent: 'divisao_de_gestao' },
+    { key: 'servico_de_convenios', sigla: '', descricao: 'Serviço de Convênios e Transferências Federais', parent: 'divisao_de_gestao' },
+    { key: 'servico_de_apoio3', sigla: '', descricao: 'Serviço de Apoio de Engenharia e Arquitetura', parent: 'divisao_de_gestao' },
+    { key: 'divisao_de_gestao2', sigla: '', descricao: 'Divisão de Gestão de Recursos Próprios Estaduais', parent: 'coordenadoria_de_planejamento' },
+    { key: 'servico_de_recuperacao', sigla: '', descricao: 'Serviço de Recuperação de Ativos', parent: 'divisao_de_gestao2' },
+    { key: 'servico_de_avaliacao', sigla: '', descricao: 'Serviço de Avaliação e Alienação de Bens', parent: 'divisao_de_gestao2' },
+    { key: 'diretoria_dos_conselhos', sigla: '', descricao: 'Diretoria dos Conselhos Comunitários de Segurança', parent: 'secretaria_da_seguranca' },
+    { key: 'coordenadoria_de_gestao6', sigla: '', descricao: 'Coordenadoria de Gestão dos Conselhos Comunitários de Segurança Regionais', parent: 'diretoria_dos_conselhos' },
+    { key: 'coordenadoria_de_politicas', sigla: '', descricao: 'Coordenadoria de Políticas de Segurança Comunitária para Minorias', parent: 'diretoria_dos_conselhos' },
+    { key: 'subsecretaria_de_politicas', sigla: '', descricao: 'Subsecretaria de Políticas e Planejamento Estratégico', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_adjunta_da2', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'subsecretaria_de_politicas' },
+    { key: 'divisao_de_apoio2', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'subsecretaria_de_politicas' },
+    { key: 'diretoria_de_consolidacao', sigla: '', descricao: 'Diretoria de Consolidação de Dados Estatísticos', parent: 'subsecretaria_de_politicas' },
+    { key: 'coordenadoria_de_consolidacao', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'diretoria_de_consolidacao' },
+    { key: 'divisao_de_fusao', sigla: '', descricao: 'Divisão de Fusão de Dados do Programa Muralha Paulista', parent: 'coordenadoria_de_consolidacao' },
+    { key: 'coordenadoria_de_divulgacao', sigla: '', descricao: 'Coordenadoria de Divulgação de Transparência de Dados', parent: 'diretoria_de_consolidacao' },
+    { key: 'coordenadoria_de_monitoramento', sigla: '', descricao: 'Coordenadoria de Monitoramento e Avaliação de Políticas', parent: 'diretoria_de_consolidacao' },
+    { key: 'divisao_de_gestao3', sigla: '', descricao: 'Divisão de Gestão da Bonificação por Resultados', parent: 'coordenadoria_de_monitoramento' },
+    { key: 'diretoria_de_gestao', sigla: '', descricao: 'Diretoria de Gestão de Informações e Projetos', parent: 'subsecretaria_de_politicas' },
+    { key: 'coordenadoria_de_gestao7', sigla: '', descricao: 'Coordenadoria de Gestão de Projetos e Processos', parent: 'diretoria_de_gestao' },
+    { key: 'divisao_de_projetos', sigla: '', descricao: 'Divisão de Projetos', parent: 'coordenadoria_de_gestao7' },
+    { key: 'divisao_de_processos', sigla: '', descricao: 'Divisão de Processos', parent: 'coordenadoria_de_gestao7' },
+    { key: 'coordenadoria_de_gestao8', sigla: '', descricao: 'Coordenadoria de Gestão da Informação', parent: 'diretoria_de_gestao' },
+    { key: 'divisao_de_infraestrutura', sigla: '', descricao: 'Divisão de Infraestrutura e Operações de Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
+    { key: 'divisao_de_estrategia', sigla: '', descricao: 'Divisão de Estratégia e Inovação em Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
+    { key: 'diretoria_de_formulacao', sigla: '', descricao: 'Diretoria de Formulação e Implementação de Políticas de Segurança Pública', parent: 'subsecretaria_de_politicas' },
+    { key: 'servico_de_apoio4', sigla: '', descricao: 'Serviço de Apoio Administrativo', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_identificacao', sigla: '', descricao: 'Coordenadoria de Identificação e Análise de Problemas Criminais', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_formulacao', sigla: '', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_implementacao', sigla: '', descricao: 'Coordenadoria de Implementação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
+  ];
 
-    { key: 'ouv_ssp', sigla: '', descricao: 'Ouvidoria da Secretaria de Segurança Pública', parent: 'ssp' },
-    { key: 'se', sigla: '', descricao: 'Secretaria Executiva', parent: 'ssp' },
-    { key: 'ugi', sigla: '', descricao: 'Unidade de Gestão da Integridade', parent: 'ssp' },
-    { key: 'ouv_pesp', sigla: '', descricao: 'Ouvidoria de Polícia do Estado de São Paulo', parent: 'ssp' },
-    { key: 'ai', sigla: '', descricao: 'Assessoria de Inteligência', parent: 'ssp' },
-    { key: 'atg', sigla: '', descricao: 'Assessoria Técnica de Gabinete', parent: 'ssp' },
-    { key: 'adh', sigla: '', descricao: 'Assessoria de Direitos Humanos', parent: 'ssp' },
-    { key: 'aepsp', sigla: '', descricao: 'Assessoria de Estudos e Pesquisa em Segurança Pública', parent: 'ssp' },
-    { key: 'cicc', sigla: 'CICC', descricao: 'Centro Integrado de Comando e Controle', parent: 'ssp' },
-    { key: 'ari', sigla: '', descricao: 'Assessoria de Relações Internacionais', parent: 'ssp' },
-    { key: 'cisp_sp', sigla: 'CISP-SP', descricao: 'Centro Integrado de Inteligência da Segurança Pública do Estado de São Paulo', parent: 'ssp' },
-
-    { key: 'cg', sigla: '', descricao: 'Chefia de Gabinete', parent: 'ssp' },
-    { key: 'sgc', sigla: '', descricao: 'Subsecretaria de Gestão Corporativa', parent: 'ssp' },
-    { key: 'scss', sigla: '', descricao: 'Subsecretaria de Comunicação Social e Segurança', parent: 'ssp' },
-    { key: 'sppe', sigla: '', descricao: 'Subsecretaria de Políticas e Planejamento Estratégico', parent: 'ssp' },
-
-    { key: 'cj', sigla: '', descricao: 'Consultoria Jurídica', parent: 'cg' },
-    { key: 'dc', sigla: '', descricao: 'Divisão de Comunicação', parent: 'cg' },
-    { key: 'dmpm', sigla: '', descricao: 'Divisão do Museu da Polícia Militar', parent: 'cg' },
-
-    { key: 'aasgc', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Gestão Corporativa', parent: 'sgc' },
-    { key: 'daape', sigla: '', descricao: 'Divisão de Apoio Administrativo, Protocolo e Expediente do Gabinete do Secretário', parent: 'sgc' },
-    { key: 'da', sigla: '', descricao: 'Diretoria de Administração', parent: 'sgc' },
-    { key: 'drh', sigla: '', descricao: 'Diretoria de Recursos Humanos', parent: 'sgc' },
-    { key: 'cagp', sigla: '', descricao: 'Coordenadoria de Ações Governamentais e Parlamentares', parent: 'sgc' },
-    { key: 'dtp', sigla: '', descricao: 'Diretoria Técnica de Políticas', parent: 'sgc' },
-    { key: 'cpofp', sigla: '', descricao: 'Coordenadoria de Planejamento, Orçamento e Finanças Públicas', parent: 'sgc' },
-
-    { key: 'cgf', sigla: '', descricao: 'Coordenadoria de Gestão de Finanças', parent: 'da' },
-    { key: 'cgp', sigla: '', descricao: 'Coordenadoria de Gestão Patrimonial', parent: 'da' },
-
-    { key: 'dof', sigla: '', descricao: 'Divisão de Orçamento e Finanças', parent: 'cgf' },
-    { key: 'dcontratos', sigla: '', descricao: 'Divisão de Contratos', parent: 'cgf' },
-    { key: 'dlicitacoes', sigla: '', descricao: 'Divisão de Licitações', parent: 'cgf' },
-
-    { key: 'so', sigla: '', descricao: 'Serviço de Orçamento', parent: 'dof' },
-    { key: 'sf', sigla: '', descricao: 'Serviço de Finanças', parent: 'dof' },
-    { key: 'spi', sigla: '', descricao: 'Serviço de Pagamento de Indenizações', parent: 'dof' },
-
-    { key: 'sc', sigla: '', descricao: 'Serviço de Contratos', parent: 'dcontratos' },
-    { key: 'ssanc', sigla: '', descricao: 'Serviço de Sancionatórios', parent: 'dcontratos' },
-    { key: 'sacoc', sigla: '', descricao: 'Serviço de Acompanhamento com Órgãos de Controle', parent: 'dcontratos' },
-
-    { key: 'slicit', sigla: '', descricao: 'Serviço de Licitações', parent: 'dlicitacoes' },
-    { key: 'scompras', sigla: '', descricao: 'Serviço de Compras', parent: 'dlicitacoes' },
-    { key: 'scontr_contratos', sigla: '', descricao: 'Serviço de Controle de Contratos', parent: 'dlicitacoes' },
-
-    { key: 'dap', sigla: '', descricao: 'Divisão de Administração Patrimonial', parent: 'cgp' },
-    { key: 'dt', sigla: '', descricao: 'Divisão de Transportes', parent: 'cgp' },
-    { key: 'dti', sigla: '', descricao: 'Divisão de Tecnologia da Informação', parent: 'cgp' },
-
-    { key: 'sal', sigla: '', descricao: 'Serviço de Apoio Logístico', parent: 'dap' },
-    { key: 'sip', sigla: '', descricao: 'Serviço de Infraestrutura e Patrimônio', parent: 'dap' },
-    { key: 'sdepat', sigla: '', descricao: 'Serviço de Depatrimoniamento', parent: 'dap' },
-
-    { key: 'scti', sigla: '', descricao: 'Serviço de Contratos de Tecnologia da Informação', parent: 'dti' },
-    { key: 'ssgti', sigla: '', descricao: 'Serviço de Suporte e Gestão em Tecnologia da Informação', parent: 'dti' },
-
-    { key: 'cgr', sigla: '', descricao: 'Coordenadoria de Gestão de Recursos', parent: 'drh' },
-    { key: 'cgfun', sigla: '', descricao: 'Coordenadoria de Gestão Funcional', parent: 'drh' },
-
-    { key: 'di', sigla: '', descricao: 'Divisão de Indenizações', parent: 'cgr' },
-    { key: 'sacg', sigla: '', descricao: 'Serviço de Apoio ao CG', parent: 'cgr' },
-
-    { key: 'dcad', sigla: '', descricao: 'Divisão de Cadastro', parent: 'cgfun' },
-
-    { key: 'ctp', sigla: '', descricao: 'Coordenadoria Técnico Parlamentar', parent: 'cagp' },
-    { key: 'crg', sigla: '', descricao: 'Coordenadoria de Relações Governamentais', parent: 'cagp' },
-
-    { key: 'cgtad', sigla: '', descricao: 'Coordenadoria de Gestão Técnico-administrativa de Demandas Municipais Parlamentares', parent: 'dtp' },
-    { key: 'ccp', sigla: '', descricao: 'Coordenadoria dos Colegiados Policiais', parent: 'dtp' },
-
-    { key: 'ddp', sigla: '', descricao: 'Divisão de Demandas Parlamentares', parent: 'cgtad' },
-
-    { key: 'dgrf', sigla: '', descricao: 'Divisão de Gestão de Recursos Federais', parent: 'cpofp' },
-    { key: 'dgre', sigla: '', descricao: 'Divisão de Gestão de Recursos Próprios Estaduais', parent: 'cpofp' },
-
-    { key: 'stff', sigla: '', descricao: 'Serviço de Transferência Fundo a Fundo', parent: 'dgrf' },
-    { key: 'sctf', sigla: '', descricao: 'Serviço de Convênios e Transferências Federais', parent: 'dgrf' },
-    { key: 'saea', sigla: '', descricao: 'Serviço de Apoio em Engenharia e Arquitetura', parent: 'dgrf' },
-
-    { key: 'sra', sigla: '', descricao: 'Serviço de Recuperação de Ativos', parent: 'dgre' },
-    { key: 'saab', sigla: '', descricao: 'Serviço de Avaliação e Alienação de Bens', parent: 'dgre' },
-
-    { key: 'cgccsr', sigla: '', descricao: 'Coordenadoria de Gestão dos Contratos Consultivos de Segurança Regional', parent: 'scss' },
-    { key: 'cpscm', sigla: '', descricao: 'Coordenadoria de Políticas de Segurança Comunitária para Minorias', parent: 'scss' },
-
-    { key: 'aasppe', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'sppe' },
-    { key: 'daa', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'sppe' },
-    { key: 'dige', sigla: '', descricao: 'Diretoria de Informação e Gestão Estratégica', parent: 'sppe' },
-    { key: 'dgip', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações Projetos', parent: 'sppe' },
-    { key: 'dipsp', sigla: '', descricao: 'Diretoria de Integração de Políticas de Segurança Pública', parent: 'sppe' },
-
-    { key: 'ccdc', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'dige' },
-    { key: 'cdtd', sigla: '', descricao: 'Coordenadoria de Divulgação e Transparência de Dados', parent: 'dige' },
-    { key: 'cmap', sigla: '', descricao: 'Coordenadoria de Monitoramento e Avaliação de Políticas', parent: 'dige' },
-
-    { key: 'dfdmp', sigla: '', descricao: 'Divisão de Fusão de Dados do Programa Muralha Paulista', parent: 'ccdc' },
-    { key: 'dgbr', sigla: '', descricao: 'Divisão de Gestão da Bonificação por Resultados', parent: 'cmap' },
-
-    { key: 'cgproc', sigla: '', descricao: 'Coordenadoria de Gestão de Processos', parent: 'dgip' },
-    { key: 'cgi', sigla: 'CGI', descricao: 'Coordenadoria de Gestão da Informação', parent: 'dgip' },
-
-    { key: 'dproj', sigla: '', descricao: 'Divisão de Projetos', parent: 'cgproc' },
-    { key: 'deiti', sigla: '', descricao: 'Divisão de Estratégias e Inovação em Tecnologia da Informação', parent: 'cgi' },
-
-    { key: 'saadm', sigla: '', descricao: 'Serviço de Apoio Administrativo', parent: 'dipsp' },
-    { key: 'ciapc', sigla: '', descricao: 'Coordenadoria de Identificação e Avaliação de Problemas Criminais', parent: 'dipsp' },
-    { key: 'cfpsp', sigla: '', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', parent: 'dipsp' },
-    { key: 'cipsp', sigla: '', descricao: 'Coordenadoria de Implementação de Políticas de Segurança Pública', parent: 'dipsp' },
+  // Quadros complementares do Organograma: "Autarquia", "Fundos" e "Grupos" — unidades sem
+  // subordinação indicada na imagem oficial, exibidas em três quadros à parte na página pública
+  // (fora da árvore principal, sem cartão intermediário). Mesma transcrição fornecida pelo usuário
+  // que originou `DEMO_ORGANOGRAMA_SEED`. Somente leitura no protótipo (sem CRUD no painel ainda —
+  // ver pendência em docs/Progresso.md).
+  const DEMO_ORGANOGRAMA_QUADROS_SEED = [
+    { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74' },
+    { categoria: 'Fundos', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública', lei: 'Lei 17219/2019' },
+    { categoria: 'Fundos', sigla: 'FISP', descricao: 'Fundo de Incentivo à Segurança Pública', lei: 'Lei 10328/1999' },
+    { categoria: 'Grupos', sigla: 'GSPOFP', descricao: 'Grupo Setorial de Planejamento, Orçamento e Finanças Públicas', lei: '' },
+    { categoria: 'Grupos', sigla: 'GSTD-TIC', descricao: 'Grupo Setorial de Transformação Digital e Tecnologia da Informação e Comunicação', lei: '' },
   ];
 
   // Incrementar sempre que DEMO_ACCOUNTS/DEMO_ACCESS_REQUESTS/DEMO_EXTRA_PROFILES/
-  // DEMO_ORGANOGRAMA_SEED ganharem itens novos, para que navegadores que já tinham dados salvos
-  // (localStorage antigo) recebam os itens novos automaticamente, sem apagar usuários/avisos/
-  // menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 32;
+  // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
+  // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
+  // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
+  const SEED_VERSION = 33;
+  // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
+  // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
+  // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
+  // da imagem; versão 2 = estrutura institucional real fornecida pelo usuário em 12/12/2026.
+  const ORGANOGRAMA_STRUCTURE_VERSION = 2;
 
   const nowStamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
   const bytesToHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -956,13 +959,25 @@
     }
     if (!db.organograma_items) db.organograma_items = [];
     // Upgrade: Organograma sem nenhum cartão ainda (banco que só tinha a entidade vazia, de uma
-    // versão anterior, ou nunca populada) ganha a estrutura institucional completa fornecida pelo
-    // usuário como imagem — transcrição manual, pendente de conferência (ver docs/Progresso.md).
+    // versão anterior, ou nunca populada) ganha a estrutura institucional completa (ver
+    // `DEMO_ORGANOGRAMA_SEED`, transcrição oficial fornecida pelo usuário).
     if (!db.organograma_items.length) db.organograma_items = buildDemoOrganogramaItems();
+    // Upgrade: a transcrição provisória da imagem foi substituída pela estrutura institucional real
+    // (87 cartões, fornecida pelo usuário em 12/12/2026 — ver RN-ORGANOGRAMA-021). Bancos já
+    // semeados com a estrutura antiga (qualquer `organogramaStructureVersion` anterior a esta)
+    // trocam por completo os cartões do Organograma pela estrutura nova — substituição integral
+    // pedida pelo usuário, não um merge campo a campo; cartões criados manualmente pelo visitante
+    // fora dessa estrutura (sem relação com o seed) são perdidos, aceito como protótipo de
+    // demonstração sem persistência compartilhada entre visitantes (ver CLAUDE.md).
+    if ((db.organogramaStructureVersion || 1) < ORGANOGRAMA_STRUCTURE_VERSION) {
+      db.organograma_items = buildDemoOrganogramaItems();
+      db.organogramaStructureVersion = ORGANOGRAMA_STRUCTURE_VERSION;
+    }
     // Upgrade: remove os cartões-raiz de categoria "Autarquia"/"Fundos"/"Grupos" (e toda a
-    // descendência deles) de um banco já semeado antes desta mudança — a pedido do usuário, não
-    // fazem mais parte do organograma. Sem efeito em bancos semeados só depois desta versão, já
-    // que `DEMO_ORGANOGRAMA_SEED` não os contém mais.
+    // descendência deles) de um banco já semeado antes desta mudança — eles não fazem parte da
+    // árvore principal; ver `db.organograma_quadros` para o conteúdo correspondente, exibido à
+    // parte na página pública. Sem efeito em bancos semeados só depois desta versão, já que
+    // `DEMO_ORGANOGRAMA_SEED` não os contém.
     const removedOrganogramaRoots = new Set(['Autarquia', 'Fundos', 'Grupos']);
     const removedOrganogramaIds = db.organograma_items
       .filter((i) => i.parent_id == null && removedOrganogramaRoots.has(i.descricao))
@@ -972,26 +987,8 @@
       removedOrganogramaIds.forEach((id) => organogramaDescendantIds(db, id).forEach((d) => removeIds.add(d)));
       db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));
     }
-    // Upgrade: preenche a sigla de "Diretoria de Gestão de Informações Policiais" (DGIP) e
-    // "Coordenadoria de Gestão da Informação" (CGI), informadas pelo usuário após a transcrição
-    // inicial da imagem (pendência registrada em docs/Progresso.md). Só se ainda não tiverem sigla,
-    // para não sobrescrever uma sigla que o usuário já tenha editado manualmente no painel.
-    const organogramaSiglaFixes = {
-      'Diretoria de Gestão de Informações Policiais': 'DGIP',
-      'Coordenadoria de Gestão da Informação': 'CGI',
-    };
-    db.organograma_items.forEach((i) => {
-      if (!i.sigla && organogramaSiglaFixes[i.descricao]) i.sigla = organogramaSiglaFixes[i.descricao];
-    });
-    // Upgrade: a pedido do usuário, renomeia a descrição de "Diretoria de Gestão de Informações
-    // Policiais" para "Diretoria de Gestão de Informações Projetos" — sigla DGIP continua válida
-    // para o novo nome. Roda depois do backfill de sigla acima (que ainda casa pelo texto antigo,
-    // para bancos muito antigos que nunca tiveram sigla preenchida).
-    db.organograma_items.forEach((i) => {
-      if (i.descricao === 'Diretoria de Gestão de Informações Policiais') {
-        i.descricao = 'Diretoria de Gestão de Informações Projetos';
-      }
-    });
+    if (!db.organograma_quadros) db.organograma_quadros = [];
+    if (!db.organograma_quadros.length) db.organograma_quadros = buildDemoOrganogramaQuadros();
     // Upgrade: cartões do Organograma sem campo `color` (banco semeado antes da cor existir) ganham
     // uma cor da paleta, pela mesma classificação usada no seed novo — mantém a aparência consistente
     // (mesma cor para todas as Diretorias, Divisões etc.) em vez de deixar sem cor definida.
@@ -1043,6 +1040,20 @@
     });
   }
 
+  // Monta os quadros complementares (Autarquia/Fundos/Grupos) a partir de
+  // DEMO_ORGANOGRAMA_QUADROS_SEED, calculando `display_order` sequencial dentro de cada categoria.
+  function buildDemoOrganogramaQuadros() {
+    const orderByCategoria = new Map();
+    return DEMO_ORGANOGRAMA_QUADROS_SEED.map((node, index) => {
+      const order = (orderByCategoria.get(node.categoria) || 0) + 1;
+      orderByCategoria.set(node.categoria, order);
+      return {
+        id: index + 1, categoria: node.categoria, sigla: node.sigla, descricao: node.descricao,
+        lei: node.lei, display_order: order, created_at: nowStamp(),
+      };
+    });
+  }
+
   // Registros de demonstração do Log de Auditoria, só para a tela não começar vazia (protótipo).
   // Datas relativas ao momento da semeadura, mais antigo primeiro (mesma ordem de id crescente
   // usada pelos registros reais). Mesmo formato de `recordAuditEntry`/`auditPath`.
@@ -1066,6 +1077,7 @@
   async function seedDb() {
     const db = {
       seedVersion: SEED_VERSION,
+      organogramaStructureVersion: ORGANOGRAMA_STRUCTURE_VERSION,
       seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length },
       users: await Promise.all([
         ...DEMO_ACCOUNTS.map(async (account, index) => ({
@@ -1113,6 +1125,7 @@
         display_order: index + 1, created_at: nowStamp(),
       })),
       organograma_items: buildDemoOrganogramaItems(),
+      organograma_quadros: buildDemoOrganogramaQuadros(),
     };
     saveDb(db);
     return db;
@@ -1459,6 +1472,13 @@
 
     if (method === 'GET' && path === '/api/organograma') {
       const items = db.organograma_items.slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+      return [200, { items }];
+    }
+
+    // Quadros complementares (Autarquia/Fundos/Grupos), fora da árvore principal — leitura pública,
+    // sem exigência de permissão (mesmo padrão de /api/organograma).
+    if (method === 'GET' && path === '/api/organograma-quadros') {
+      const items = (db.organograma_quadros || []).slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
       return [200, { items }];
     }
 

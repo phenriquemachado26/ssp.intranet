@@ -198,10 +198,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 
 ## T-12 — Portal: Organograma (`organograma.html`)
 
-- **RN-ORGANOGRAMA-001** `confirmada`: A página exibe o organograma institucional completo
+- **RN-ORGANOGRAMA-001** `confirmada`: A página exibe o organograma institucional
   (`GET /api/organograma`), num título/descrição estruturados no topo ("Organograma" / subtítulo,
   sem olho editorial acima do título) seguidos da árvore de cartões propriamente dita. Revoga o
   texto de espaço reservado original ("O organograma institucional ainda está sendo preparado...").
+  A partir de `RN-ORGANOGRAMA-023`, a árvore nasce **recolhida** (só o cartão-raiz visível) em vez
+  de inteira — ver aquela regra para o comportamento de expandir/recolher.
 - **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
   de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
   para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
@@ -209,55 +211,122 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 - **RN-ORGANOGRAMA-014** `confirmada`: A área da árvore ocupa a **largura inteira da página** (sem o
   limite de largura central usado nas demais páginas públicas), com margens laterais bem reduzidas —
   decisão explícita do usuário por se tratar de um organograma extenso. Só o bloco de título/busca no
-  topo mantém largura centralizada e limitada, por legibilidade. A árvore tem rolagem horizontal
-  própria quando mais larga que a tela (mesmo layout horizontal "de cima para baixo" com conectores já
-  usado na pré-visualização do painel — `RN-ORGANOGRAMA-009`).
+  topo mantém largura centralizada e limitada, por legibilidade. A árvore tem rolagem horizontal e
+  vertical próprias (`#organograma-tree-wrap`) quando maior que a área visível — relevante sobretudo
+  ao usar "Expandir tudo" (`RN-ORGANOGRAMA-023`) numa árvore de 87 cartões, que fica mais larga que a
+  tela. Desde `RN-ORGANOGRAMA-023`, o visual deixou de ser o mesmo da pré-visualização do painel
+  (`RN-ORGANOGRAMA-009`) — são dois desenhos independentes.
 - **RN-ORGANOGRAMA-015** `confirmada`: Cada cartão da página pública tem **tamanho padronizado**
-  (largura e altura fixas), independente do tamanho do texto, e mostra **sigla e descrição juntos**
-  (quando ambas existirem) — diferente da pré-visualização do painel, que mostra só o ID em cascata
-  (`RN-ORGANOGRAMA-009`). Texto que não couber no espaço fixo é cortado visualmente (reticências),
-  mas o texto completo continua disponível via tooltip nativo do navegador (`title`), mesmo padrão já
-  usado na pré-visualização do painel.
-- **RN-ORGANOGRAMA-016** `confirmada`: Cartão com `link` preenchido é um link de verdade — clicar nele
-  abre a URL numa **nova aba** (`target="_blank" rel="noopener noreferrer"`). Cartão sem link não é
-  clicável (`<div>`, não `<a>`).
+  (largura e altura fixas, cartão em formato de pílula desde `RN-ORGANOGRAMA-023`), independente do
+  tamanho do texto, e mostra **sigla e descrição juntos** (quando ambas existirem) — diferente da
+  pré-visualização do painel, que mostra só o ID em cascata (`RN-ORGANOGRAMA-009`). Texto que não
+  couber no espaço fixo é cortado visualmente (reticências), mas o texto completo continua
+  disponível via tooltip nativo do navegador (`title`), mesmo padrão já usado na pré-visualização do
+  painel. Cada cartão também mostra um **selo circular com ícone** à esquerda (ver
+  `RN-ORGANOGRAMA-023`).
+- **RN-ORGANOGRAMA-016** `confirmada`: Cartão com `link` preenchido mostra um **botão circular
+  separado** ("ir", ícone de link) que abre a URL numa **nova aba**
+  (`target="_blank" rel="noopener noreferrer"`); o cartão em si nunca é um `<a>` (desde
+  `RN-ORGANOGRAMA-023` o cartão inteiro também pode ter um botão de expandir/recolher sobreposto,
+  então clicar nele não pode navegar). Cartão sem link não mostra o botão circular.
 - **RN-ORGANOGRAMA-017** `confirmada`: Um campo de busca no topo da página filtra em tempo real por
   sigla ou descrição (normalizado, ignora acento e caixa, mesmo padrão de `RN-AVISO-018`). Não
   esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
   **destaca** visualmente o(s) cartão(ões) correspondente(s) (contorno de destaque) e esmaece os
-  demais enquanto houver termo digitado, rolando a tela até o primeiro resultado. Campo vazio volta
-  todos os cartões ao estado normal.
-- **RN-ORGANOGRAMA-018** `⚠ inferida` `E-ORGANOGRAMA`: Todo cartão tem um **modo de exibição**
-  (`layout`: `arvore` ou `lateral`), escolhido no cadastro/edição no painel (seletor com duas
-  opções, padrão "Em árvore"). O modo `lateral` só tem efeito em cartões **sem filhos** — se um
-  cartão marcado `lateral` ganhar um filho depois (passa a ter descendência), ele volta a ser
-  tratado como `arvore` na renderização, sem precisar editar o cartão para desmarcar; a UI não
-  bloqueia a escolha de `lateral` num cartão que já tem filhos, só não produz efeito visual
-  enquanto ele tiver. `POST`/`PUT` validam o valor (`lateral` ou cai para `arvore`, nunca rejeita o
-  cadastro). Pendência: regra implementada a pedido do usuário para **testar o resultado visual**
-  (ver `docs/Progresso.md`, entrada mais recente) — ainda não confirmada como definitiva.
+  demais enquanto houver termo digitado, rolando a tela até o primeiro resultado. Desde
+  `RN-ORGANOGRAMA-023` (árvore recolhida por padrão), uma busca ativa **força a árvore inteira a
+  aparecer expandida** temporariamente (sem alterar o estado de expandir/recolher que o usuário já
+  tinha escolhido manualmente) — senão um cartão em ramo fechado nunca apareceria na busca. Campo
+  vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar.
+- **RN-ORGANOGRAMA-018** `confirmada`: Todo cartão tem um **modo de exibição** (`layout`: `arvore` ou
+  `lateral`), escolhido no cadastro/edição no painel por uma **flag deslizante**
+  ("Árvore"/"Lateral", mesmo componente `.yes-no-switch` usado em outras partes do painel — ex.:
+  permissões de administrador); desmarcada (padrão) = `arvore`, marcada = `lateral`. O modo
+  `lateral` só tem efeito em cartões **sem filhos** — se um cartão marcado `lateral` ganhar um filho
+  depois, ele volta a ser tratado como `arvore` na renderização. `POST`/`PUT` validam o valor
+  (`lateral` ou cai para `arvore`, nunca rejeita o cadastro). Desde `RN-ORGANOGRAMA-023`, este campo
+  só tem efeito visual na **pré-visualização do painel** (`RN-ORGANOGRAMA-009`/`RN-ORGANOGRAMA-019`)
+  — o novo desenho da página pública não distingue `arvore`/`lateral`, todo cartão vira um ramo
+  expansível igual (ver `RN-ORGANOGRAMA-023`). Campo continua existindo e editável no painel, sem
+  efeito público até/se uma versão futura da página pública o reintroduzir.
 - **RN-ORGANOGRAMA-020** `confirmada`: Ao abrir a página, a árvore já carrega **centralizada no
-  cartão-raiz** (o único cartão sem `parent_id`, ex.: "1.0" — Secretaria da Segurança Pública),
-  tanto na rolagem horizontal própria da árvore (`RN-ORGANOGRAMA-014`) quanto na rolagem vertical da
-  página — sem precisar o usuário rolar manualmente até encontrá-lo. Mesmo mecanismo de
-  `scrollIntoView` já usado pela busca (`RN-ORGANOGRAMA-017`), disparado uma vez após a árvore ser
-  renderizada, sem animação (instantâneo).
-- **RN-ORGANOGRAMA-019** `⚠ inferida` `E-ORGANOGRAMA`: Dentro de um mesmo grupo de irmãos, os
-  cartões `arvore` continuam na fileira horizontal padrão (`RN-ORGANOGRAMA-009`); os cartões
-  `lateral` saem dessa fileira e formam uma **lista vertical abaixo do pai**, um cartão por linha,
-  **alternando automaticamente** de lado (esquerda/direita) conforme a ordem entre eles — o primeiro
-  cartão `lateral` do grupo fica à esquerda, o segundo à direita, o terceiro à esquerda, e assim por
-  diante; não há escolha manual de lado. Cada linha se liga a um tronco vertical central comum, que
-  continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore horizontal
-  continua abaixo da lista lateral, no mesmo tronco. Aplicado tanto na pré-visualização do painel
-  quanto na página pública. Corrigido bug de alinhamento: no CSS Grid de cada linha lateral, o
-  conector horizontal (`::after`) caía numa segunda linha de grade implícita (ficando colado na
-  base do cartão em vez de centralizado) sempre que o cartão vinha **antes** do conector na ordem
-  das colunas — ou seja, em toda linha do lado direito (`side-right`, cartão na coluna 3, conector
-  na coluna 2); o lado esquerdo não sofria o problema, pois lá o cartão (coluna 1) já vem antes do
-  conector (coluna 2) na ordem natural. Corrigido fixando `grid-row:1` explicitamente no cartão e no
-  conector (`assets/css/styles.css`). Pendência: mesma do item acima — comportamento ainda em teste
-  visual com o usuário.
+  cartão-raiz** (o único cartão sem `parent_id` — "SSP", Secretaria da Segurança Pública), tanto na
+  rolagem horizontal própria da árvore (`RN-ORGANOGRAMA-014`) quanto na rolagem vertical da página —
+  sem precisar o usuário rolar manualmente até encontrá-lo. Dispara **uma única vez**, na primeira
+  renderização da árvore após o carregamento da página — expandir/recolher cartões depois (clique
+  num `+`/`−`, `RN-ORGANOGRAMA-023`) não rola a tela de volta ao cartão-raiz; só a busca
+  (`RN-ORGANOGRAMA-017`) rola a tela de novo, até o primeiro resultado.
+- **RN-ORGANOGRAMA-019** `confirmada`: Na **pré-visualização do painel** (`RN-ORGANOGRAMA-009`),
+  dentro de um mesmo grupo de irmãos, os cartões `arvore` continuam na fileira horizontal padrão; os
+  cartões `lateral` saem dessa fileira e formam uma **lista vertical abaixo do pai**, um cartão por
+  linha, **alternando automaticamente** de lado (esquerda/direita) conforme a ordem entre eles — o
+  primeiro cartão `lateral` do grupo fica à esquerda, o segundo à direita, o terceiro à esquerda, e
+  assim por diante; não há escolha manual de lado. Cada linha se liga a um tronco vertical central
+  comum, que continua a partir do cartão-pai; se o mesmo pai também tiver cartões `arvore`, a árvore
+  horizontal continua abaixo da lista lateral, no mesmo tronco. Desde `RN-ORGANOGRAMA-023`, aplicado
+  **só na pré-visualização do painel** — a página pública não distingue mais `arvore`/`lateral`
+  (`RN-ORGANOGRAMA-018`).
+- **RN-ORGANOGRAMA-021** `confirmada`: Revoga `RN-ORGANOGRAMA-011`. A transcrição provisória da
+  imagem original (85 cartões, `⚠ inferida`) foi **substituída por completo** pela estrutura
+  institucional real da SSP-SP fornecida pelo usuário em 12/12/2026 (texto + JSON estruturado,
+  "87 cartões, 6 níveis, 15 unidades diretamente ligadas à SSP") — `DEMO_ORGANOGRAMA_SEED` em
+  `assets/js/mock-backend.js`. Sigla usada **só** quando informada pelo usuário na transcrição; os
+  demais cartões ficam sem sigla (exibidos pelo nome completo) — nenhuma sigla ou link foi inventada
+  (não repete o backfill de sigla/renomeação que `RN-ORGANOGRAMA-011` descrevia para a estrutura
+  antiga; esse backfill foi removido por não fazer mais sentido com a estrutura nova). Raiz usa sigla
+  "SSP". `⚠ inferida` (pendência explícita do próprio usuário, não extraída do código): o vínculo
+  entre "Diretoria de Gestão de Informações e Projetos" (`1.15.04`) e o par de coordenadorias listado
+  logo abaixo dela veio de uma interrupção de linha na imagem original — inferido pela posição e por
+  um traço horizontal comum, não por uma linha de conexão explícita; aguarda confirmação do usuário
+  antes de ser tratado como dado confiável. Troca de estrutura disparada por
+  `ORGANOGRAMA_STRUCTURE_VERSION` (1→2): banco já semeado com a estrutura antiga tem os cartões do
+  Organograma **substituídos por completo** na próxima carga (substituição integral pedida pelo
+  usuário, não um merge campo a campo — cartões que o visitante tivesse criado manualmente fora
+  dessa estrutura são perdidos; aceitável neste protótipo sem persistência compartilhada entre
+  visitantes, ver `CLAUDE.md`); `SEED_VERSION` 32→33.
+- **RN-ORGANOGRAMA-022** `confirmada`: Três categorias de unidade — **Autarquia**, **Fundos**,
+  **Grupos** — não têm subordinação indicada na imagem oficial do organograma e por isso **não
+  entram na árvore principal** (nem como cartão-raiz adicional, nem com cartão intermediário
+  inventado). Ficam numa nova entidade separada, `organograma_quadros` (campos: `id`, `categoria`,
+  `sigla`, `descricao`, `lei`, `display_order`), exibida na página pública como **três quadros
+  informativos** abaixo da árvore (`#organograma-quadros`): Autarquia (Caixa Beneficente da Polícia
+  Militar — Lei 452/74), Fundos (FUNDESP — Lei 17219/2019; FISP — Lei 10328/1999) e Grupos (GSPOFP;
+  GSTD-TIC). Leitura pública via `GET /api/organograma-quadros`, sem exigência de permissão (mesmo
+  padrão de `GET /api/organograma`). Pendência: **sem CRUD no painel ainda** — conteúdo só editável
+  alterando `DEMO_ORGANOGRAMA_QUADROS_SEED` em `assets/js/mock-backend.js`; avaliar com o usuário se
+  vale a pena um cadastro dedicado no painel, como o do Organograma. Revoga parcialmente a parte de
+  `RN-ORGANOGRAMA-011` que descrevia essas três categorias como removidas sem substituto — agora têm
+  este quadro à parte.
+- **RN-ORGANOGRAMA-023** `confirmada`: Redesenho completo do visual e da interação da árvore pública,
+  a partir de um modelo de referência fornecido pelo usuário (pasta `modelo/`, 12/12/2026) —
+  `assets/js/organograma.js`, `assets/css/styles.css`. Revoga a parte de `RN-ORGANOGRAMA-001`/
+  `RN-ORGANOGRAMA-009` que descrevia a página pública como sempre mostrando a árvore inteira, sem
+  expandir/recolher.
+  - **Cartão**: pílula branca com borda de destaque colorida à esquerda (`::before` com
+    `clip-path`), um **selo circular com ícone** (prédio para o cartão-raiz, escritório para os
+    demais — heurística simples, ajustável), sigla + descrição, e um botão circular de link
+    separado quando houver `link` (`RN-ORGANOGRAMA-016`). As três cores do cartão (acento, selo,
+    texto do selo) são **derivadas por `color-mix()`** a partir da única cor livre já salva no
+    cartão (`color`, `RN-ORGANOGRAMA-013`) — não é uma cor por profundidade/nível, preserva a regra
+    de cor livre por cartão.
+  - **Recolhido por padrão**: todo cartão com filhos nasce **fechado**; clicar no botão flutuante
+    `+`/`−` (preso à borda inferior do cartão) expande só os filhos diretos daquele cartão; clicar
+    de novo **recolhe e esquece a expansão de todos os descendentes** — reabrir mostra de novo só os
+    filhos diretos, mesmo que antes de fechar alguns netos estivessem abertos.
+  - **Botão "Expandir tudo"/"Recolher tudo"**: ao lado da busca, expande ou recolhe a árvore inteira
+    de uma vez; o rótulo e o ícone trocam conforme o estado (tudo expandido ou não). Uma dica de
+    texto abaixo da árvore muda conforme o estado ("Clique no cartão principal para ver as unidades
+    vinculadas." quando tudo recolhido; "Use os botões + e − para expandir ou recolher as
+    unidades." quando algo está aberto); escondida durante uma busca ativa.
+  - **Conectores**: linhas curvas desenhadas num `<svg>` sobreposto (`#organograma-lines`),
+    recalculadas a cada expandir/recolher/redimensionar (`ResizeObserver` + evento `resize`), com
+    seta na ponta — não é mais o conector de CSS-table (`::before`/`::after`) usado antes e ainda
+    usado na pré-visualização do painel (`RN-ORGANOGRAMA-009`). Dois modos: linha horizontal (filhos
+    lado a lado, até o 2º nível de aninhamento) e empilhado/trilho vertical (3º nível de
+    aninhamento em diante, ou tela estreita) — evita que a árvore fique absurdamente larga em ramos
+    com muitos níveis.
+  - Continua reaproveitando `organogramaItems`/`organogramaChildren()` (dados reais da API, não os
+    dados fictícios do modelo de referência).
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 
@@ -590,8 +659,14 @@ Administrador do Site.
   tem rótulo visível **"Nome completo"** (ex.: "Secretaria da Segurança Pública"), mais claro que o
   nome técnico do dado — mensagem de validação correspondente: "Informe ao menos a sigla ou o nome
   completo."
-- **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar é dividido em três seções
-  rotuladas ("Identificação", "Aparência", "Hierarquia", `.dialog-section-label`) e só fecha pelos
+- **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar é dividido em duas seções rotuladas
+  ("Identificação", "Hierarquia", `.dialog-section-label`); dentro de "Identificação", sigla e cor
+  do cartão ficam lado a lado na mesma linha, no topo (`.organograma-top-row`) — sigla num campo
+  estreito (coluna de ~110px) à esquerda, cor do cartão (`RN-ORGANOGRAMA-013`) à direita, ambos
+  alinhados no mesmo topo. Layout pensado para o pop-up inteiro caber na tela **sem rolagem
+  vertical nem horizontal** em alturas de janela comuns (testado sem rolar a ~720px de altura útil);
+  o `<dialog>` mantém `max-height:90vh` com rolagem vertical só como rede de segurança para janelas
+  muito baixas, e `overflow-x:hidden` sempre, para nunca exibir barra horizontal. Só fecha pelos
   botões "Salvar cartão" ou "Cancelar" — sem "×", sem clique fora (nenhum pop-up deste painel fecha
   ao clicar fora, já é o padrão de todos) e sem tecla Esc (bloqueada especificamente neste pop-up
   via `event.preventDefault()` no evento `cancel` do `<dialog>`). "Salvar cartão" aplica a alteração
@@ -605,7 +680,9 @@ Administrador do Site.
   campo "Cartão superior" (seção "Hierarquia" do pop-up) — um campo de texto com busca (`<input
   list>`/`<datalist>`, não um `<select>` tradicional) — permite tanto digitar para localizar
   (filtra pelo ID em cascata, sigla ou nome, já que todos compõem o texto de cada sugestão) quanto
-  abrir a lista completa; deixar vazio equivale a "Nenhum (cartão raiz)". A lista de sugestões
+  abrir a lista completa; deixar vazio equivale a "Nenhum (cartão raiz)". A lista de sugestões segue
+  a **ordem do ID em cascata** (`RN-ORGANOGRAMA-012`), em profundidade — ex.: `1.0`, `1.1`,
+  `1.1.1`, `1.1.1.2`, `1.2`, `2.0`, `2.1`, `2.1.2`... — nunca a ordem bruta de criação/API. A lista
   exclui, na edição, o próprio cartão e todos os seus descendentes, para não permitir um laço.
   Texto digitado que não corresponda exatamente a nenhuma sugestão é rejeitado no envio do
   formulário (mensagem "Cartão superior não encontrado...", pedindo para escolher um item da lista
@@ -637,15 +714,15 @@ Administrador do Site.
   navegável por teclado) expande ou recolhe só os filhos diretos daquela caixa, em cascata — clicar
   num filho recém-exibido expande os netos, e assim sucessivamente; clicar de novo recolhe. Como
   consequência, a área **não precisa mais de altura própria grande nem de rolagem horizontal
-  constante** para a árvore completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões) — só fica larga
+  constante** para a árvore completa semeada (`RN-ORGANOGRAMA-021`, 87 cartões) — só fica larga
   quando o próprio usuário expande ramos o bastante para isso. Cada caixa contém **apenas o ID em
   cascata** do cartão, mais a marca ▸/▾ quando tem filhos (ver `RN-ORGANOGRAMA-012`); passar o mouse
   sobre a caixa mostra sigla e descrição juntos (quando ambas existirem) e a dica "(clique para
   expandir/recolher)" quando aplicável, via tooltip nativo do navegador. Representação apenas
-  ilustrativa da hierarquia (zoom e proporções não são exatos) — a página pública usa o mesmo
-  layout horizontal de árvore, mas sempre com a árvore inteira visível (sem expandir/recolher) e
-  cartões maiores de tamanho padronizado, mostrando sigla e descrição diretamente no cartão
-  (`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-015`, `RN-ORGANOGRAMA-020`).
+  ilustrativa da hierarquia (zoom e proporções não são exatos). Desde `RN-ORGANOGRAMA-023`, a página
+  pública tem desenho e conectores próprios, diferentes desta pré-visualização (cartão em pílula,
+  selo com ícone, conectores SVG curvos) — mas também recolhida por padrão, com a mesma ideia de
+  expandir/recolher em cascata (ver `RN-ORGANOGRAMA-023`).
 - **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
   expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
   abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
@@ -655,7 +732,9 @@ Administrador do Site.
   lugares reflete imediatamente no outro, por representarem a mesma árvore. Um cartão criado depois
   do primeiro carregamento da tela nasce expandido (só entra no controle de recolhido quando o
   usuário clica para recolhê-lo, em qualquer um dos dois lugares).
-- **RN-ORGANOGRAMA-011** `⚠ inferida` `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
+- **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
+  `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
+  Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
   da SSP-SP (85 cartões, todos sob a raiz única "Secretaria da Segurança Pública"), a partir de uma
   imagem de organograma fornecida pelo usuário. Como a transcrição da imagem para texto foi manual
   (sem fonte em texto puro), nomes, siglas e vínculos de hierarquia **aguardam conferência do
@@ -694,20 +773,28 @@ Administrador do Site.
   alça de arrastar; (2) no campo "Cartão superior" do pop-up de criar/editar, antes do nome de cada
   cartão candidato a pai; (3) sozinho, sem sigla nem descrição, dentro de cada caixa da
   pré-visualização (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo
-  com a árvore completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões) e expandida por completo.
+  com a árvore completa semeada (`RN-ORGANOGRAMA-021`, 87 cartões) e expandida por completo.
 - **RN-ORGANOGRAMA-013** `confirmada`: Todo cartão tem uma **cor** (`color`), escolhida no momento do
   cadastro/edição no painel, a partir de uma paleta **fixa de 15 cores suaves/pastel** (não é um
   seletor de cor livre) — garante contraste suficiente para texto preto em qualquer uma delas. No
-  pop-up de criar/editar, a cor aparece como uma lista de círculos clicáveis (um por cor da paleta);
-  o círculo da cor atualmente selecionada fica com borda destacada e um "✓". Cartão novo nasce com a
-  cor neutra (cinza) pré-selecionada até o usuário escolher outra. O backend valida `color` contra a
+  pop-up de criar/editar, a cor é uma **lista expansível** (`#organograma-color-toggle`): um
+  controle fechado por padrão, do tamanho de um campo normal, mostrando um círculo com a cor atual
+  mais o nome dela (ex.: "Cinza") e uma seta — clicar nele expande, logo abaixo, a lista de círculos
+  clicáveis (um por cor da paleta); o círculo da cor atualmente selecionada fica com borda destacada
+  e um "✓". Escolher uma cor na lista expandida **recolhe a lista de novo** automaticamente,
+  atualizando o círculo/nome do controle fechado — fica aberta só enquanto o usuário está decidindo.
+  Cartão novo nasce com a cor neutra (cinza) pré-selecionada até o usuário escolher outra. O backend
+  valida `color` contra a
   paleta no `POST`/`PUT` — valor ausente ou fora da lista cai para a cor neutra, nunca rejeita o
   cadastro por causa da cor. A cor aparece: (1) na caixa da pré-visualização do painel, como fundo
-  (substituindo o fundo neutro padrão); (2) nos cartões da página pública do organograma. Para os
-  cartões do seed de demonstração, a cor é atribuída automaticamente por uma classificação do início
-  da descrição/cargo (ex.: toda "Diretoria..." recebe a mesma cor azul, toda "Divisão..." a mesma cor
-  amarela, todo "Serviço..." a mesma cor marrom etc.), reproduzindo a legenda de referência fornecida
-  pelo usuário; cartões sem categoria reconhecida recebem a cor neutra. Bancos já semeados antes dessa
+  (substituindo o fundo neutro padrão); (2) nos cartões da página pública do organograma — desde
+  `RN-ORGANOGRAMA-023`, não mais como fundo plano, e sim como as três cores (`color-mix()`) do
+  cartão em pílula (acento, selo, texto do selo). Para os cartões do seed de demonstração, a cor é
+  atribuída automaticamente por uma classificação do início da descrição/cargo (ex.: toda
+  "Diretoria..." recebe a mesma cor azul, toda "Divisão..." a mesma cor amarela, todo
+  "Serviço"/"Serviços..." a mesma cor marrom, toda "Ouvidoria..." a mesma cor lilás, todo "Centro
+  Integrado..." a mesma cor ciano etc.), reproduzindo a legenda de referência fornecida pelo
+  usuário; cartões sem categoria reconhecida recebem a cor neutra. Bancos já semeados antes dessa
   mudança recebem a cor por upgrade (mesma classificação), sem sobrescrever cartão que o usuário já
   tenha editado manualmente com uma cor diferente (`SEED_VERSION` 28→29). No pop-up de criar/editar,
   um ícone "?" ao lado do rótulo "Cor do cartão" abre/fecha um painel com a legenda completa
@@ -892,6 +979,49 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário (modelo de referência fornecido em `pr/outputs/modelo/`),
+  **redesenho completo da árvore pública do Organograma** e **substituição da estrutura de dados**
+  pela transcrição real da SSP-SP (87 cartões). (1) Cartões viram pílulas brancas com selo
+  circular de ícone, borda de acento e cores (`color-mix()`) derivadas da cor já salva no cartão
+  (`RN-ORGANOGRAMA-013`), botão de link separado (`RN-ORGANOGRAMA-016` ajustada). (2) Árvore nasce
+  **recolhida** (só a raiz visível); cada cartão com filhos tem um botão flutuante `+`/`−` que
+  expande só os filhos diretos; recolher esquece a expansão de todos os descendentes; botão global
+  "Expandir tudo"/"Recolher tudo"; dica de texto contextual abaixo da árvore
+  (`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-009`, `RN-ORGANOGRAMA-023`, nova). (3) Busca força a árvore
+  inteira a aparecer durante o termo digitado, sem alterar o estado manual de expandir/recolher
+  (`RN-ORGANOGRAMA-017` ajustada). (4) Conectores viraram um `<svg>` com linhas curvas e seta,
+  recalculado a cada mudança/redimensionamento, com modo "linha" (até o 2º nível) e "empilhado" (3º
+  nível em diante) para não deixar a árvore absurdamente larga. (5) Corrigido durante o teste: a
+  centralização no cartão-raiz (`RN-ORGANOGRAMA-020`) disparava de novo a cada clique de
+  expandir/recolher, forçando a tela a voltar à raiz — corrigido para disparar só uma vez, na carga
+  inicial. (6) Campo "Modo de exibição" (`arvore`/`lateral`) continua existindo e editável no
+  painel, mas passou a só afetar a pré-visualização do painel, não mais a página pública
+  (`RN-ORGANOGRAMA-018`, `RN-ORGANOGRAMA-019` ajustadas). (7) **Estrutura de dados substituída por
+  completo**: a transcrição provisória da imagem (85 cartões, `⚠ inferida`) foi trocada pela
+  estrutura real fornecida pelo usuário (87 cartões, 6 níveis, 15 unidades diretamente ligadas à
+  SSP), sem inventar sigla nem link; troca aplicada mesmo em bancos já semeados, via
+  `ORGANOGRAMA_STRUCTURE_VERSION` 1→2 (`SEED_VERSION` 32→33) — substituição integral, não merge
+  (`RN-ORGANOGRAMA-011` revogada, `RN-ORGANOGRAMA-021` nova). Pendência do próprio usuário: o
+  vínculo entre "Diretoria de Gestão de Informações e Projetos" e o par de coordenadorias abaixo
+  dela é `⚠ inferida` (posição/traço comum na imagem, sem linha explícita). (8) **Quadros
+  complementares**: Autarquia/Fundos/Grupos voltaram, como três quadros informativos fora da árvore
+  (`db.organograma_quadros`, `GET /api/organograma-quadros`), sem CRUD no painel ainda
+  (`RN-ORGANOGRAMA-022`, nova). (9) Corrigido texto desatualizado no painel ("A página pública ainda
+  não exibe este conteúdo.", de quando a página pública nem existia). `assets/js/organograma.js`,
+  `assets/js/mock-backend.js`, `assets/css/styles.css`, `organograma.html`, `painel.html`.
+- 12/12/2026: a pedido do usuário, novo refinamento do pop-up de criar/editar cartão do
+  Organograma (depois da modernização registrada na entrada seguinte, mesmo dia). (1) Sigla e cor
+  do cartão passaram a dividir uma linha no topo (`.organograma-top-row`), Sigla numa coluna
+  estreita; seções caíram de três para duas ("Identificação", "Hierarquia"); espaçamentos enxutos —
+  o pop-up inteiro passou a caber sem rolagem vertical nem horizontal em alturas de janela comuns
+  (`<dialog>` ganhou `overflow-x:hidden`, a barra horizontal era artefato de `overflow:auto` nos
+  dois eixos). (2) Cor do cartão virou lista expansível (fechada por padrão, mostrando só a cor
+  atual) em vez da grade de 15 círculos sempre visível. (3) Modo de exibição virou flag deslizante
+  ("Árvore"/"Lateral", `.yes-no-switch`) no lugar do `<select>`. (4) Lista de sugestões de "Cartão
+  superior" passou a seguir a ordem do ID em cascata (1.0, 1.1, 1.1.1, 1.1.1.2, 1.2, 2.0...), via
+  `codes.keys()` do `Map` já calculado por `organogramaCodeMap()`, em vez da ordem bruta da API.
+  `RN-ORGANOGRAMA-005`, `RN-ORGANOGRAMA-006`, `RN-ORGANOGRAMA-013`, `RN-ORGANOGRAMA-018` ajustadas.
+  `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, dois ajustes no painel do Organograma. (1) **Pop-up de
   criar/editar modernizado**: campos agrupados em três seções rotuladas ("Identificação",
   "Aparência", "Hierarquia"), rótulo "Descrição" renomeado para "Nome completo", "Vincular a"

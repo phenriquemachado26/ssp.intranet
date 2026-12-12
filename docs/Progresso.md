@@ -1557,3 +1557,135 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
   estado de expandir/recolher compartilhado.
 - **Security Specialist**: n/a — mudanças de UI/wording e de estado de exibição client-side, sem
   novo endpoint, dado sensível, upload ou mudança de autenticação/autorização.
+
+## 12/12/2026 — Pop-up do organograma reestruturado: sem rolagem, cor em lista expansível, flag deslizante e ordem do cartão superior
+
+A pedido do usuário, novo refinamento do pop-up de criar/editar cartão (`#organograma-dialog`),
+depois da modernização da entrada anterior:
+
+1. **Sem barra de rolagem vertical nem horizontal** em alturas de janela comuns: "Sigla" e "Cor do
+   cartão" passaram a dividir uma só linha no topo (`.organograma-top-row`, Sigla numa coluna
+   estreita de ~110px, Cor do cartão no restante), o textarea "Nome completo" caiu de 3 para 2
+   linhas, espaçamentos de seção/toggle/botões foram enxutos, e o `<dialog>` passou a usar
+   `overflow-x:hidden` (a barra horizontal era um artefato de `overflow:auto` nos dois eixos).
+   Resultado medido com Playwright: altura de conteúdo igual à altura disponível (720px =
+   720px) numa janela de 800px — nenhuma rolagem em nenhum dos dois eixos.
+2. **Cor do cartão virou lista expansível**: em vez da grade de 15 círculos sempre visível, um
+   controle fechado (`#organograma-color-toggle`) mostra só a cor atual (círculo + nome) e uma
+   seta; clicar expande a grade de cores logo abaixo, escolher uma cor recolhe de novo
+   automaticamente.
+3. **Modo de exibição virou flag deslizante** ("Árvore"/"Lateral"), reaproveitando o componente
+   `.yes-no-switch` já usado em permissões de administrador, no lugar do `<select>` anterior.
+4. **Lista de sugestões de "Cartão superior" agora segue a ordem do ID em cascata** (1.0, 1.1,
+   1.1.1, 1.1.1.2, 1.2, 2.0, 2.1, 2.1.2...), não mais a ordem bruta do array da API — reaproveita a
+   ordem de inserção do `Map` já produzido por `organogramaCodeMap()` (busca em profundidade),
+   iterando `codes.keys()` em vez de filtrar `organogramaItems` diretamente.
+
+`RN-ORGANOGRAMA-005`, `RN-ORGANOGRAMA-006`, `RN-ORGANOGRAMA-013` e `RN-ORGANOGRAMA-018` ajustadas em
+`docs/REGRAS-DE-NEGOCIO.md`; `docs/DESIGN-SYSTEM.md` ganhou três padrões novos (campos lado a lado,
+seletor de cor expansível, flag deslizante para escolha binária) e um ajuste no padrão de `<dialog>`
+(overflow por eixo).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): verificação visual com Playwright (login como Administrador Master,
+  servidor HTTP local, viewport 1280×800). Medido `scrollHeight`/`clientHeight`/`scrollWidth`/
+  `clientWidth` do `<dialog>` nos pop-ups de "Novo cartão" e "Editar cartão" (cartão `1.3`, sem
+  sigla, para confirmar que o placeholder aparece corretamente quando o campo está vazio de
+  verdade) — 720/720 de altura e 500/500 de largura em ambos, ou seja, sem rolagem em nenhum eixo.
+  Clique no controle de cor expandiu a grade (atributo `hidden` removido), clique num círculo
+  recolheu de novo (`hidden` reaplicado) e atualizou o nome exibido ("Laranja"). Flag de modo de
+  exibição alternou corretamente entre os dois estados. Lista de opções de "Cartão superior"
+  conferida em dois cenários: cartão-raiz em edição (lista vazia — correto, todos os demais 84
+  cartões são descendentes dele) e um cartão não-raiz em edição (lista não vazia, em ordem exata de
+  ID em cascata: `1.0`, `1.1`, `1.2`, `1.4`...). Nenhum erro de console/página em nenhum cenário.
+  Arquivos de teste temporários e processo do servidor local removidos ao final.
+- **Validator**: autovalidação — reaproveita `.yes-no-switch`/`.change-toggle-wrap` já existentes
+  (sem CSS de toggle novo), o padrão de toggle "?"/legenda já existente (mesmo mecanismo aplicado
+  ao novo botão de cor) e o `Map` que `organogramaCodeMap()` já calculava (sem nova estrutura de
+  dados para a ordenação). Payload da API inalterado (`layout` continua `'arvore'`/`'lateral'`
+  internamente, só a UI que o produz mudou de `<select>` para checkbox).
+- **Security Specialist**: n/a — mudanças de UI/layout/CSS e de ordenação de uma lista de sugestões
+  client-side, sem novo endpoint, dado sensível ou mudança de autenticação/autorização.
+
+## 12/12/2026 — Árvore pública do Organograma redesenhada e estrutura institucional real carregada
+
+A pedido do usuário, que forneceu um modelo de referência (HTML/CSS/JS de demonstração, pasta
+`pr/outputs/modelo/`) mostrando como queria a árvore pública do Organograma, e em seguida a
+transcrição real da estrutura da SSP-SP (texto + JSON, 87 cartões, 6 níveis):
+
+1. **Árvore pública redesenhada** (`assets/js/organograma.js`, `assets/css/styles.css`,
+   `organograma.html`): cartões viraram pílulas brancas com selo circular de ícone (prédio na raiz,
+   escritório nos demais), borda de acento e cores derivadas por `color-mix()` da cor já salva no
+   cartão (sem duplicar a paleta fixa de 15 cores). Árvore nasce **recolhida** (só a raiz visível);
+   todo cartão com filhos ganha um botão flutuante `+`/`−`; expandir mostra só os filhos diretos;
+   recolher **esquece a expansão de todos os descendentes**; botão global "Expandir tudo"/"Recolher
+   tudo"; dica de texto contextual abaixo da árvore. Conectores deixaram de ser CSS-table e viraram
+   um `<svg>` com curvas e seta, recalculado a cada mudança/redimensionamento, com modo "linha" (até
+   o 2º nível) e "empilhado" (3º nível em diante) para não deixar ramos profundos absurdamente
+   largos. Busca força a árvore inteira a aparecer enquanto o termo estiver preenchido, sem alterar
+   o estado manual de expandir/recolher.
+2. **Estrutura de dados substituída por completo** (`assets/js/mock-backend.js`): a transcrição
+   provisória da imagem (85 cartões, `⚠ inferida`) foi trocada pela estrutura institucional real
+   fornecida pelo usuário (87 cartões, 15 unidades diretamente ligadas à SSP), sem inventar sigla
+   nem link — sigla só nos cartões em que o usuário informou uma. Troca aplicada mesmo em bancos já
+   semeados antes desta mudança, via novo `ORGANOGRAMA_STRUCTURE_VERSION` (1→2, `SEED_VERSION`
+   32→33) — substituição integral dos cartões do Organograma, não um merge campo a campo (cartões
+   que um visitante tivesse criado manualmente fora dessa estrutura são perdidos; aceito como
+   protótipo sem persistência compartilhada entre visitantes). Pendência registrada pelo próprio
+   usuário, ainda sem confirmação: o vínculo entre "Diretoria de Gestão de Informações e Projetos" e
+   o par de coordenadorias logo abaixo dela veio de uma interrupção de linha na imagem original,
+   inferido pela posição/traço comum, não por uma linha de conexão explícita.
+3. **Quadros complementares de volta, fora da árvore**: "Autarquia", "Fundos" e "Grupos" — unidades
+   sem subordinação indicada na imagem — voltaram como três quadros informativos
+   (`db.organograma_quadros`, `GET /api/organograma-quadros`) exibidos abaixo da árvore pública, sem
+   virar cartão na árvore. Ainda **sem CRUD no painel** (conteúdo só editável alterando o seed) —
+   pendência a avaliar com o usuário.
+4. Corrigido durante o teste visual: a centralização no cartão-raiz disparava de novo a cada clique
+   de expandir/recolher em qualquer parte da árvore, forçando a tela a voltar à raiz a cada
+   interação — corrigido para disparar só uma vez, na carga inicial da página.
+5. Corrigido texto desatualizado no painel administrativo (`painel.html`): o subtítulo da tela
+   Organograma dizia "A página pública ainda não exibe este conteúdo.", resquício de quando a
+   página pública ainda não existia — encontrado durante o smoke test do painel com os dados reais.
+
+`RN-ORGANOGRAMA-011` revogada (substituída por `RN-ORGANOGRAMA-021`/`RN-ORGANOGRAMA-022`, estrutura
+real + quadros complementares); `RN-ORGANOGRAMA-023` nova (redesenho da árvore pública);
+`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-009`, `RN-ORGANOGRAMA-013`, `RN-ORGANOGRAMA-014`,
+`RN-ORGANOGRAMA-015`, `RN-ORGANOGRAMA-016`, `RN-ORGANOGRAMA-017`, `RN-ORGANOGRAMA-018`,
+`RN-ORGANOGRAMA-019`, `RN-ORGANOGRAMA-020` ajustadas em `docs/REGRAS-DE-NEGOCIO.md`;
+`docs/DESIGN-SYSTEM.md` ganhou os padrões de cartão-pílula/selo de ícone, conectores SVG dinâmicos e
+quadros informativos simples, e ajustou os padrões que ficaram exclusivos da pré-visualização do
+painel (árvore em `.org-tree`/`.org-box`, lista lateral).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/js/mock-backend.js`, `assets/css/styles.css`,
+`organograma.html`, `painel.html`.
+
+- **Tester** (eu mesmo): verificação visual com Playwright (servidor HTTP local, viewport
+  1280×900/1400×950). Página pública: expandir a raiz mostra os 15 filhos diretos corretos;
+  "Expandir tudo" chega a 87 cartões no DOM (bate com a contagem esperada) e desenha 201 traços de
+  conector; "Recolher tudo" some com todos os grupos de filhos visíveis; busca por "gabinete"
+  encontra as 3 ocorrências esperadas; sem rolagem horizontal/vertical indevida no estado recolhido
+  inicial (`scrollWidth`/`scrollHeight` = `clientWidth`/`clientHeight`). Clique em expandir um ramo
+  profundo (Subsecretaria de Gestão Corporativa → Diretoria de Administração → Coordenadoria de
+  Gestão de Finanças) confirmado visualmente com o modo "empilhado" e conectores corretos. Recolher
+  a Subsecretaria e reabri-la confirmado via DOM: os ramos netos que estavam abertos (Diretoria de
+  Administração) não reabrem sozinhos — `hidden` continua `true` neles. Painel administrativo:
+  login como Administrador Master, tela Organograma renderiza os 87 cartões reais sem erro de
+  console; pop-up de editar o cartão-raiz mantém `scrollHeight`/`clientWidth` sem rolagem (720/500);
+  lista de "Cartão superior" continua vazia ao editar a raiz (correto — ela é pai de todos os
+  demais). Nenhum erro de console/página em nenhum cenário. Arquivos de teste temporários e processo
+  do servidor local removidos ao final.
+- **Validator**: autovalidação — reaproveita `organogramaItems`/`organogramaChildren()` já
+  existentes (sem nova camada de acesso a dado), o padrão de paleta fixa + `color-mix()` já usado em
+  outras partes do CSS do projeto (não introduz uma forma nova de derivar cor), e o mesmo endpoint
+  de leitura pública sem permissão já usado por `GET /api/organograma` para o novo
+  `GET /api/organograma-quadros`. Nenhum campo, rota existente ou payload de API foi removido —
+  só um endpoint novo foi somado e os dados de `organograma_items` foram substituídos pela migração
+  explícita acima.
+- **Security Specialist**: revisado. Conteúdo gerado dinamicamente (sigla/descrição/link dos
+  cartões e dos quadros) continua passando por `escapeOrg`/`escapeHtml` antes de entrar no HTML —
+  sem XSS novo introduzido pelos campos novos (`lei`, `categoria`). Link de cartão mantém
+  `target="_blank" rel="noopener noreferrer"` (sem regressão de `window.opener`). Novo endpoint
+  `GET /api/organograma-quadros` é só leitura, sem parâmetro de entrada, mesmo padrão (sem
+  permissão) do `GET /api/organograma` já existente — não amplia superfície de ataque. Nenhuma
+  credencial, segredo ou dado pessoal real envolvido (protótipo com dados institucionais públicos).

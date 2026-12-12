@@ -43,19 +43,39 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   botões "Salvar cartão"/"Cancelar" do próprio formulário — sem "×" e com Esc bloqueado
   (`dialog.addEventListener('cancel', e => e.preventDefault())`) — e "Salvar cartão" aplica direto,
   sem um segundo pop-up de "tem certeza?". Decisão específica deste fluxo, não um novo padrão geral.
-- Todo `<dialog>` do painel tem `max-height:90vh;overflow:auto` na regra genérica — protege contra
-  conteúdo mais alto que a janela (ex.: pop-up do Organograma, com várias seções) sem cortar nem
-  impedir o acesso aos botões no rodapé; o pop-up passa a rolar internamente em telas baixas, em vez
-  de estourar a viewport. Pop-ups reabertos (mesmo elemento `<dialog>` reutilizado entre criar/editar)
-  devem resetar a rolagem interna para o topo ao abrir (`dialog.scrollTop = 0` logo após
-  `showModal()`) — sem isso, a rolagem de uma edição anterior "vaza" para a próxima abertura do
+- Todo `<dialog>` do painel tem `max-height:90vh;overflow-y:auto;overflow-x:hidden` na regra
+  genérica — a barra horizontal nunca aparece; a vertical é só rede de segurança para telas muito
+  baixas (o pop-up do Organograma, por exemplo, foi reestruturado para caber inteiro sem rolar numa
+  altura útil de ~720px). Pop-ups reabertos (mesmo elemento `<dialog>` reutilizado entre
+  criar/editar) devem resetar a rolagem interna para o topo ao abrir (`dialog.scrollTop = 0` logo
+  após `showModal()`) — sem isso, a rolagem de uma edição anterior "vaza" para a próxima abertura do
   mesmo pop-up, escondendo o título/primeiros campos. Primeiro aplicado no pop-up do Organograma;
   candidato a reaproveitar em qualquer pop-up cujo conteúdo possa ultrapassar a altura da tela.
-- Seções dentro de um formulário de pop-up (Organograma: "Identificação", "Aparência",
-  "Hierarquia") usam `.dialog-section-label` — rótulo pequeno, maiúsculo, cor `--muted`, com linha
-  divisória acima (`border-top`); a primeira seção do formulário usa o modificador `.is-first` (sem
-  borda nem respiro extra, já que vem logo após o cabeçalho). Candidato a reaproveitar em qualquer
-  pop-up com campos agrupáveis por tema, em vez de uma lista plana de campos.
+- Seções dentro de um formulário de pop-up (Organograma: "Identificação", "Hierarquia") usam
+  `.dialog-section-label` — rótulo pequeno, maiúsculo, cor `--muted`, com linha divisória acima
+  (`border-top`); a primeira seção do formulário usa o modificador `.is-first` (sem borda nem
+  respiro extra, já que vem logo após o cabeçalho). Candidato a reaproveitar em qualquer pop-up com
+  campos agrupáveis por tema, em vez de uma lista plana de campos.
+- Dois campos lado a lado no topo de um formulário de pop-up (Organograma: "Sigla" + "Cor do
+  cartão"): `.organograma-top-row` — `display:flex`, coluna estreita de largura fixa (`flex:0 0
+  110px`) para o campo curto à esquerda, coluna `flex:1` para o campo mais rico à direita, ambos
+  `align-items:flex-start` para os rótulos começarem exatamente na mesma altura. Candidato a
+  reaproveitar sempre que um campo curto (sigla, código, número) puder dividir linha com um campo
+  maior, para economizar altura vertical do pop-up.
+- Seletor de cor como **lista expansível**, não sempre visível (Organograma, "Cor do cartão"):
+  `#organograma-color-toggle` é um botão do tamanho de um campo normal (`.organograma-color-current`)
+  mostrando um círculo com a cor atual + o nome dela + uma seta (▾); clicar expande
+  `#organograma-color-options` (a grade de círculos clicáveis) logo abaixo; escolher uma cor
+  recolhe a grade de novo automaticamente (`toggleOrganogramaColorList(false)` dentro de
+  `setOrganogramaColor`), atualizando o círculo/nome do botão fechado. Fechado por padrão ao abrir o
+  pop-up. Candidato a reaproveitar em qualquer paleta fixa de opções (cores, ícones, categorias)
+  grande o bastante para pesar visualmente se ficasse sempre expandida.
+- Escolha binária como **flag deslizante**, não `<select>` (Organograma, "Modo de exibição"):
+  reaproveita o componente `.yes-no-switch` já usado em permissões de administrador e nos
+  controles de Visão Geral — rótulo a esquerda ("Árvore"), rótulo a direita ("Lateral"), dentro de
+  um `.change-toggle-wrap` (variante `.is-compact`, com menos padding, para pop-ups onde espaço
+  vertical é mais disputado). Candidato padrão para qualquer campo do painel com exatamente duas
+  opções mutuamente exclusivas, no lugar de um `<select>` de duas opções.
 - Árvore/lista arrastável com múltiplos níveis (Organograma): mesmo visual de linha com
   `drag-handle` já usado em Menu/Avisos/Acessos Rápidos, mas agrupado por nível de hierarquia —
   arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
@@ -66,8 +86,9 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   lado, ligados por linhas retas (`display:table`+`float:left`+`width:max-content` nos `<li>`, sem
   JS de posicionamento) — rolagem horizontal própria quando a árvore é mais larga que a tela. Cada
   caixa mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`)
-  ao passar o mouse. O mesmo layout/CSS de árvore (`.org-tree`) é reaproveitado, sem duplicar, na
-  página pública (`organograma.html`) — só o conteúdo do cartão muda (ver abaixo).
+  ao passar o mouse. Desde 12/12/2026 a página pública (`organograma.html`) tem desenho e marcação
+  próprios (`.org-node`/`.org-branch`/`.org-children`, ver abaixo) — não reaproveita mais
+  `.org-tree`/`.org-box`, que ficaram exclusivos desta pré-visualização do painel.
 - Pré-visualização expansível por clique (Organograma, painel): a caixa (`.org-box`) de todo cartão
   com filhos ganha `.has-children` (cursor de clique, contorno em destaque no hover/foco),
   `role="button"`/`tabindex="0"` e uma marca `.org-box-toggle` (▸ recolhido / ▾ expandido) ao lado do
@@ -89,26 +110,48 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 - Página pública em largura inteira (Organograma): única página pública que **não** usa
   `.section-shell` (largura central de 1240px das demais páginas) — decisão explícita para um
   conteúdo "extenso" que precisa ocupar a largura toda da tela, com só o bloco de
-  título/descrição/busca centralizado por cima. Cartões de **tamanho padronizado** (`.org-card`,
-  largura/altura fixas, texto truncado com `-webkit-line-clamp` + tooltip nativo para o texto
-  completo) — diferente do cartão da pré-visualização do painel (`.org-box`, só o ID em cascata).
+  título/descrição/busca centralizado por cima.
+- Árvore pública em cartões-pílula recolhidos por padrão (Organograma, `organograma.html`,
+  12/12/2026, a partir de modelo de referência do usuário): cada cartão (`.org-node`, dentro de um
+  `.org-branch`) é uma pílula branca de **tamanho padronizado** (largura/altura fixas, texto
+  truncado com `-webkit-line-clamp` + tooltip nativo `title` para o texto completo), com borda de
+  acento colorida à esquerda (`::before` + `clip-path`) e um **selo circular de ícone**
+  (`.org-badge`, prédio no cartão-raiz, escritório nos demais). As três cores do cartão (acento,
+  selo, texto do selo: `--org-accent`/`--org-light`/`--org-ink`) são derivadas por `color-mix()` a
+  partir da única cor livre já salva no cartão (`RN-ORGANOGRAMA-013`) — não duplica a paleta fixa,
+  só deriva tons a partir dela. Cartão com `link` ganha um botão circular separado (`.org-go`); com
+  filhos, ganha um botão flutuante `+`/`−` (`.org-toggle`) preso à borda inferior. Todo cartão com
+  filhos nasce **recolhido**; clicar no `+`/`−` expande só os filhos diretos, clicar de novo recolhe
+  e esquece a expansão de todos os descendentes (reabrir mostra de novo só os filhos diretos). Botão
+  global "Expandir tudo"/"Recolher tudo" ao lado da busca. Diferente do cartão da pré-visualização
+  do painel (`.org-box`, só o ID em cascata, nunca recolhe menos que o painel manda).
+- Conectores dinâmicos em SVG (Organograma, página pública): em vez do conector de CSS-table
+  (`::before`/`::after`, ainda usado pela pré-visualização do painel em `.org-tree`), um
+  `<svg id="organograma-lines">` sobreposto é recalculado via `getBoundingClientRect()` a cada
+  render/expandir/recolher/redimensionar (`ResizeObserver` + evento `resize`), desenhando curvas com
+  seta na ponta. Dois modos conforme a profundidade/largura da tela: "linha" (filhos lado a lado,
+  `.org-children{flex-direction:row}`, até o 2º nível) e "empilhado" (`.org-children .org-children
+  .org-children{flex-direction:column}`, 3º nível em diante, ou tela estreita) — evita que ramos
+  profundos deixem a árvore absurdamente larga. Candidato a reaproveitar em qualquer visualização de
+  árvore onde o conector precise acompanhar conteúdo que muda de posição dinamicamente (CSS puro não
+  dá conta).
 - Busca que destaca em vez de esconder (Organograma): diferente da busca de Avisos
   (`RN-AVISO-018`, que filtra a lista), a busca pública do Organograma mantém todos os cartões
-  visíveis — destaca o(s) correspondente(s) (`.is-match`, contorno com `--detail-on-light`) e
-  esmaece os demais (`.is-searching .org-card:not(.is-match)`), porque esconder quebraria a
+  visíveis (forçando a árvore inteira a aparecer enquanto o termo estiver preenchido, já que ela
+  nasce recolhida) — destaca o(s) correspondente(s) (`.is-match`, contorno com `--detail-on-light`)
+  e esmaece os demais (`.is-searching .org-node:not(.is-match)`), porque esconder quebraria a
   estrutura visual da árvore. Candidato a reaproveitar em qualquer busca sobre uma estrutura
   hierárquica/visual que não deva ser desmontada pelo filtro.
-- Lista lateral alternada para filhos sem filhos (Organograma, experimental): alternativa ao
-  layout de árvore horizontal (`.org-tree`) quando um cartão tem vários filhos-folha e o pai quer
-  destacá-los como uma coluna lateral em vez de uma fileira larga — `.org-children-wrap` divide os
-  filhos de um pai em dois grupos (árvore / lateral) e renderiza a lista lateral
-  (`.org-lateral`/`.org-lateral-row`) com um tronco vertical único, alternando lado
-  esquerda/direita pela ordem (sem escolha manual de lado). Usa uma variável CSS
-  (`--org-lateral-col`) para o painel (cartões pequenos, `.org-box`) e a página pública (cartões
-  grandes, `.org-card`) compartilharem a mesma estrutura com larguras de coluna diferentes, em vez
-  de duplicar a regra de grid. Candidato a reaproveitar em qualquer árvore/hierarquia onde um nó
-  tiver uma mistura de filhos "de linha" (com sub-árvore) e filhos "de staff" (sem filhos, que
-  fariam a fileira horizontal ficar excessivamente larga). Pegadinha de CSS Grid encontrada aqui:
+- Lista lateral alternada para filhos sem filhos (Organograma, só na pré-visualização do painel
+  desde 12/12/2026 — `RN-ORGANOGRAMA-018`/`RN-ORGANOGRAMA-019`): alternativa ao layout de árvore
+  horizontal (`.org-tree`) quando um cartão tem vários filhos-folha e o pai quer destacá-los como
+  uma coluna lateral em vez de uma fileira larga — `.org-children-wrap` divide os filhos de um pai
+  em dois grupos (árvore / lateral) e renderiza a lista lateral (`.org-lateral`/`.org-lateral-row`)
+  com um tronco vertical único, alternando lado esquerda/direita pela ordem (sem escolha manual de
+  lado). Usa uma variável CSS (`--org-lateral-col`, menor dentro de `#organograma-preview`) para
+  ajustar a largura da coluna sem duplicar a regra de grid. Candidato a reaproveitar em qualquer
+  árvore/hierarquia onde um nó tiver uma mistura de filhos "de linha" (com sub-árvore) e filhos "de
+  staff" (sem filhos, que fariam a fileira horizontal ficar excessivamente larga). Pegadinha de CSS Grid encontrada aqui:
   quando dois itens da mesma linha têm `grid-column` explícito mas nenhum `grid-row`, o
   auto-posicionamento "esparso" do Grid só avança a coluna — nunca retrocede. Se os itens aparecem
   no DOM em ordem **decrescente** de coluna (ex.: item na coluna 3 antes do item na coluna 2, como
@@ -116,6 +159,11 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   cai sozinho numa linha implícita nova. Sempre que uma linha de grid tiver itens com `grid-column`
   fixo e a ordem de colunas não for necessariamente crescente, fixar `grid-row` explicitamente em
   todos eles (como em `.org-lateral-row`) em vez de confiar no auto-posicionamento.
+- Quadros informativos simples (Organograma, "Autarquia"/"Fundos"/"Grupos", 12/12/2026):
+  `.organograma-quadros` — grade responsiva (`grid-template-columns:repeat(auto-fit,minmax(...))`)
+  de cartões brancos (`.organograma-quadro`) com título e lista simples, sem interação (sem
+  clique/expandir). Candidato a reaproveitar para qualquer conteúdo "à parte" da estrutura principal
+  de uma página, que não deva virar nó na árvore/lista principal.
 - Ícone de ajuda com painel de legenda (Organograma): padrão genérico para expor uma legenda
   opcional sem ocupar espaço permanente no formulário — um botão circular pequeno (`.icon-help-btn`,
   "?") ao lado do rótulo de um campo, que alterna (`hidden`) um painel de texto/lista logo abaixo
