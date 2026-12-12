@@ -279,6 +279,10 @@ correspondente, não ao final da lista.
   grupo — sem mover item entre categorias. Quando a própria categoria (quadro) também tem CRUD
   (criar/renomear/excluir), seus botões de ação ficam no cabeçalho da seção
   (`.organograma-quadro-admin-heading`), ao lado do "+ Novo cartão" — não dentro da lista de itens.
+  Quando o cabeçalho da seção (`.view-heading{align-items:end}`) também tem um botão próprio (ex.:
+  "+ Novo quadro"), reservar uma margem superior explícita no contêiner da lista abaixo (não confiar
+  só no espaçamento natural do cabeçalho) — texto de descrição de tamanho variável pode empurrar o
+  botão do cabeçalho para perto do primeiro botão da lista.
 - Botão circular de link do cartão (`.org-go`): ícone de globo com cursor (não um ícone de link
   genérico), reaproveitando o mesmo sistema de `<path>` com `stroke:currentColor;fill:none` dos
   demais ícones do Organograma (`ORGANOGRAMA_ICONS`).
@@ -294,6 +298,12 @@ correspondente, não ao final da lista.
 - Campo de busca com botão "×" embutido para limpar: `.organograma-search` com
   `position:relative`, botão `position:absolute` à direita (padding extra no input para não
   sobrepor o texto digitado), visível só quando o campo tem valor.
+- Um único campo de busca pode cobrir várias árvores independentes na mesma página (ex.: árvore
+  principal do Organograma + cada mini-árvore de "Quadros complementares", cada uma com seu próprio
+  estado de expandir/recolher e seu próprio canvas SVG de conectores): marcar `data-organograma-
+  search` em todo cartão pesquisável, não só na árvore "principal", e replicar — em vez de
+  compartilhar — o parâmetro `forceOpen`/estado de busca para cada árvore, redesenhando o SVG de
+  cada uma após o re-render.
 
 ## Acessibilidade
 

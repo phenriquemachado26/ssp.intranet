@@ -1107,7 +1107,7 @@
       orderByCategoria.set(categoriaId, order);
       return {
         id: index + 1, categoria_id: categoriaId, sigla: node.sigla, descricao: node.descricao,
-        lei: node.lei, display_order: order, created_at: nowStamp(),
+        lei: node.lei, link: node.link || '', display_order: order, created_at: nowStamp(),
       };
     });
   }
@@ -1689,10 +1689,12 @@
       if (!descricao) return [400, { error: 'Informe a descrição.' }];
       const sigla = String(data.sigla || '').trim();
       const lei = String(data.lei || '').trim();
+      const link = String(data.link || '').trim();
+      if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
       const siblings = db.organograma_quadros.filter((i) => i.categoria_id === categoriaId);
       const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       db.organograma_quadros.push({
-        id: nextId(db, 'organograma_quadros'), categoria_id: categoriaId, sigla, descricao, lei,
+        id: nextId(db, 'organograma_quadros'), categoria_id: categoriaId, sigla, descricao, lei, link,
         display_order: order, created_at: nowStamp(),
       });
       return [201, { message: 'Cartão incluído no quadro.' }];
@@ -1822,11 +1824,13 @@
       if (!descricao) return [400, { error: 'Informe a descrição.' }];
       const sigla = String(data.sigla || '').trim();
       const lei = String(data.lei || '').trim();
+      const link = String(data.link || '').trim();
+      if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
       if (item.categoria_id !== categoriaId) {
         const siblings = db.organograma_quadros.filter((i) => i.id !== id && i.categoria_id === categoriaId);
         item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       }
-      Object.assign(item, { categoria_id: categoriaId, sigla, descricao, lei });
+      Object.assign(item, { categoria_id: categoriaId, sigla, descricao, lei, link });
       return [200, { message: 'Cartão do quadro atualizado.' }];
     }
 

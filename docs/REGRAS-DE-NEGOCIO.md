@@ -246,7 +246,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   tinha escolhido manualmente) — senão um cartão em ramo fechado nunca apareceria na busca. Campo
   vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar. Desde 12/12/2026,
   o campo mostra um botão "×" dentro dele (só quando há texto digitado) para limpar a busca com um
-  clique — equivalente a apagar o texto manualmente, aciona a mesma lógica de campo vazio.
+  clique — equivalente a apagar o texto manualmente, aciona a mesma lógica de campo vazio. Desde
+  12/12/2026 (ajuste adicional, a pedido do usuário), a busca também alcança os cartões da seção
+  **Quadros complementares** (`#organograma-quadros`, árvores próprias por categoria,
+  `RN-ORGANOGRAMA-026`/`035`): um termo que combine com sigla/descrição de um item (ou com o nome da
+  categoria) força a árvore daquele quadro a expandir temporariamente, destaca o cartão e redesenha
+  os conectores daquele quadro, pela mesma lógica de "não desmontar a estrutura" já usada na árvore
+  principal. Quando há resultado em ambas as seções, a rolagem vai para o primeiro cartão em ordem
+  de aparição na página (árvore principal antes dos quadros).
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -361,7 +368,11 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   (`organograma.html`) passa a buscar a lista de quadros via `GET /api/organograma-quadro-categorias`
   (leitura pública, sem permissão) em vez de uma lista fixa no código — um quadro recém-criado sem
   nenhum cartão ainda não aparece na página pública (mesma regra de "sem itens, sem quadro visível"
-  de `RN-ORGANOGRAMA-022`), mas já aparece no painel para receber o primeiro cartão.
+  de `RN-ORGANOGRAMA-022`), mas já aparece no painel para receber o primeiro cartão. Desde
+  12/12/2026, cada cartão (`organograma_quadros`) também segue o mesmo padrão **sigla, descrição e
+  link** do organograma principal (`RN-ORGANOGRAMA-016`): campo `link` opcional, mesma validação de
+  URL segura (`safeUrl`: deve começar com `#`, `/`, `http://` ou `https://`), badge "🔗" na lista do
+  painel e botão circular de link (ícone de globo com cursor) na página pública quando preenchido.
 - **RN-ORGANOGRAMA-026** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-022` que descrevia os três
   quadros complementares como lista simples (`<ul><li>`). A pedido do usuário (12/12/2026), cada
   quadro passa a usar o **mesmo visual e a mesma regra de interação do organograma público**
@@ -980,7 +991,21 @@ Administrador do Site.
   do mesmo pai) que reduz esse afastamento pré-curva para `+6` (em vez de `+20` sem empilhamento, ou
   `+14` empilhado), devolvendo um orçamento de ~39px — confirmado por inspeção direta das
   coordenadas do `<path>` antes/depois e por captura de tela mostrando setas de comprimento normal
-  nos 4 cartões em árvore seguintes. `assets/js/organograma.js`, `assets/js/painel.js`.
+  nos 4 cartões em árvore seguintes. `assets/js/organograma.js`, `assets/js/painel.js`. (7) **Tronco
+  da lista lateral contínuo entre cartões**: o usuário reportou (12/12/2026, nova captura de tela)
+  que todos os cartões marcados como `lateral` tinham "um espaço" nas linhas entre eles. Causa: o
+  traço vertical central (tronco) que liga cartões laterais consecutivos era redesenhado a cada
+  fileira com um novo comando SVG "moveto" partindo da borda inferior do cartão **anterior**
+  (`box.bottom-origin.top+10`, usado pelo item 5 acima para a transição final lateral→árvore), em
+  vez de continuar exatamente do ponto de ramificação (`cy-10`) onde o segmento anterior do tronco
+  havia parado — como o tronco fica no espaço vazio entre as colunas alternadas (nunca atrás de um
+  cartão), esse intervalo ficava **visivelmente em branco**, e não oculto. Corrigido fazendo cada
+  fileira iniciar seu traço exatamente onde a fileira anterior parou (`cy-10` da fileira anterior),
+  mantendo separado o cálculo do ponto de chegada da transição final lateral→árvore (item 5), que
+  continua usando a borda inferior do **último** cartão lateral. Confirmado por inspeção direta das
+  coordenadas do `<path>` (fim de um segmento = início exato do próximo) e por captura de tela
+  mostrando o tronco como uma linha reta e contínua. Distância entre os cartões não muda — só o
+  traço do tronco deixou de ter lacuna. `assets/js/organograma.js`, `assets/js/painel.js`.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -1234,6 +1259,46 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário ("o campo de busca devem considerar a busca nos cartões dos
+  quadros complementares"), a busca da página pública do Organograma passa a alcançar também os
+  cartões da seção Quadros complementares, que até então tinham árvore/estado de expandir-recolher
+  totalmente independentes da árvore principal e nenhum atributo de busca (ajusta
+  `RN-ORGANOGRAMA-017`). `organogramaQuadroNodeHtml` ganha `data-organograma-search` (mesma
+  normalização de acento/caixa já usada na árvore principal); `organogramaQuadroBranchHtml` ganha um
+  parâmetro `forceOpen` (espelhando `organogramaBranchHtml`) para expandir temporariamente os ramos
+  do quadro durante uma busca ativa, sem alterar o estado que o usuário já tinha escolhido
+  manualmente; `applyOrganogramaSearch` passa a destacar cartões e redesenhar os conectores SVG de
+  ambas as seções (árvore principal e cada mini-árvore de quadro). Testado com termo que só existe
+  num cartão de quadro ("FUNDESP"): quadro expande, cartão é destacado, linha é redesenhada; termo
+  limpo reverte ambas as seções ao estado anterior; termo que só existe na árvore principal continua
+  funcionando sem regressão. `assets/js/organograma.js`.
+- 12/12/2026: a pedido do usuário, os cartões de Quadros complementares passam a seguir o mesmo
+  padrão sigla/descrição/link do organograma principal (ajusta `RN-ORGANOGRAMA-035`): campo `link`
+  opcional em `organograma_quadros`, com a mesma validação de URL segura (`safeUrl`), badge "🔗" na
+  lista do painel e botão circular de link (globo com cursor) na página pública quando preenchido.
+  Confirmado de ponta a ponta editando o link de um cartão no painel e verificando o resultado na
+  página pública. `assets/js/mock-backend.js`, `assets/js/organograma.js`, `assets/js/painel.js`,
+  `painel.html`.
+- 12/12/2026: usuário reportou que, na tela Administração, o botão "+ Novo quadro" (cabeçalho da
+  seção Quadros complementares) e o botão "+ Novo cartão" do primeiro quadro apareciam colados, sem
+  espaçamento. Causa: `#organograma-quadros-admin` não tinha nenhuma margem superior própria, e o
+  cabeçalho acima (`.view-heading{align-items:end}`) deixava pouca folga quando a descrição ocupava
+  3 linhas. Corrigido com uma nova regra `.organograma-quadros-admin{margin-top:20px}`, aplicada à
+  `div` correspondente em `painel.html`. Confirmado medindo a distância real entre o fim do
+  cabeçalho e o início da lista (20px após a correção, ~0px antes). `assets/css/styles.css`,
+  `painel.html`.
+- 12/12/2026: usuário reportou, com captura de tela, que todos os cartões marcados como `lateral`
+  tinham "um espaço" nas linhas entre eles e pediu para "aumentar a linha, para que elas fiquem numa
+  sequência" sem alterar a distância entre os cartões (ajusta `RN-ORGANOGRAMA-031`, item 7 novo).
+  Causa: o tronco vertical entre cartões laterais consecutivos era redesenhado a cada fileira
+  partindo da borda inferior do cartão anterior, em vez de continuar do ponto de ramificação onde o
+  segmento anterior do tronco havia parado — como o tronco fica no espaço vazio entre as colunas
+  alternadas, a lacuna ficava visível, e não escondida atrás de um cartão. Corrigido fazendo cada
+  segmento do tronco iniciar exatamente onde o anterior terminou, preservando separado o ponto usado
+  pela transição final lateral→árvore (já corrigida por `RN-ORGANOGRAMA-031`, item 5). Confirmado
+  por inspeção direta das coordenadas do `<path>` (fim de um segmento = início exato do próximo) e
+  por captura de tela mostrando o tronco como uma linha reta contínua. `assets/js/organograma.js`,
+  `assets/js/painel.js`.
 - 12/12/2026: a pedido do usuário, o ícone do botão circular de link do Organograma público muda de
   uma seta saindo de caixa para um globo com cursor (ajusta `RN-ORGANOGRAMA-016`), e o cartão-raiz
   "Secretaria da Segurança Pública" (SSP) ganha o link oficial `https://www.ssp.sp.gov.br/`

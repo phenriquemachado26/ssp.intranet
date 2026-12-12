@@ -2188,3 +2188,46 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/
   quanto no servidor; exclusão em cascata é uma escolha de produto confirmada com o usuário, não uma
   falha — sem exposição de dado de terceiro. Link da SSP é uma URL institucional pública fixa no
   código, sem entrada de usuário envolvida.
+
+## 12/12/2026 — Tronco da lista lateral contínuo; espaçamento do botão "+ Novo quadro"; link nos cartões de quadros; busca alcança quadros complementares
+
+A pedido do usuário, quatro ajustes adicionais no Organograma: (1) o tronco vertical que liga
+cartões `lateral` consecutivos deixou de ter lacunas visíveis entre fileiras — cada segmento agora
+começa exatamente onde o anterior terminou (ajusta `RN-ORGANOGRAMA-031`, item 7 novo), sem alterar a
+distância entre os cartões; (2) corrigido espaçamento quase nulo entre o botão "+ Novo quadro" do
+cabeçalho e o "+ Novo cartão" do primeiro quadro, na tela Administração (`.organograma-quadros-
+admin{margin-top:20px}`); (3) cartões de `organograma_quadros` ganham campo `link` opcional, mesmo
+padrão sigla/descrição/link do organograma principal (ajusta `RN-ORGANOGRAMA-035`); (4) campo de
+busca da página pública passa a alcançar também os cartões da seção Quadros complementares, que
+tinham árvore e estado de expandir/recolher totalmente independentes da árvore principal (ajusta
+`RN-ORGANOGRAMA-017`).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/js/mock-backend.js`,
+`painel.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos três arquivos JS alterados. Testado via
+  Playwright: (1) tronco lateral — inspeção direta das coordenadas do atributo `d` do `<path>`
+  confirmando que o fim de cada segmento coincide exatamente com o início do próximo (antes havia
+  lacunas reais, ex. um segmento terminando em y=142 e o próximo começando em y=206), e captura de
+  tela confirmando visualmente uma linha reta contínua; (2) espaçamento do botão — distância medida
+  entre o fim do cabeçalho e o início da lista de quadros (20px após a correção, ~0px antes); (3)
+  link nos cartões de quadro — editado o link de um cartão existente no painel e confirmado que a
+  página pública passou a mostrar o botão circular de link com a URL salva; (4) busca alcançando
+  quadros — termo que só existe num cartão de quadro ("FUNDESP") expande o quadro correspondente,
+  destaca o cartão e redesenha a linha; termo limpo reverte o quadro ao estado recolhido anterior;
+  termo que só existe na árvore principal continua funcionando sem regressão (sem matches
+  indevidos). Nenhum erro de console em nenhum cenário. Arquivos de teste temporários e servidor
+  local de verificação removidos ao final. **Pendência não resolvida, já registrada na tarefa
+  anterior**: processos `python` órfãos acumulados na porta 8088 em sessões passadas continuam sem
+  solução automatizada neste ambiente (tentativa de finalização ampla bloqueada pelo classificador
+  de segurança do harness) — fica para o usuário encerrar manualmente, se desejar.
+- **Validator**: autovalidação — o tronco contínuo é um ajuste isolado ao cálculo de coordenadas já
+  existente (`drawOrganogramaLines`/`organogramaPreviewDrawLines`), sem mudar a estrutura de dados
+  nem o comportamento de nenhuma outra regra; o campo `link` do quadro reaproveita, ponto a ponto, a
+  validação (`safeUrl`) já aprovada para `organograma_items`; a extensão da busca reaproveita a
+  mesma técnica de "forçar expansão sem perder o estado manual do usuário" já usada e aprovada na
+  árvore principal (`RN-ORGANOGRAMA-017`), só replicada para a árvore independente dos quadros.
+- **Security Specialist**: sem achados críticos ou altos. Nenhuma das quatro mudanças introduz nova
+  superfície de entrada do usuário além do já existente: o campo `link` do quadro usa a mesma
+  validação de URL segura já em produção; a busca e o tronco de conectores são puramente
+  client-side, sem leitura/escrita de dado novo; o ajuste de CSS não tem implicação de segurança.

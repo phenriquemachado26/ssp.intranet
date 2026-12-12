@@ -532,3 +532,21 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   entidade nova com `nextId()` precisa de uma entrada em `db.seq` **nos dois lugares** onde `db` é
   construído — e o teste de verificação precisa cobrir edição/exclusão do item criado, não só a
   contagem após criar.
+- **12/12/2026 — um traço SVG desenhado "por fileira" (um `M...` por item de uma lista) só fica
+  visualmente contínuo se cada novo segmento começar exatamente onde o anterior parou; começar do
+  último elemento de **dados** (ex.: a borda do cartão anterior) em vez do último ponto **desenhado**
+  (ex.: o ponto de ramificação) deixa uma lacuna real sempre que os dois não coincidem.** O tronco
+  vertical da lista lateral do Organograma (`drawOrganogramaLines`/`organogramaPreviewDrawLines`)
+  redesenhava, a cada fileira, um novo `M${x} ${y}` com `y` vindo de `box.bottom-origin.top+10` (a
+  borda inferior do cartão anterior) — valor correto para a transição final lateral→árvore
+  (`afterLateral`, lição acima), mas usado por engano também entre fileiras **lateral→lateral**, onde
+  o segmento anterior do tronco só ia até o ponto de ramificação (`cy-10`, bem acima da borda do
+  cartão). Como o tronco fica no espaço vazio entre as colunas alternadas (nunca atrás de um cartão),
+  a lacuna entre `cy-10` e `box.bottom-origin.top+10` ficava **visível**, não escondida — só
+  percebida pelo usuário olhando a tela renderizada, não teria aparecido num teste automatizado que
+  só conferisse "o path existe"/"tem N segmentos". Corrigido guardando `y=cy-10` para o início do
+  próximo segmento, e calculando a borda inferior (`lastBottom`) à parte, só para quando o loop
+  termina (valor que o código seguinte, de transição final, ainda precisa). Lição: ao desenhar uma
+  sequência de segmentos conectados, o ponto de partida do próximo é sempre o ponto de chegada
+  **desenhado** do anterior, não um valor recalculado independentemente a partir dos dados — mesmo
+  que esse valor pareça "mais preciso".
