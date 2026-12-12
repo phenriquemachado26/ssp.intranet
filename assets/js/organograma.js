@@ -94,6 +94,7 @@ function drawOrganogramaLines(wrap){
     // do cartão pai, passa por cada cartão lateral (na ordem de exibição) e só depois continua até a
     // fileira em árvore, se houver.
     const lateralWrap=group.querySelector(':scope>.org-lateral-public');
+    const afterLateral=!!lateralWrap;
     if(lateralWrap){
       Array.from(lateralWrap.children).forEach(rowEl=>{
         const targetBranch=rowEl.querySelector(':scope>.org-branch');
@@ -118,7 +119,7 @@ function drawOrganogramaLines(wrap){
     const targets=branchEls.map(b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
     if(stacked){
       const rail=targets[0].left-origin.left-26;
-      const bend=y+14;
+      const bend=y+(afterLateral?6:14);
       const last=targets.at(-1);
       const end=last.top-origin.top+last.height/2;
       line(`M${x} ${y} V${bend-9} q0 9 -9 9 H${rail+12} q-12 0 -12 12 V${end-8}`);
@@ -128,7 +129,7 @@ function drawOrganogramaLines(wrap){
         arrow(tip,cy,-90);
       });
     }else{
-      const split=y+20;
+      const split=y+(afterLateral?6:20);
       line(`M${x} ${y} V${split}`);
       targets.forEach(box=>{
         const cx=box.left-origin.left+box.width/2,tip=box.top-origin.top-5;

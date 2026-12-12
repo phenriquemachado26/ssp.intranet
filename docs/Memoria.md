@@ -505,3 +505,30 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   visualmente (não por medição), prefira uma folga generosa e óbvia a uma folga apenas
   "matematicamente correta" — o padrão de aceite aqui é o olho humano, não o valor do atributo `d`.
   `zoom` (ou qualquer `transform:scale()`), sem compensar o fator numa ponta ou na outra.
+- **12/12/2026 — corrigir uma sobreposição pode apertar o orçamento geométrico da transição
+  seguinte; ao mudar o ponto de partida de uma linha, reconferir também os deslocamentos fixos que
+  um trecho posterior soma a partir dele.** Ao trocar, no conector lateral→árvore do Organograma, o
+  ponto de partida da linha do centro do cartão (`cy+10`) para a borda inferior real
+  (`box.bottom-origin.top+10`, lição acima), a sobreposição no cartão "CIISP-SP" foi resolvida, mas
+  o trecho seguinte (curva+linha para a fileira em árvore) usava um afastamento fixo (`+20`/`+14`)
+  pensado para o *antigo* ponto de partida — com o novo ponto de partida (mais abaixo) e a mesma
+  folga de 60px em CSS entre as duas seções, sobrava pouco espaço para a curva, dando a impressão de
+  linha "curta, ou quebrada". Corrigido com um afastamento menor (`+6`), só nesta transição
+  específica (flag `afterLateral`). Lição: ao mudar de onde uma linha "nasce", sempre reconferir o
+  orçamento de tudo que vem depois dela no mesmo eixo — não só o ponto que estava sendo corrigido.
+- **12/12/2026 — ao adicionar uma nova entidade com `nextId(db, tabela)`, conferir se `db.seq` inclui
+  essa chave tanto no caminho de banco novo (`seedDb()`) quanto no de upgrade (`reconcileSeed()`);
+  faltar só num dos dois caminhos pode passar despercebido no teste errado.** Ao implementar o CRUD
+  de `organograma_quadros`, a chave `organograma_quadros` foi adicionada a `db.seq` dentro de
+  `reconcileSeed()` (caminho de banco **já existente**), mas esquecida no objeto `seq` inicial de
+  `seedDb()` (caminho de banco **novo**). Resultado: `nextId(db,'organograma_quadros')` em
+  `(db.seq['organograma_quadros']||0)+1` começava em `1` para qualquer navegador novo, colidindo com
+  o `id:1` já usado pelo primeiro item semeado ("Caixa Beneficente da Polícia Militar") — criar um
+  item novo pelo painel não dava erro, mas **editar** esse item novo na verdade editava o item
+  semeado (mesmo `id`, `Array.find` sempre retorna o primeiro). Só foi pego testando o fluxo completo
+  (criar → editar → conferir texto) num navegador com banco **recém-criado** via Playwright; um teste
+  que só conferisse a criação (contagem de itens) não teria notado a colisão. Corrigido adicionando
+  `organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length` ao `seq` de `seedDb()`. Lição: toda
+  entidade nova com `nextId()` precisa de uma entrada em `db.seq` **nos dois lugares** onde `db` é
+  construído — e o teste de verificação precisa cobrir edição/exclusão do item criado, não só a
+  contagem após criar.

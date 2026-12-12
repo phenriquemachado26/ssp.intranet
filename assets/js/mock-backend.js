@@ -608,8 +608,9 @@
   // Quadros complementares do Organograma: "Autarquia", "Fundos" e "Grupos" — unidades sem
   // subordinação indicada na imagem oficial, exibidas em três quadros à parte na página pública
   // (fora da árvore principal, sem cartão intermediário). Mesma transcrição fornecida pelo usuário
-  // que originou `DEMO_ORGANOGRAMA_SEED`. Somente leitura no protótipo (sem CRUD no painel ainda —
-  // ver pendência em docs/Progresso.md).
+  // que originou `DEMO_ORGANOGRAMA_SEED`. Categorias são fixas (não é possível criar uma categoria
+  // nova pelo painel, só itens dentro das três existentes) — ver RN-ORGANOGRAMA-033.
+  const ORGANOGRAMA_QUADRO_CATEGORIAS = ['Autarquia', 'Fundos', 'Grupos'];
   const DEMO_ORGANOGRAMA_QUADROS_SEED = [
     { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74' },
     { categoria: 'Fundos', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública', lei: 'Lei 17219/2019' },
@@ -1028,6 +1029,7 @@
       if (sigla && !i.sigla) i.sigla = sigla;
     });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
+    db.seq.organograma_quadros = db.organograma_quadros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_quadros || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.
@@ -1096,7 +1098,7 @@
     const db = {
       seedVersion: SEED_VERSION,
       organogramaStructureVersion: ORGANOGRAMA_STRUCTURE_VERSION,
-      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length },
+      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length },
       users: await Promise.all([
         ...DEMO_ACCOUNTS.map(async (account, index) => ({
           id: index + 1, name: account.name, cpf: account.cpf, email: account.email, role: account.role,
@@ -1338,7 +1340,7 @@
   // nos próprios handlers de `route()`.
   const AUDIT_AREA_BY_RESOURCE = {
     profiles: 'identity', 'footer-settings': 'identity', menu: 'menu', notices: 'notices',
-    'quick-access': 'quick_access', organograma: 'organograma', users: 'users', requests: 'users', 'access-requests': 'users',
+    'quick-access': 'quick_access', organograma: 'organograma', 'organograma-quadros': 'organograma', users: 'users', requests: 'users', 'access-requests': 'users',
     'pending-changes': 'approvals', 'change-control': 'approvals',
     'audit-logs': 'audit_logs', 'site-settings': 'overview',
   };
@@ -1623,6 +1625,23 @@
       return [201, { message: 'Cartão do organograma criado.' }];
     }
 
+    if (method === 'POST' && path === '/api/organograma-quadros') {
+      requirePermission(db, 'organograma');
+      const categoria = String(data.categoria || '').trim();
+      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
+      const descricao = String(data.descricao || '').trim();
+      if (!descricao) return [400, { error: 'Informe a descrição.' }];
+      const sigla = String(data.sigla || '').trim();
+      const lei = String(data.lei || '').trim();
+      const siblings = db.organograma_quadros.filter((i) => i.categoria === categoria);
+      const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
+      db.organograma_quadros.push({
+        id: nextId(db, 'organograma_quadros'), categoria, sigla, descricao, lei,
+        display_order: order, created_at: nowStamp(),
+      });
+      return [201, { message: 'Cartão incluído no quadro.' }];
+    }
+
     if (method === 'POST' && path === '/api/quick-access') {
       const session = requirePermission(db, 'quick_access');
       if (!safeUrl(data.url)) return [400, { error: 'Use uma URL iniciada por https://, http://, / ou #.' }];
@@ -1713,6 +1732,34 @@
       if (queueIfRequired(db, session, 'reorder', 'menu_item', null, data)) return [202, { message: 'Alteração enviada para validação do Administrador Master.', pending: true }];
       reorder(db.menu_items, data.ids || []);
       return [200, { message: 'Ordem do menu atualizada.' }];
+    }
+
+    if (method === 'PUT' && path === '/api/organograma-quadros/reorder') {
+      requirePermission(db, 'organograma');
+      const categoria = String(data.categoria || '').trim();
+      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
+      const siblings = db.organograma_quadros.filter((i) => i.categoria === categoria);
+      reorder(siblings, data.ids || []);
+      return [200, { message: 'Ordem do quadro atualizada.' }];
+    }
+
+    if (method === 'PUT' && path.startsWith('/api/organograma-quadros/')) {
+      requirePermission(db, 'organograma');
+      const id = parseId(path);
+      const item = db.organograma_quadros.find((i) => i.id === id);
+      if (!item) return [404, { error: 'Cartão não encontrado.' }];
+      const categoria = String(data.categoria || '').trim();
+      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
+      const descricao = String(data.descricao || '').trim();
+      if (!descricao) return [400, { error: 'Informe a descrição.' }];
+      const sigla = String(data.sigla || '').trim();
+      const lei = String(data.lei || '').trim();
+      if (item.categoria !== categoria) {
+        const siblings = db.organograma_quadros.filter((i) => i.id !== id && i.categoria === categoria);
+        item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
+      }
+      Object.assign(item, { categoria, sigla, descricao, lei });
+      return [200, { message: 'Cartão do quadro atualizado.' }];
     }
 
     if (method === 'PUT' && path === '/api/organograma/reorder') {
@@ -1914,6 +1961,7 @@
       if (path.startsWith('/api/quick-access/')) requirePermission(db, 'quick_access');
       if (path.startsWith('/api/notices/')) requirePermission(db, 'notices');
       if (path.startsWith('/api/organograma/')) requirePermission(db, 'organograma');
+      if (path.startsWith('/api/organograma-quadros/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/profiles/') && db.header_profiles.find((p) => p.id === id)?.locked) {
         return [409, { error: 'Este perfil é protegido e não pode ser excluído.' }];
       }
@@ -1939,6 +1987,8 @@
         db.quick_access = db.quick_access.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/notices/')) {
         db.notices = db.notices.filter((n) => n.id !== id);
+      } else if (path.startsWith('/api/organograma-quadros/')) {
+        db.organograma_quadros = db.organograma_quadros.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/organograma/')) {
         const removeIds = new Set([id, ...organogramaDescendantIds(db, id)]);
         db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));

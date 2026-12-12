@@ -242,6 +242,15 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   aparecer expandida** temporariamente (sem alterar o estado de expandir/recolher que o usuário já
   tinha escolhido manualmente) — senão um cartão em ramo fechado nunca apareceria na busca. Campo
   vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar.
+- **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
+  (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
+  centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
+  tela** (`position:fixed`, abaixo do cabeçalho `sticky` de 80px), permanecendo visíveis mesmo quando
+  a busca rola a página até o cartão encontrado (`RN-ORGANOGRAMA-017`). Em telas estreitas
+  (`max-width:620px`), a caixa flutuante sobe para `top:82px`/`left:10px` e o título "Organograma"
+  ganha `padding-top` extra para não ficar coberto pela caixa. Confirmado por `RN-ORGANOGRAMA-017`:
+  o campo já buscava por sigla **e** descrição desde a criação da regra — pedido do usuário de
+  "buscar também pela descrição" não exigiu mudança de código, só confirmação.
 - **RN-ORGANOGRAMA-018** `confirmada`: Todo cartão tem um **modo de exibição** (`layout`: `arvore` ou
   `lateral`), escolhido no cadastro/edição no painel por uma **flag deslizante**
   ("Árvore"/"Lateral", mesmo componente `.yes-no-switch` usado em outras partes do painel — ex.:
@@ -313,11 +322,22 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   informativos** abaixo da árvore (`#organograma-quadros`): Autarquia (Caixa Beneficente da Polícia
   Militar — Lei 452/74), Fundos (FUNDESP — Lei 17219/2019; FISP — Lei 10328/1999) e Grupos (GSPOFP;
   GSTD-TIC). Leitura pública via `GET /api/organograma-quadros`, sem exigência de permissão (mesmo
-  padrão de `GET /api/organograma`). Pendência: **sem CRUD no painel ainda** — conteúdo só editável
-  alterando `DEMO_ORGANOGRAMA_QUADROS_SEED` em `assets/js/mock-backend.js`; avaliar com o usuário se
-  vale a pena um cadastro dedicado no painel, como o do Organograma. Revoga parcialmente a parte de
-  `RN-ORGANOGRAMA-011` que descrevia essas três categorias como removidas sem substituto — agora têm
-  este quadro à parte.
+  padrão de `GET /api/organograma`). Revoga parcialmente a parte de `RN-ORGANOGRAMA-011` que
+  descrevia essas três categorias como removidas sem substituto — agora têm este quadro à parte.
+  Pendência de CRUD resolvida por `RN-ORGANOGRAMA-033`.
+- **RN-ORGANOGRAMA-033** `confirmada`: Ajusta `RN-ORGANOGRAMA-022` (resolve a pendência de "sem CRUD
+  no painel"). A pedido do usuário (12/12/2026), o painel ganha um cadastro dedicado para
+  `organograma_quadros` (Autarquia/Fundos/Grupos), na tela Organograma, abaixo da lista principal
+  (`#organograma-quadros-admin`). As **3 categorias são fixas** (não é possível criar uma quarta
+  categoria pelo painel, só itens dentro das 3 existentes) — cada categoria tem um cabeçalho e um
+  botão "+ Novo cartão" (`POST /api/organograma-quadros`). Cada item tem sigla (opcional), descrição
+  (obrigatória) e lei (opcional), editável (`PUT /api/organograma-quadros/:id`) e excluível (`DELETE
+  /api/organograma-quadros/:id`, com confirmação via `confirmAction`), reaproveitando a mesma
+  permissão `organograma` (sem permissão nova). Reordenação **só dentro de uma mesma categoria**
+  (arrastar/soltar, mesmo padrão do Organograma principal), via `PUT
+  /api/organograma-quadros/reorder`. Entra no log de auditoria pelo fallback genérico de descrição
+  (`AUDIT_AREA_BY_RESOURCE['organograma-quadros']='organograma'`), sem entrar na fila de validação do
+  Master (mesma regra do Organograma principal — essa entidade nunca participou da fila).
 - **RN-ORGANOGRAMA-026** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-022` que descrevia os três
   quadros complementares como lista simples (`<ul><li>`). A pedido do usuário (12/12/2026), cada
   quadro passa a usar o **mesmo visual e a mesma regra de interação do organograma público**
@@ -924,7 +944,19 @@ Administrador do Site.
   "último filho do item 1.0, cadastrado como lateral, está sobrepondo a linha dos demais filhos,
   cadastrados como árvore"). Corrigido usando a borda inferior real do cartão
   (`box.bottom-origin.top+10`) em vez do centro vertical, em `drawOrganogramaLines` e
-  `organogramaPreviewDrawLines`.
+  `organogramaPreviewDrawLines`. (6) **Orçamento da curva na mesma transição lateral→árvore
+  ajustado**: a correção do item (5) resolveu a sobreposição, mas o usuário relatou em seguida que a
+  seta para os filhos em árvore (1.12-1.15) passou a parecer "curta, ou quebrada" — a folga fixa de
+  60px em CSS (`.org-children,.org-children-row{padding-top:60px}`) entre a lista lateral e a
+  fileira em árvore seguinte precisa acomodar tanto a margem para sair do cartão (item 5, nova) quanto
+  o afastamento fixo que a curva usava antes de começar a dobrar (`+20`/`+14`, pensado para a conta
+  antiga, baseada no centro do cartão) — as duas margens juntas não cabiam mais no mesmo espaço de
+  60px, sobrando só ~25px para curva+linha+seta (contra ~44-54px necessários). Corrigido com uma nova
+  flag `afterLateral` (verdadeira só nesta transição específica, lista lateral → fileira em árvore
+  do mesmo pai) que reduz esse afastamento pré-curva para `+6` (em vez de `+20` sem empilhamento, ou
+  `+14` empilhado), devolvendo um orçamento de ~39px — confirmado por inspeção direta das
+  coordenadas do `<path>` antes/depois e por captura de tela mostrando setas de comprimento normal
+  nos 4 cartões em árvore seguintes. `assets/js/organograma.js`, `assets/js/painel.js`.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -1178,6 +1210,38 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, painel ganha cadastro dedicado (criar/editar/excluir/reordenar)
+  para os quadros complementares do Organograma — Autarquia, Fundos e Grupos (`RN-ORGANOGRAMA-033`
+  nova, ajusta `RN-ORGANOGRAMA-022`, resolvendo a pendência de "sem CRUD no painel ainda" deixada
+  naquela regra). Backend: `POST`/`PUT`/`PUT .../reorder`/`DELETE` em `/api/organograma-quadros`,
+  reaproveitando a permissão `organograma` e o padrão de validação/reordenação já usado por
+  `organograma_items`. **Bug encontrado e corrigido durante o teste**: o inicializador de `db.seq`
+  para bancos **novos** (`seedDb()`) nunca incluía a chave `organograma_quadros` (só
+  `organograma_items`); como `nextId()` usa `(db.seq[tabela]||0)+1`, o primeiro item criado pelo
+  painel recebia `id:1`, colidindo com o primeiro item já semeado ("Caixa Beneficente da Polícia
+  Militar", também `id:1`) — editar o item novo na verdade editava o item semeado (confirmado via
+  teste automatizado: a descrição do item editado substituiu a do item semeado errado, com sigla
+  em branco). Corrigido adicionando `organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length` ao
+  objeto `seq` de `seedDb()`. Testado via Playwright: criar, editar, excluir e reordenar
+  (arrastar/soltar) dentro de uma categoria, com persistência confirmada após recarregar a página,
+  sem erros de console. `assets/js/mock-backend.js`, `assets/js/painel.js`, `painel.html`,
+  `assets/css/styles.css`.
+- 12/12/2026: a pedido do usuário, campo de busca e botão "Recolher" do Organograma público passam a
+  flutuar fixos no canto superior esquerdo da tela, abaixo do cabeçalho, permanecendo visíveis
+  enquanto a busca rola a página até o cartão encontrado (`RN-ORGANOGRAMA-034` nova, ajusta
+  `RN-ORGANOGRAMA-017`/`023`). Ajuste de `padding-top` no título em telas estreitas para não ficar
+  coberto pela caixa flutuante. Confirmado, sem necessidade de mudança de código, que a busca já
+  filtrava por sigla **e** descrição desde `RN-ORGANOGRAMA-017` — pedido do usuário de "buscar
+  também pela descrição" já estava atendido. `organograma.html`, `assets/css/styles.css`.
+- 12/12/2026: usuário reportou que, após a correção da sobreposição do cartão "CIISP-SP" (entrada
+  anterior deste histórico), as linhas para os filhos em árvore seguintes (1.12-1.15) passaram a
+  parecer "curtas, ou quebradas" (ajusta `RN-ORGANOGRAMA-031`, item 6). Causa: a folga fixa de 60px
+  em CSS entre a lista lateral e a fileira em árvore seguinte precisava acomodar tanto a nova margem
+  para sair do cartão quanto o afastamento pré-curva antigo (`+20`/`+14`), que juntos não cabiam mais
+  no mesmo espaço, sobrando ~25px para curva+linha+seta. Corrigido com uma flag `afterLateral` que
+  usa um afastamento menor (`+6`) só nesta transição específica, devolvendo ~39px de orçamento.
+  Confirmado por inspeção direta das coordenadas do `<path>` e por captura de tela.
+  `assets/js/organograma.js`, `assets/js/painel.js`.
 - 12/12/2026: usuário reportou, com captura de tela, que o último filho lateral do item "1.0"
   (SSP, cartão "CIISP-SP") sobrepunha a linha dos demais filhos cadastrados em árvore (1.12-1.15).
   Causa: a linha horizontal que liga o tronco à fileira em árvore nascia 10px abaixo do **centro**

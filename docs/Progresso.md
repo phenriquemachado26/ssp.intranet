@@ -2095,3 +2095,49 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/organograma.js`, `as
   cartão), sem alterar a fórmula de curva/seta já validada nas rodadas anteriores.
 - **Security Specialist**: n/a — dado institucional público (sigla) e ajuste de geometria SVG
   client-side, sem novo endpoint, sem dado sensível envolvido.
+
+## 12/12/2026 — CRUD dos quadros complementares do Organograma; conector lateral→árvore reajustado; busca flutuante
+
+A pedido do usuário, três entregas no Organograma: (1) correção do orçamento geométrico do conector
+na transição lista lateral → fileira em árvore, que havia ficado "curto/quebrado" após a correção de
+sobreposição da rodada anterior (ajusta `RN-ORGANOGRAMA-031`, item 6); (2) campo de busca + botão
+"Recolher" da página pública passam a flutuar fixos no canto superior esquerdo da tela, permanecendo
+visíveis durante a rolagem automática até o resultado (`RN-ORGANOGRAMA-034` nova) — confirmado também,
+sem necessidade de código, que a busca já cobria sigla e descrição; (3) novo cadastro no painel
+(criar/editar/excluir/reordenar) para os quadros complementares (Autarquia/Fundos/Grupos),
+resolvendo a pendência de `RN-ORGANOGRAMA-022` (`RN-ORGANOGRAMA-033` nova).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/js/mock-backend.js`,
+`organograma.html`, `painel.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/DESIGN-SYSTEM.md`, `docs/Memoria.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `mock-backend.js`/`organograma.js`/`painel.js`.
+  Testado via Playwright, login real no painel (CPF `11111111111`/senha do seed): (1) conector
+  lateral→árvore — comparação direta das coordenadas do `<path>` antes/depois (orçamento ~25px →
+  ~39px) e screenshot mostrando setas de comprimento normal nos 4 cartões em árvore seguintes a
+  "CIISP-SP"; (2) busca flutuante — screenshot desktop confirmando posição fixa top-left abaixo do
+  cabeçalho, screenshot durante busca ativa confirmando que a caixa continua visível enquanto a
+  página rola até o cartão destacado, e screenshot em viewport mobile (390×700) confirmando que não
+  há sobreposição com o título após o ajuste de `padding-top`; busca por sigla isolada e por
+  descrição isolada confirmadas retornando exatamente 1 resultado cada; (3) CRUD dos quadros —
+  criação, edição e exclusão de um item de teste em "Grupos" confirmadas (contagem de linhas antes/
+  depois, texto exibido, sem erro de console); **bug real encontrado e corrigido durante o teste**:
+  `db.seq` de um banco **novo** (`seedDb()`) não incluía `organograma_quadros`, fazendo o primeiro
+  item criado pelo painel colidir com `id:1` do item já semeado — editar o item novo na verdade
+  editava o item semeado errado (confirmado comparando o texto esperado com o texto renderizado após
+  salvar). Corrigido e reconfirmado com teste limpo (banco novo por execução do Playwright).
+  Reordenação por arrastar/soltar dentro de uma categoria também testada, com persistência
+  confirmada após recarregar a página. Arquivos de teste temporários e processo do servidor local
+  (`python -m http.server 8088`) removidos ao final.
+- **Validator**: autovalidação — o conector reusa a mesma técnica de orçamento por soma de
+  deslocamentos já estabelecida nas rodadas anteriores, só isolada por uma flag (`afterLateral`) para
+  não afetar as demais transições; a busca flutuante é puro CSS/posicionamento de um elemento já
+  existente, sem mudança de lógica de busca; o CRUD dos quadros espelha, ponto a ponto, o padrão já
+  aprovado de `organograma_items` (permissão, validação, reordenação, auditoria), sem entrar na fila
+  de validação do Master (mesma regra já confirmada para o Organograma principal).
+- **Security Specialist**: sem achados críticos ou altos. CRUD dos quadros reaproveita a permissão
+  `organograma` existente (sem permissão nova nem brecha de autorização); validação de categoria
+  restrita à lista fixa (`ORGANOGRAMA_QUADRO_CATEGORIAS`) tanto no cliente quanto no servidor;
+  nenhum dado sensível envolvido (conteúdo institucional público). O bug de colisão de ID encontrado
+  era de **integridade de dado local** (localStorage do protótipo), não uma falha de segurança —
+  sem exposição de dado de terceiro nem escalonamento de privilégio.
