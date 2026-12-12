@@ -267,7 +267,7 @@ correspondente, não ao final da lista.
   `var(--org-ink)`, calculada por cartão); a descrição abaixo é sempre mais sutil
   (`color:var(--muted)`, fonte menor). Sem sigla cadastrada, a descrição assume sozinha o peso
   visual de destaque (mesmo `<strong>`) — nunca duplicar o mesmo texto nos dois campos.
-- A coluna central da lista lateral (`--org-lateral-gap`, tronco + conector) tem `56px`; qualquer
+- A coluna central da lista lateral (`--org-lateral-gap`, tronco + conector) tem `72px`; qualquer
   ajuste futuro no raio da curva/afastamento da seta do SVG deve somar todos os deslocamentos que
   competem pelo mesmo eixo e conferir que cabem nessa folga antes de aumentar números soltos (ver
   lição em `docs/Memoria.md`).

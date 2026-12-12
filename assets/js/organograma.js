@@ -101,7 +101,7 @@ function drawOrganogramaLines(wrap){
         const box=targetBranch.querySelector(':scope>.org-node').getBoundingClientRect();
         const cy=box.top-origin.top+box.height/2;
         const isLeft=rowEl.classList.contains('side-left');
-        const tip=isLeft?box.right-origin.left+8:box.left-origin.left-8;
+        const tip=isLeft?box.right-origin.left+16:box.left-origin.left-16;
         line(`M${x} ${y} V${cy-10}`);
         if(isLeft) line(`M${x} ${cy-10} q0 10 -10 10 H${tip+5}`);
         else line(`M${x} ${cy-10} q0 10 10 10 H${tip-5}`);
@@ -296,7 +296,6 @@ Promise.all([
   fetch('/api/organograma',{cache:'no-store'}).then(r=>r.json()),
   fetch('/api/organograma-quadros',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
 ]).then(([config,data,quadros])=>{
-  document.querySelector('#notices-nav-link').hidden=!!config.settings.notices_page_blocked;
   if(config.settings.organograma_page_blocked){location.replace('index.html');return}
   organogramaItems=data.items;
   renderOrganogramaTree();

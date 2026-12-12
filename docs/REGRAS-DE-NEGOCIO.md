@@ -95,11 +95,15 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 
 ### Cabeçalho e navegação
 
-- **RN-PORTAL-001** `confirmada`: O cabeçalho exibe marca (logomarca + "Intranet SSP"), menu
-  responsivo (`menu-toggle`), acessos rápidos, botão "Avisos" (oculto quando a página de avisos
-  está bloqueada — ver `RN-BLOQ-006`), botão "Organograma" logo após "Avisos" (oculto quando a
-  página de organograma está bloqueada — ver `RN-ORGANOGRAMA-002`) e o link "Adm" para
-  `admin.html`.
+- **RN-PORTAL-001** `confirmada`: Na página inicial (`index.html`), o cabeçalho exibe marca
+  (logomarca + "Intranet SSP"), menu responsivo (`menu-toggle`), acessos rápidos, botão "Avisos"
+  (oculto quando a página de avisos está bloqueada — ver `RN-BLOQ-006`), botão "Organograma" logo
+  após "Avisos" (oculto quando a página de organograma está bloqueada — ver `RN-ORGANOGRAMA-002`) e
+  o link "Adm" para `admin.html`. **Nas páginas de Avisos e Organograma**, desde 12/12/2026 (a
+  pedido do usuário), o cabeçalho (nav estática, `open-static`) não faz mais referência cruzada à
+  outra página de conteúdo — mostra só "Página inicial" e "Adm". Ou seja: `organograma.html` não
+  exibe mais link para Avisos, e `avisos.html` não exibe mais link para Organograma (cada uma só
+  linka de volta para `index.html`, que continua sendo o hub com os dois links).
 - **RN-PORTAL-002** `E-ACESSO` `confirmada`: Os acessos rápidos são carregados de `GET
   /api/quick-access` e inseridos antes do botão "Avisos". Links internos (`#` ou `/`) abrem na
   mesma aba; demais URLs abrem em nova aba (`target="_blank" rel="noopener noreferrer"`).
@@ -883,12 +887,15 @@ Administrador do Site.
   `RN-ORGANOGRAMA-023`), assumindo o peso visual da sigla (mesmo `<strong>`). Fontes gerais
   reduzidas (sigla 13.5px→13px, descrição 10.5px→10px) para caber melhor no cartão de altura fixa.
   (3) **Mais espaço entre o tronco central e os cartões da lista lateral**: a coluna central do
-  grid (`--org-lateral-gap`, antes fixa em `28px`) dobra para `56px`, e a curva/seta do conector
-  SVG (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) é recalculada para caber dentro da
-  nova folga sem encostar no cartão — a versão anterior (`RN-ORGANOGRAMA-028`) tinha um erro de
+  grid (`--org-lateral-gap`, antes fixa em `28px`) aumenta para `72px` (passou primeiro para `56px`,
+  mas um novo relato do usuário — captura de tela do cartão "CIISP-SP" — mostrou que a folga de 8px
+  entre a ponta da seta e a borda do cartão, embora tecnicamente correta, era visualmente pequena
+  demais; o afastamento da ponta foi dobrado para `16px`), e a curva/seta do conector SVG
+  (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) é recalculada para caber dentro da nova
+  folga sem encostar no cartão — a versão anterior (`RN-ORGANOGRAMA-028`) tinha um erro de
   aritmética que fazia a curva **ultrapassar** o ponto de chegada da seta antes mesmo do trecho
   reto começar, resultando em cartões como "Secretaria Executiva"/"Ouvidoria..." com a seta quase
-  encostada no tronco, e o cartão "CICC" com a linha sobrepondo a borda (ver lição em
+  encostada no tronco, e os cartões "CICC"/"CIISP-SP" com a linha sobrepondo a borda (ver lição em
   `docs/Memoria.md`). (4) **Conectores dos quadros complementares restaurados**: Autarquia, Fundos
   e Grupos tinham ficado **sem nenhuma linha** ligando a categoria aos itens, desde
   `RN-ORGANOGRAMA-028` — regressão não percebida na época porque só os cartões com lista lateral
@@ -1150,6 +1157,24 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, cabeçalho de `organograma.html` e `avisos.html` deixa de linkar
+  para a outra página de conteúdo (ajusta `RN-PORTAL-001`): `organograma.html` não exibe mais o
+  link "Avisos" e `avisos.html` não exibe mais o link "Organograma" — cada um mostra só "Página
+  inicial" e "Adm". `index.html` não foi alterado (continua linkando para as duas, é o hub).
+  Removidos `#notices-nav-link` de `organograma.html` e `#organograma-nav-link` de `avisos.html`,
+  junto da lógica de mostrar/ocultar correspondente em `assets/js/organograma.js`/
+  `assets/js/avisos.js`. `organograma.html`, `avisos.html`, `assets/js/organograma.js`,
+  `assets/js/avisos.js`.
+- 12/12/2026: usuário reportou, com captura de tela, que o cartão "CIISP-SP" (último item da lista
+  lateral da Secretaria) ainda aparecia com a seta do conector sobrepondo a borda do cartão, mesmo
+  após a correção de `RN-ORGANOGRAMA-031`. Diagnóstico via inspeção direta do atributo `d` do
+  `<path>` confirmou que a folga entre a ponta da seta e a borda do cartão era tecnicamente de 8px
+  (conforme projetado), mas visualmente pequena demais para ser percebida como folga em capturas de
+  tela/compressão. Ajusta `RN-ORGANOGRAMA-031`: folga do tronco lateral (`--org-lateral-gap`)
+  aumentada de 56px para 72px, e o afastamento da ponta da seta até a borda do cartão dobrado de 8px
+  para 16px (bend radius 10 + afastamento 16 + sobreposição 5 = 31, dentro do novo orçamento de
+  36px) — confirmado visualmente, com folga clara em todos os 11 cartões da lista lateral, inclusive
+  "CICC" e "CIISP-SP". `assets/css/styles.css`, `assets/js/organograma.js`, `assets/js/painel.js`.
 - 12/12/2026: a pedido do usuário, quatro ajustes visuais no Organograma (`RN-ORGANOGRAMA-031`
   nova, ajusta `RN-ORGANOGRAMA-013`/`023`/`028`): (1) cartões com tamanho padronizado (`height`
   fixa, sigla e descrição com `line-clamp:2`, cortando texto longo — antes um nome completo sem

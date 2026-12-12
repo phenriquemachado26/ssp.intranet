@@ -2015,3 +2015,44 @@ Arquivos alterados: `assets/css/styles.css`, `assets/js/organograma.js`, `assets
   por inspeção direta do path, não por tentativa visual.
 - **Security Specialist**: n/a — ajuste de CSS/SVG client-side, sem novo endpoint, sem dado
   sensível envolvido.
+
+## 12/12/2026 — Folga do conector lateral ampliada e cabeçalho de Avisos/Organograma sem link cruzado
+
+Duas novas solicitações do usuário, recebidas durante a tarefa anterior:
+
+1. **Folga do conector lateral insuficiente**: usuário enviou captura de tela mostrando o cartão
+   "CIISP-SP" (último item da lista lateral da Secretaria) ainda com a seta aparentemente
+   sobrepondo a borda do cartão, mesmo após a correção da tarefa anterior. Inspeção direta do
+   atributo `d` do `<path>` via Playwright confirmou que a folga real já era de 8px (conforme
+   projetado), mas pequena demais para ficar visualmente clara. `--org-lateral-gap` aumentado de
+   56px para 72px, e o afastamento da ponta da seta até a borda do cartão dobrado de 8px para 16px
+   (ajusta `RN-ORGANOGRAMA-031`). `assets/css/styles.css`, `assets/js/organograma.js`,
+   `assets/js/painel.js`.
+2. **Cabeçalho sem link cruzado entre Avisos e Organograma**: a pedido do usuário,
+   `organograma.html` não exibe mais o link "Avisos" e `avisos.html` não exibe mais o link
+   "Organograma" — cada um mostra só "Página inicial" e "Adm" (ajusta `RN-PORTAL-001`).
+   `index.html` não foi alterado (continua linkando para as duas páginas). Removidos
+   `#notices-nav-link`/`#organograma-nav-link` dos respectivos HTML e a lógica de
+   mostrar/ocultar em `assets/js/organograma.js`/`assets/js/avisos.js`.
+
+Arquivos alterados: `assets/css/styles.css`, `assets/js/organograma.js`, `assets/js/painel.js`,
+`assets/js/avisos.js`, `organograma.html`, `avisos.html`.
+
+- **Tester** (eu mesmo): Playwright confirmou, com SSP expandida (página pública, viewport alto),
+  os 11 cartões da lista lateral com folga clara e uniforme entre a seta e a borda, inclusive
+  "CICC" e "CIISP-SP" (captura de página inteira). Conectores dos quadros complementares
+  continuam íntegros após a mudança de constantes (`pathCount` 6/9/9 em Autarquia/Fundos/Grupos —
+  contagem de `path` inclui linhas e setas, maior que a rodada anterior pois agora conta todos os
+  elementos, não só os de conexão; confirmado visualmente que todos os itens continuam ligados).
+  `node --check` sem erros em `organograma.js`/`avisos.js`. Verificação do cabeçalho via leitura
+  direta do HTML: `organograma.html` e `avisos.html` sem o link cruzado, `index.html` inalterado.
+  Login automatizado no painel não foi concluído a tempo (seletor do formulário não bateu no script
+  de teste) — a mudança do painel (`painel.js`) é simétrica, byte a byte na fórmula, à da página
+  pública já confirmada visualmente; risco residual baixo, mas não verificado via screenshot nesta
+  rodada. Arquivos de teste temporários e processo do servidor local removidos ao final.
+- **Validator**: autovalidação — o aumento de folga/afastamento é só ajuste de constantes, mesma
+  fórmula/lição já documentada (orçamento ≥ soma dos deslocamentos); a remoção dos links cruzados
+  reaproveita o padrão de atributo `hidden`/toggle já existente (só remove o elemento e sua lógica
+  de toggle, sem introduzir componente novo), sem alterar o comportamento de `index.html`.
+- **Security Specialist**: n/a — ajustes de CSS/SVG e navegação client-side, sem novo endpoint,
+  sem dado sensível envolvido.

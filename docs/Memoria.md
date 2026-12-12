@@ -492,4 +492,16 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   os números" num conector geométrico, somar todos os deslocamentos que competem pelo mesmo eixo e
   comparar com o espaço realmente disponível — aumentar sem essa conta pode piorar a sobreposição em
   vez de resolver.
+- **12/12/2026 — uma folga tecnicamente correta pode não ser *visualmente* suficiente, sobretudo
+  perto da borda arredondada de um cartão (`border-radius` grande, quase um "pill").** Após corrigir
+  o erro de aritmética do conector lateral do Organograma (lição acima), a folga entre a ponta da
+  seta e a borda do cartão ficou em 8px — número tecnicamente correto, confirmado via inspeção
+  direta do atributo `d` do `<path>`. Mesmo assim, o usuário reportou de novo (captura de tela do
+  cartão "CIISP-SP") que a seta parecia sobrepor o cartão. A causa provável: 8px é pouco perceptível
+  numa captura de tela redimensionada/comprimida, e a borda muito arredondada do cartão (pill,
+  `border-radius` ≈ metade da altura) reforça a sensação de proximidade mesmo havendo gap real.
+  Corrigido aumentando a folga para 16px (e o orçamento total — `--org-lateral-gap` — de 56px para
+  72px, mantendo a mesma fórmula/conta da lição anterior). Lição: para elementos que o usuário avalia
+  visualmente (não por medição), prefira uma folga generosa e óbvia a uma folga apenas
+  "matematicamente correta" — o padrão de aceite aqui é o olho humano, não o valor do atributo `d`.
   `zoom` (ou qualquer `transform:scale()`), sem compensar o fator numa ponta ou na outra.
