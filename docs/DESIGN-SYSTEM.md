@@ -80,23 +80,18 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   `drag-handle` já usado em Menu/Avisos/Acessos Rápidos, mas agrupado por nível de hierarquia —
   arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
   própria área de soltar, indentada com borda à esquerda; botão ▸/▾ de expandir/recolher por item
-  com filhos, recolhido por padrão. Pré-visualização em árvore (`.org-tree`/`.org-box`, tokens de
-  cor já existentes — `--blue-2`, `--line`, `--paper`, mais a cor própria do cartão, ver abaixo) usa
-  o layout clássico de organograma só-CSS: pai centralizado acima da linha de filhos, irmãos lado a
-  lado, ligados por linhas retas (`display:table`+`float:left`+`width:max-content` nos `<li>`, sem
-  JS de posicionamento) — rolagem horizontal própria quando a árvore é mais larga que a tela. Cada
-  caixa mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`)
-  ao passar o mouse. Desde 12/12/2026 a página pública (`organograma.html`) tem desenho e marcação
-  próprios (`.org-node`/`.org-branch`/`.org-children`, ver abaixo) — não reaproveita mais
-  `.org-tree`/`.org-box`, que ficaram exclusivos desta pré-visualização do painel.
-- Pré-visualização expansível por clique (Organograma, painel): a caixa (`.org-box`) de todo cartão
-  com filhos ganha `.has-children` (cursor de clique, contorno em destaque no hover/foco),
-  `role="button"`/`tabindex="0"` e uma marca `.org-box-toggle` (▸ recolhido / ▾ expandido) ao lado do
-  ID — clicar (ou Enter/Espaço) alterna o mesmo `organogramaCollapsed` já usado pela lista do painel
-  (`RN-ORGANOGRAMA-010`), então os dois lugares ficam sempre sincronizados. Como o estado nasce com
-  todo cartão-com-filhos recolhido, a área abre mostrando só o(s) cartão(ões)-raiz — centralizado(s)
-  na área visível via `scrollIntoView({block:'nearest',inline:'center'})` sobre a primeira caixa
-  raiz, sem animação — e cresce em altura/largura só conforme o próprio usuário expande ramos.
+  com filhos, recolhido por padrão, estado próprio da lista (`organogramaListCollapsed`,
+  `RN-ORGANOGRAMA-024`) — não afeta mais a pré-visualização ao lado.
+- Pré-visualização em cartão-pílula reduzido (Organograma, painel, 12/12/2026,
+  `RN-ORGANOGRAMA-025`): a pré-visualização deixou de ser a caixa simples com só o ID em cascata
+  (`.org-tree`/`.org-box`, removidos) e passou a reaproveitar o **mesmo desenho do organograma
+  público** (`.org-node`/`.org-branch`/`.org-children`, selo com ícone, borda de acento, conectores
+  em SVG) com seu próprio toggle `+`/`−` por cartão. Para não ocupar o painel inteiro, todo o
+  desenho roda em tamanho reduzido via `zoom:.72` em `.organograma-preview-tree .org-tree-canvas`
+  (zoom escala layout + render juntos, diferente de `transform:scale`, que só escala a aparência e
+  deixaria sobra de espaço em branco do tamanho original). Estado de expandir/recolher próprio
+  (`organogramaPreviewCollapsed`, `RN-ORGANOGRAMA-024`), independente da lista — todo cartão com
+  filhos nasce recolhido, mostrando só o(s) cartão(ões)-raiz.
 - Campo de vínculo pai/filho com muitos itens (Organograma, "Cartão superior"): `<input list="...">` +
   `<datalist>` em vez de `<select>` — filtragem nativa do navegador conforme o usuário digita
   (sem componente de combobox customizado), com um mapa texto-exato→id em JS para resolver a
@@ -126,11 +121,14 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   "Recolher" (`.organograma-collapse-all`) **alinhado na mesma linha do campo de busca**
   (`.organograma-search-row`, `display:flex`), só visível quando há algum ramo aberto — sem botão
   de "expandir tudo" (removido a pedido do usuário, 12/12/2026: numa árvore de 87 cartões, expandir
-  tudo de uma vez deixava de ser um atalho útil). Diferente do cartão da pré-visualização do painel
-  (`.org-box`, só o ID em cascata, nunca recolhe menos que o painel manda).
-- Conectores dinâmicos em SVG (Organograma, página pública): em vez do conector de CSS-table
-  (`::before`/`::after`, ainda usado pela pré-visualização do painel em `.org-tree`), um
-  `<svg id="organograma-lines">` sobreposto é recalculado via `getBoundingClientRect()` a cada
+  tudo de uma vez deixava de ser um atalho útil). Desde `RN-ORGANOGRAMA-025` (12/12/2026) a
+  pré-visualização do painel usa o mesmo cartão em pílula, só que em tamanho reduzido (`zoom:.72`).
+  Quando não há sigla, a linha de descrição some para não repetir o mesmo texto (nome completo
+  aparece uma única vez, em destaque).
+- Conectores dinâmicos em SVG (Organograma, página pública e, desde `RN-ORGANOGRAMA-025`, também a
+  pré-visualização do painel): um `<svg id="organograma-lines">`
+  (`#organograma-preview-lines` na pré-visualização) sobreposto é recalculado via
+  `getBoundingClientRect()` a cada
   render/expandir/recolher/redimensionar (`ResizeObserver` + evento `resize`), desenhando curvas com
   seta na ponta. Dois modos conforme a profundidade/largura da tela: "linha" (filhos lado a lado,
   `.org-children{flex-direction:row}`, até o 2º nível) e "empilhado" (`.org-children .org-children
@@ -145,28 +143,27 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   e esmaece os demais (`.is-searching .org-node:not(.is-match)`), porque esconder quebraria a
   estrutura visual da árvore. Candidato a reaproveitar em qualquer busca sobre uma estrutura
   hierárquica/visual que não deva ser desmontada pelo filtro.
-- Lista lateral alternada para filhos sem filhos (Organograma, só na pré-visualização do painel
-  desde 12/12/2026 — `RN-ORGANOGRAMA-018`/`RN-ORGANOGRAMA-019`): alternativa ao layout de árvore
-  horizontal (`.org-tree`) quando um cartão tem vários filhos-folha e o pai quer destacá-los como
-  uma coluna lateral em vez de uma fileira larga — `.org-children-wrap` divide os filhos de um pai
-  em dois grupos (árvore / lateral) e renderiza a lista lateral (`.org-lateral`/`.org-lateral-row`)
-  com um tronco vertical único, alternando lado esquerda/direita pela ordem (sem escolha manual de
-  lado). Usa uma variável CSS (`--org-lateral-col`, menor dentro de `#organograma-preview`) para
-  ajustar a largura da coluna sem duplicar a regra de grid. Candidato a reaproveitar em qualquer
-  árvore/hierarquia onde um nó tiver uma mistura de filhos "de linha" (com sub-árvore) e filhos "de
-  staff" (sem filhos, que fariam a fileira horizontal ficar excessivamente larga). Pegadinha de CSS Grid encontrada aqui:
+- Lista lateral alternada para filhos sem filhos — **removida** (Organograma, existiu só na
+  pré-visualização do painel, 12/12/2026, `.org-children-wrap`/`.org-lateral`/`.org-lateral-row`):
+  a pré-visualização passou a reaproveitar o cartão em pílula do organograma público
+  (`RN-ORGANOGRAMA-025`), que nunca implementou essa distinção lateral/árvore — campo `layout`
+  (árvore/lateral) do cartão continua existindo e editável, mas sem efeito visual em lugar nenhum
+  (`RN-ORGANOGRAMA-018`). Pegadinha de CSS Grid encontrada nessa implementação, mantida como lição:
   quando dois itens da mesma linha têm `grid-column` explícito mas nenhum `grid-row`, o
   auto-posicionamento "esparso" do Grid só avança a coluna — nunca retrocede. Se os itens aparecem
-  no DOM em ordem **decrescente** de coluna (ex.: item na coluna 3 antes do item na coluna 2, como
-  acontecia em `.org-lateral-row.side-right`), o segundo item não cabe mais na linha já "andada" e
-  cai sozinho numa linha implícita nova. Sempre que uma linha de grid tiver itens com `grid-column`
-  fixo e a ordem de colunas não for necessariamente crescente, fixar `grid-row` explicitamente em
-  todos eles (como em `.org-lateral-row`) em vez de confiar no auto-posicionamento.
-- Quadros informativos simples (Organograma, "Autarquia"/"Fundos"/"Grupos", 12/12/2026):
-  `.organograma-quadros` — grade responsiva (`grid-template-columns:repeat(auto-fit,minmax(...))`)
-  de cartões brancos (`.organograma-quadro`) com título e lista simples, sem interação (sem
-  clique/expandir). Candidato a reaproveitar para qualquer conteúdo "à parte" da estrutura principal
-  de uma página, que não deva virar nó na árvore/lista principal.
+  no DOM em ordem **decrescente** de coluna, o segundo item não cabe mais na linha já "andada" e cai
+  sozinho numa linha implícita nova. Sempre que uma linha de grid tiver itens com `grid-column` fixo
+  e a ordem de colunas não for necessariamente crescente, fixar `grid-row` explicitamente em todos
+  eles em vez de confiar no auto-posicionamento.
+- Quadros complementares expansíveis (Organograma, "Autarquia"/"Fundos"/"Grupos", 12/12/2026,
+  `RN-ORGANOGRAMA-026`): `.organograma-quadros` — grade responsiva
+  (`grid-template-columns:repeat(auto-fit,minmax(...))`) de cartões brancos (`.organograma-quadro`),
+  cada um com sua própria mini-árvore (`.organograma-quadro-tree` > `.org-tree-canvas`) no mesmo
+  padrão do organograma público: a categoria é o cartão-raiz, recolhido por padrão; clicar no `+`
+  expande os itens da categoria como filhos. Reaproveita as mesmas funções de tema/ícone
+  (`organogramaNodeTheme`, `organogramaIconSvg`) e o mesmo `drawOrganogramaLines`, só que sobre uma
+  árvore sintética (`buildOrganogramaQuadrosItems`, ids prefixados `cat:`/`item:` para não colidir
+  com os ids reais do organograma) — não existe vínculo de dados entre as três categorias.
 - Ícone de ajuda com painel de legenda (Organograma): padrão genérico para expor uma legenda
   opcional sem ocupar espaço permanente no formulário — um botão circular pequeno (`.icon-help-btn`,
   "?") ao lado do rótulo de um campo, que alterna (`hidden`) um painel de texto/lista logo abaixo

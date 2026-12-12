@@ -1713,3 +1713,64 @@ Arquivos alterados: `organograma.html`, `assets/js/organograma.js`, `assets/css/
   (`updateOrganogramaCollapseAllButton`), sem duplicar lógica.
 - **Security Specialist**: n/a — mudança de UI/layout client-side, sem novo endpoint nem dado
   sensível envolvido.
+
+## 12/12/2026 — Preview do painel independente da lista, visual do organograma nos quadros e na preview, correção de linhas pretas e de texto duplicado
+
+A pedido do usuário, quatro ajustes no Organograma:
+
+1. **Lista e pré-visualização do painel deixam de compartilhar estado de expandir/recolher.**
+   Expandir/recolher um cartão na lista não afeta mais a pré-visualização ao lado, e vice-versa.
+   `organogramaCollapsed` (único, compartilhado) virou dois Sets independentes:
+   `organogramaListCollapsed` e `organogramaPreviewCollapsed`, cada um com sua própria função de
+   inicialização lazy. Os dois toggles (`bindOrganogramaToggle`/`bindOrganogramaPreviewToggle`)
+   pararam de re-renderizar a visão oposta.
+2. **Pré-visualização do painel passa a usar o mesmo cartão em pílula do organograma público**,
+   em tamanho reduzido (`zoom:.72`), em vez da caixa simples com só o ID em cascata. Reaproveita o
+   mesmo conceito de selo com ícone, borda de acento derivada de `color-mix()` e conectores em SVG
+   (porta própria, `#organograma-preview-lines`, já que `painel.html` não carrega
+   `assets/js/organograma.js` — as funções equivalentes foram portadas para `assets/js/painel.js`).
+3. **Quadros complementares (Autarquia/Fundos/Grupos) passam a usar o mesmo cartão e a mesma
+   interação do organograma**: a categoria é um cartão-raiz recolhido por padrão; clicar no `+`
+   expande os itens vinculados como filhos (ex.: "Fundos" expande "FUNDESP"/"FISP"). Implementado
+   com uma árvore sintética (`buildOrganogramaQuadrosItems`, ids prefixados `cat:`/`item:`) e as
+   mesmas funções de tema/ícone/conector do organograma público, sem acoplar aos dados reais da
+   árvore principal.
+4. **Dois bugs visuais corrigidos**: (a) cartão sem sigla mostrava o nome completo **duas vezes**
+   (como título e de novo como descrição) — corrigido para só mostrar a descrição quando há sigla
+   diferente dela; (b) as curvas dos conectores SVG apareciam com manchas pretas nos cotovelos,
+   porque os `<path>` de linha não tinham `fill="none"` (o padrão do SVG é preencher de preto) — ver
+   lição em `docs/Memoria.md`.
+
+`RN-ORGANOGRAMA-010`/`RN-ORGANOGRAMA-009` revogadas, substituídas por `RN-ORGANOGRAMA-024`/
+`RN-ORGANOGRAMA-025`; `RN-ORGANOGRAMA-022` parcialmente revogada por `RN-ORGANOGRAMA-026`;
+`RN-ORGANOGRAMA-012`/`RN-ORGANOGRAMA-013`/`RN-ORGANOGRAMA-023` ajustadas — tudo em
+`docs/REGRAS-DE-NEGOCIO.md`. `docs/DESIGN-SYSTEM.md` ajustado (pré-visualização, conectores SVG,
+lista lateral marcada como removida, quadros complementares expansíveis).
+
+Arquivos alterados: `assets/js/painel.js`, `assets/js/organograma.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): verificação com Playwright (servidor HTTP local). Página pública: nenhum
+  cartão com `strong`/`.org-desc` mostrando o mesmo texto duas vezes, em nenhum dos 87 cartões reais
+  nem nos 5 itens de quadros; os três quadros (`#organograma-quadros`) renderizam 3 cartões-raiz;
+  clicar no `+` de "Fundos" mostra exatamente "FUNDESP" e "FISP" como filhos diretos (confirmado via
+  `aria-expanded`/visibilidade no DOM); nenhum erro de console/página em nenhum cenário. Painel
+  administrativo: login como Administrador Master, tela Organograma; clicar num toggle da
+  pré-visualização não altera o atributo `hidden` de nenhum `.organograma-children` da lista;
+  clicar num toggle da lista não altera nenhum `aria-expanded` dos toggles da pré-visualização
+  (comparação antes/depois idêntica) — independência confirmada nos dois sentidos; pré-visualização
+  renderiza cartões `.org-node` (87 no DOM, visibilidade controlada por `hidden`, igual à técnica da
+  página pública) com `zoom:.72` aplicado ao `.org-tree-canvas`. Conferido visualmente por
+  screenshot: conectores sem manchas pretas, quadros com visual consistente ao organograma, preview
+  reduzida e legível ao lado da lista. Arquivos de teste temporários e processo do servidor local
+  removidos ao final.
+- **Validator**: autovalidação — a pré-visualização e os quadros reaproveitam o mesmo formato de
+  item (`sigla`/`descricao`/`color`/`parent_id`/`display_order`) e as mesmas funções de tema/ícone
+  já usadas pelo organograma público, só portadas/duplicadas para `assets/js/painel.js` porque
+  `painel.html` não carrega `organograma.js` (arquivo por contexto de página, convenção já adotada
+  no projeto) — risco aceito de manter as duas cópias em sincronia manualmente, registrado em
+  comentário no código. Nenhuma rota, payload ou campo de API removido; `organograma_quadros`
+  continua só leitura (sem CRUD no painel, pendência já registrada em `RN-ORGANOGRAMA-022`).
+- **Security Specialist**: revisado. Todo texto dinâmico (sigla/descrição/lei/categoria) continua
+  passando por `escapeOrg`/`escapeHtml` antes de entrar no HTML, inclusive nos novos cartões de
+  quadros e na pré-visualização reduzida — sem XSS novo. Nenhum endpoint novo, credencial, segredo
+  ou dado pessoal envolvido nesta tarefa (só client-side).

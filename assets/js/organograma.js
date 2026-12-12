@@ -38,7 +38,7 @@ function organogramaNodeHtml(item,isOpen){
   const icon=item.parent_id==null?'building':'office';
   const label=[item.sigla,item.descricao].filter(Boolean).join(' — ');
   const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
-  const descricao=item.descricao?`<span class="org-desc" title="${escapeOrg(item.descricao)}">${escapeOrg(item.descricao)}</span>`:'';
+  const descricao=(item.sigla&&item.descricao)?`<span class="org-desc" title="${escapeOrg(item.descricao)}">${escapeOrg(item.descricao)}</span>`:'';
   const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao].filter(Boolean).join(' ')));
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
@@ -78,7 +78,7 @@ function drawOrganogramaLines(wrap){
     const color=card.dataset.orgInk;
     const stacked=getComputedStyle(group).flexDirection==='column';
     const targets=Array.from(group.children,b=>b.querySelector(':scope>.org-node').getBoundingClientRect());
-    const line=d=>{markup+=`<path stroke="${color}" opacity=".68" d="${d}"/>`};
+    const line=d=>{markup+=`<path stroke="${color}" opacity=".68" fill="none" d="${d}"/>`};
     const arrow=(a,b,angle)=>{markup+=`<path transform="translate(${a} ${b}) rotate(${angle})" d="M-5 -9 L0 0 L5 -9 L0 -7 Z" fill="${color}" stroke="${color}" stroke-width="1.2"/>`};
     if(stacked){
       const rail=targets[0].left-origin.left-26;
@@ -183,23 +183,76 @@ function applyOrganogramaSearch(term,skipReopen){
 
 document.querySelector('#organograma-search').oninput=e=>applyOrganogramaSearch(e.target.value);
 
-function renderOrganogramaQuadros(items){
+// Quadros complementares (Autarquia/Fundos/Grupos): mesma regra visual e de interação do
+// organograma principal (cartão pílula, badge, clique expande/recolhe em cascata), só que em
+// árvores próprias e independentes — a categoria (ex. "Fundos") é o cartão-raiz, e cada item
+// vinculado (ex. "FUNDESP", "FISP") é um filho direto que aparece ao clicar na raiz.
+let organogramaQuadrosItems=[];
+const organogramaQuadrosOpen=new Set();
+const ORGANOGRAMA_QUADRO_COLOR='#9FB3C8';
+
+function organogramaQuadrosChildren(parentId){return organogramaQuadrosItems.filter(i=>i.parent_id===parentId).sort((a,b)=>a.display_order-b.display_order)}
+
+function buildOrganogramaQuadrosItems(items){
+  const categorias=['Autarquia','Fundos','Grupos'];
+  const result=[];
+  categorias.forEach((categoria,ci)=>{
+    const list=items.filter(i=>i.categoria===categoria).sort((a,b)=>a.display_order-b.display_order);
+    if(!list.length) return;
+    const catId='cat:'+categoria;
+    result.push({id:catId,parent_id:null,sigla:null,descricao:categoria,lei:null,color:ORGANOGRAMA_QUADRO_COLOR,display_order:ci});
+    list.forEach(item=>{
+      result.push({id:'item:'+item.id,parent_id:catId,sigla:item.sigla||null,descricao:item.descricao,lei:item.lei||null,color:ORGANOGRAMA_QUADRO_COLOR,display_order:item.display_order});
+    });
+  });
+  return result;
+}
+
+function organogramaQuadroNodeHtml(item,isOpen){
+  const theme=organogramaNodeTheme(item.color);
+  const icon=item.parent_id===null?'building':'office';
+  const label=[item.sigla,item.descricao].filter(Boolean).join(' — ');
+  const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
+  const descricaoHtml=(item.sigla&&item.descricao)?`<span class="org-desc" title="${escapeOrg(item.descricao)}">${escapeOrg(item.descricao)}</span>`:'';
+  const leiHtml=item.lei?`<span class="org-desc org-lei" title="${escapeOrg(item.lei)}">${escapeOrg(item.lei)}</span>`:'';
+  const hasChildren=organogramaQuadrosChildren(item.id).length>0;
+  const toggle=hasChildren?`<button type="button" class="org-toggle" data-organograma-quadro-toggle="${item.id}" aria-expanded="${isOpen}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
+  const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
+  return `<div class="org-node" data-org-ink="${escapeOrg(theme.ink)}" style="${style}" title="${escapeOrg(label)}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${toggle}</div>`;
+}
+
+function organogramaQuadroBranchHtml(item){
+  const children=organogramaQuadrosChildren(item.id);
+  const hasChildren=children.length>0;
+  const isOpen=hasChildren&&organogramaQuadrosOpen.has(item.id);
+  const node=organogramaQuadroNodeHtml(item,isOpen);
+  const childrenHtml=hasChildren?`<div class="org-children"${isOpen?'':' hidden'}>${children.map(child=>`<div class="org-branch">${organogramaQuadroBranchHtml(child)}</div>`).join('')}</div>`:'';
+  return node+childrenHtml;
+}
+
+function bindOrganogramaQuadroToggles(){
+  document.querySelectorAll('#organograma-quadros [data-organograma-quadro-toggle]').forEach(btn=>{
+    btn.onclick=()=>{
+      const id=btn.dataset.organogramaQuadroToggle;
+      if(organogramaQuadrosOpen.has(id)) organogramaQuadrosOpen.delete(id);
+      else organogramaQuadrosOpen.add(id);
+      renderOrganogramaQuadros();
+    };
+  });
+}
+
+let organogramaQuadrosResizeBound=false;
+function renderOrganogramaQuadros(){
   const wrap=document.querySelector('#organograma-quadros');
   if(!wrap) return;
-  if(!items.length){wrap.hidden=true;return}
-  const categorias=['Autarquia','Fundos','Grupos'];
-  const html=categorias.map(categoria=>{
-    const list=items.filter(i=>i.categoria===categoria).sort((a,b)=>a.display_order-b.display_order);
-    if(!list.length) return '';
-    const rows=list.map(i=>{
-      const sigla=i.sigla?`<strong>${escapeOrg(i.sigla)}</strong> — `:'';
-      const lei=i.lei?`<small>${escapeOrg(i.lei)}</small>`:'';
-      return `<li>${sigla}${escapeOrg(i.descricao)}${lei}</li>`;
-    }).join('');
-    return `<div class="organograma-quadro"><h2>${escapeOrg(categoria)}</h2><ul>${rows}</ul></div>`;
-  }).join('');
-  wrap.innerHTML=html;
-  wrap.hidden=!html;
+  const roots=organogramaQuadrosChildren(null);
+  if(!roots.length){wrap.hidden=true;return}
+  wrap.hidden=false;
+  wrap.innerHTML=roots.map(item=>`<div class="organograma-quadro"><div class="organograma-quadro-tree"><div class="org-tree-canvas"><div class="org-branch">${organogramaQuadroBranchHtml(item)}</div></div></div></div>`).join('');
+  bindOrganogramaQuadroToggles();
+  const redraw=()=>wrap.querySelectorAll('.organograma-quadro-tree').forEach(drawOrganogramaLines);
+  requestAnimationFrame(redraw);
+  if(!organogramaQuadrosResizeBound){organogramaQuadrosResizeBound=true;window.addEventListener('resize',redraw)}
 }
 
 Promise.all([
@@ -211,5 +264,6 @@ Promise.all([
   if(config.settings.organograma_page_blocked){location.replace('index.html');return}
   organogramaItems=data.items;
   renderOrganogramaTree();
-  renderOrganogramaQuadros(quadros.items||[]);
+  organogramaQuadrosItems=buildOrganogramaQuadrosItems(quadros.items||[]);
+  renderOrganogramaQuadros();
 }).catch(()=>{document.querySelector('#organograma-tree-wrap').innerHTML='<div class="empty-state">Não foi possível carregar o organograma.</div>'});

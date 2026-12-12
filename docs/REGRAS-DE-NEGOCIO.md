@@ -297,6 +297,17 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   vale a pena um cadastro dedicado no painel, como o do Organograma. Revoga parcialmente a parte de
   `RN-ORGANOGRAMA-011` que descrevia essas três categorias como removidas sem substituto — agora têm
   este quadro à parte.
+- **RN-ORGANOGRAMA-026** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-022` que descrevia os três
+  quadros complementares como lista simples (`<ul><li>`). A pedido do usuário (12/12/2026), cada
+  quadro passa a usar o **mesmo visual e a mesma regra de interação do organograma público**
+  (`RN-ORGANOGRAMA-023`): a categoria (ex.: "Fundos") é um cartão-raiz em pílula, recolhido por
+  padrão; clicar no seu botão `+` expande os itens vinculados como filhos diretos (ex.: "Fundos"
+  expande "FUNDESP" e "FISP"; "Autarquia" expande "Caixa Beneficente da Polícia Militar"); clicar de
+  novo recolhe. Cada item filho mostra sigla (quando houver) + descrição + lei (quando houver, em
+  itálico), sem repetir texto (mesma regra de `RN-ORGANOGRAMA-023`). Os três quadros continuam
+  **fora da árvore principal** — cada um é uma mini-árvore independente, sem conexão entre
+  categorias, lado a lado num grid responsivo (`#organograma-quadros`), com os próprios conectores
+  SVG e rolagem horizontal quando necessário.
 - **RN-ORGANOGRAMA-023** `confirmada`: Redesenho completo do visual e da interação da árvore pública,
   a partir de um modelo de referência fornecido pelo usuário (pasta `modelo/`, 12/12/2026) —
   `assets/js/organograma.js`, `assets/css/styles.css`. Revoga a parte de `RN-ORGANOGRAMA-001`/
@@ -308,7 +319,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     separado quando houver `link` (`RN-ORGANOGRAMA-016`). As três cores do cartão (acento, selo,
     texto do selo) são **derivadas por `color-mix()`** a partir da única cor livre já salva no
     cartão (`color`, `RN-ORGANOGRAMA-013`) — não é uma cor por profundidade/nível, preserva a regra
-    de cor livre por cartão.
+    de cor livre por cartão. **Nunca repete o mesmo texto duas vezes**: quando o cartão não tem
+    sigla, a linha de descrição (`.org-desc`) não é exibida — o nome completo aparece só uma vez, em
+    destaque, no lugar da sigla (corrige duplicação observada em cartões sem sigla, 12/12/2026).
   - **Recolhido por padrão**: todo cartão com filhos nasce **fechado**; clicar no botão flutuante
     `+`/`−` (preso à borda inferior do cartão) expande só os filhos diretos daquele cartão; clicar
     de novo **recolhe e esquece a expansão de todos os descendentes** — reabrir mostra de novo só os
@@ -705,12 +718,14 @@ Administrador do Site.
   confirmação informa quantos cartões vinculados serão excluídos junto antes de aplicar. Não há
   opção de "promover" os filhos para o avô nem de bloquear a exclusão enquanto houver filhos
   (decisão explícita do usuário).
-- **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
-  mostra a montagem do organograma num layout **horizontal, de cima para baixo** (igual ao padrão
-  de organograma institucional tradicional, inclusive o enviado pelo usuário como referência): cada
-  cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por linhas retas, e
-  irmãos aparecem lado a lado na mesma linha horizontal. **Expansível por clique**, mesmo
-  mecanismo e mesmo estado de expandir/recolher da lista do painel (`RN-ORGANOGRAMA-010`,
+- **RN-ORGANOGRAMA-009** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-025`: a
+  pré-visualização deixou de ser caixas com ID + conectores de CSS-table e passou a reaproveitar o
+  desenho em pílula do organograma público): Abaixo do botão "+ Novo cartão", uma área de
+  pré-visualização mostra a montagem do organograma num layout **horizontal, de cima para baixo**
+  (igual ao padrão de organograma institucional tradicional, inclusive o enviado pelo usuário como
+  referência): cada cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por
+  linhas retas, e irmãos aparecem lado a lado na mesma linha horizontal. **Expansível por clique**,
+  mesmo mecanismo e mesmo estado de expandir/recolher da lista do painel (`RN-ORGANOGRAMA-010`,
   `organogramaCollapsed` compartilhado entre os dois): ao abrir a tela, a área mostra **só o(s)
   cartão(ões)-raiz**, centralizado(s) na área visível (`scrollIntoView` após renderizar, sem
   animação); clicar numa caixa com filhos (cursor de clique, marca ▸/▾ ao lado do ID, `role="button"`
@@ -726,15 +741,39 @@ Administrador do Site.
   pública tem desenho e conectores próprios, diferentes desta pré-visualização (cartão em pílula,
   selo com ícone, conectores SVG curvos) — mas também recolhida por padrão, com a mesma ideia de
   expandir/recolher em cascata (ver `RN-ORGANOGRAMA-023`).
-- **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
-  expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
-  abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
-  uma árvore grande apareça inteira de uma vez. O estado de expandido/recolhido (`organogramaCollapsed`)
-  vive só em memória (não é salvo no `localStorage`): some ao recarregar a página. É **compartilhado
-  com a pré-visualização** (`RN-ORGANOGRAMA-009`) — expandir ou recolher um cartão em um dos dois
-  lugares reflete imediatamente no outro, por representarem a mesma árvore. Um cartão criado depois
-  do primeiro carregamento da tela nasce expandido (só entra no controle de recolhido quando o
-  usuário clica para recolhê-lo, em qualquer um dos dois lugares).
+- **RN-ORGANOGRAMA-010** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-024`: lista e
+  pré-visualização deixam de compartilhar o estado de expandir/recolher, a pedido do usuário): Na
+  lista do painel, todo cartão com filhos tem um botão de expandir/recolher (▸/▾) à esquerda da alça
+  de arrastar, que mostra ou esconde o bloco de filhos abaixo dele. Por padrão, ao abrir a tela,
+  **todo cartão com filhos começa recolhido** — evita que uma árvore grande apareça inteira de uma
+  vez. O estado de expandido/recolhido (`organogramaCollapsed`) vive só em memória (não é salvo no
+  `localStorage`): some ao recarregar a página. É **compartilhado com a pré-visualização**
+  (`RN-ORGANOGRAMA-009`) — expandir ou recolher um cartão em um dos dois lugares reflete
+  imediatamente no outro, por representarem a mesma árvore. Um cartão criado depois do primeiro
+  carregamento da tela nasce expandido (só entra no controle de recolhido quando o usuário clica
+  para recolhê-lo, em qualquer um dos dois lugares).
+- **RN-ORGANOGRAMA-024** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-010` que descrevia o estado
+  de expandir/recolher da lista como compartilhado com a pré-visualização. A pedido do usuário
+  (12/12/2026), lista (`organogramaListCollapsed`) e pré-visualização (`organogramaPreviewCollapsed`,
+  ver `RN-ORGANOGRAMA-025`) passam a ter **estados de expandir/recolher independentes** — expandir
+  ou recolher um cartão num dos dois lugares não afeta mais o outro. O restante do comportamento de
+  `RN-ORGANOGRAMA-010` continua valendo para a lista: botão ▸/▾ à esquerda da alça de arrastar, todo
+  cartão com filhos nasce recolhido ao abrir a tela, estado só em memória (não salvo no
+  `localStorage`), cartão criado depois do carregamento nasce expandido.
+- **RN-ORGANOGRAMA-025** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-009` que descrevia a
+  pré-visualização como caixas simples mostrando só o ID em cascata, com conectores de CSS-table, e
+  a parte de `RN-ORGANOGRAMA-012`/`RN-ORGANOGRAMA-013` que descreviam a caixa com o ID sozinho e a
+  cor como fundo plano. A pedido do usuário (12/12/2026), a pré-visualização passa a usar o **mesmo
+  visual de cartão em pílula do organograma público** (`RN-ORGANOGRAMA-023`): selo circular com
+  ícone, sigla + descrição (quando houver as duas; só descrição quando não houver sigla — nunca
+  repete o mesmo texto duas vezes), borda de destaque e conectores em SVG curvos, com as mesmas três
+  cores derivadas de `color-mix()` a partir da cor do cartão. Para a pré-visualização não ocupar o
+  painel inteiro, todo o desenho é exibido em **tamanho reduzido** (`zoom: .72` em
+  `.organograma-preview-tree .org-tree-canvas`, escala a árvore inteira — cartões, selos e linhas —
+  mantendo as proporções). Mesmo mecanismo de expandir/recolher do organograma público: todo cartão
+  com filhos nasce recolhido, botão `+`/`−` por cartão, recolher esquece a expansão dos
+  descendentes — só que com estado próprio (`organogramaPreviewCollapsed`, `RN-ORGANOGRAMA-024`),
+  independente da lista.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -776,7 +815,10 @@ Administrador do Site.
   alça de arrastar; (2) no campo "Cartão superior" do pop-up de criar/editar, antes do nome de cada
   cartão candidato a pai; (3) sozinho, sem sigla nem descrição, dentro de cada caixa da
   pré-visualização (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo
-  com a árvore completa semeada (`RN-ORGANOGRAMA-021`, 87 cartões) e expandida por completo.
+  com a árvore completa semeada (`RN-ORGANOGRAMA-021`, 87 cartões) e expandida por completo. Desde
+  `RN-ORGANOGRAMA-025`, o cartão da pré-visualização passou a mostrar sigla/descrição (como o
+  organograma público), então o ID em cascata some dali; continua aparecendo nos outros dois lugares
+  (lista do painel e campo "Cartão superior").
 - **RN-ORGANOGRAMA-013** `confirmada`: Todo cartão tem uma **cor** (`color`), escolhida no momento do
   cadastro/edição no painel, a partir de uma paleta **fixa de 15 cores suaves/pastel** (não é um
   seletor de cor livre) — garante contraste suficiente para texto preto em qualquer uma delas. No
@@ -792,7 +834,8 @@ Administrador do Site.
   cadastro por causa da cor. A cor aparece: (1) na caixa da pré-visualização do painel, como fundo
   (substituindo o fundo neutro padrão); (2) nos cartões da página pública do organograma — desde
   `RN-ORGANOGRAMA-023`, não mais como fundo plano, e sim como as três cores (`color-mix()`) do
-  cartão em pílula (acento, selo, texto do selo). Para os cartões do seed de demonstração, a cor é
+  cartão em pílula (acento, selo, texto do selo) — e, desde `RN-ORGANOGRAMA-025`, também nos cartões
+  da pré-visualização do painel, que passou a usar o mesmo desenho em pílula. Para os cartões do seed de demonstração, a cor é
   atribuída automaticamente por uma classificação do início da descrição/cargo (ex.: toda
   "Diretoria..." recebe a mesma cor azul, toda "Divisão..." a mesma cor amarela, todo
   "Serviço"/"Serviços..." a mesma cor marrom, toda "Ouvidoria..." a mesma cor lilás, todo "Centro
@@ -982,6 +1025,18 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, (1) lista e pré-visualização do painel do Organograma deixam de
+  compartilhar o estado de expandir/recolher — agora são independentes (`organogramaListCollapsed`/
+  `organogramaPreviewCollapsed`, `RN-ORGANOGRAMA-024` revoga parte de `RN-ORGANOGRAMA-010`); (2) a
+  pré-visualização passa a usar o mesmo desenho em pílula do organograma público, em tamanho
+  reduzido (`zoom:.72`), em vez de caixas só com ID (`RN-ORGANOGRAMA-025` revoga
+  `RN-ORGANOGRAMA-009`, ajusta `RN-ORGANOGRAMA-012`/`RN-ORGANOGRAMA-013`); (3) os quadros
+  complementares (Autarquia/Fundos/Grupos) passam a usar o mesmo cartão em pílula com clique para
+  expandir — categoria como raiz, itens como filhos (`RN-ORGANOGRAMA-026` revoga parte de
+  `RN-ORGANOGRAMA-022`); (4) corrigido cartão duplicando o mesmo texto (sigla ausente) e corrigidas
+  as linhas conectoras do organograma público, que apareciam com manchas pretas por falta de
+  `fill="none"` nos paths do SVG (ajuste em `RN-ORGANOGRAMA-023`). `assets/js/organograma.js`,
+  `assets/js/painel.js`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, removido o botão "Expandir tudo" da árvore pública do
   Organograma — fica só o botão **"Recolher"**, que some quando não há nenhum ramo aberto e, ao
   aparecer, fica **alinhado na mesma linha do campo de busca** (`.organograma-search-row`, antes o

@@ -401,6 +401,18 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   botão fora da área visível, reproduzindo exatamente esse cenário). Corrigido com `dialog.scrollTop
   = 0` logo após `showModal()`, na função que abre o pop-up (`openOrganograma`). Qualquer pop-up
   cujo conteúdo possa exceder a altura da tela deve fazer o mesmo ao abrir.
+- **12/12/2026 — path de SVG sem `fill="none"` pinta um preenchimento preto invisível que vira
+  "sombra" escura nas curvas.** Os conectores do organograma (`drawOrganogramaLines`) desenham cada
+  segmento como `<path d="...">` sem atributo `fill`; o padrão do SVG para `fill` é **preto sólido**,
+  não "sem preenchimento". Para um traço reto isso é imperceptível (a área "fechada" implicitamente
+  entre o fim e o início do path é uma linha, quase sem área), mas os segmentos com curva (`q`/`Q`,
+  usados nos cotovelos de ligação pai→filho) fecham uma área real, que o navegador preenche de preto
+  por baixo do traço colorido — visualmente aparecia como uma mancha/sombra escura bem em cima de
+  cada bifurcação. Só ficou óbvio pedindo para olhar a tela renderizada; a lógica de geometria dos
+  paths, lida só como código, parecia correta. Corrigido acrescentando `fill="none"` em todo path de
+  linha (não nas setas, que usam `fill` de propósito para formar o triângulo). Qualquer novo path
+  de SVG desenhado via string JS que seja só traço (linha, não forma fechada) precisa de
+  `fill="none"` explícito.
 - **11/12/2026 — `.org-tree{display:table}` sem `width:max-content` quebra a árvore do organograma
   em várias linhas, de forma silenciosa.** O layout clássico de organograma só-CSS
   (`display:table`+`float:left` nos `<li>`) depende do `display:table` para conter os floats e
