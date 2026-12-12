@@ -1913,3 +1913,47 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/organograma.js`, `as
   só o `<g transform>` final) e não altera nenhuma fórmula de coordenada existente.
 - **Security Specialist**: n/a — ajuste de CSS/layout client-side e correção de dados de
   demonstração, sem novo endpoint nem dado sensível envolvido.
+
+## 12/12/2026 — Painel do Organograma: busca na lista, etiqueta de modo e popups de cor
+
+A pedido do usuário, três ajustes no painel administrativo do Organograma:
+
+1. **Campo de busca ao vivo** entre a pré-visualização e a lista de cadastro
+   (`#organograma-list-search`): filtra conforme o usuário digita, por sigla ou nome. Como a lista
+   tem arrastar/soltar para reordenar, não remove cartões — destaca os correspondentes
+   (`.is-match`), esmaece os demais e expande temporariamente ramos recolhidos (restaurados ao
+   limpar a busca). Mesma técnica já usada na busca pública do Organograma (`RN-ORGANOGRAMA-017`).
+2. **Etiqueta do modo de exibição** (Árvore/Lateral) antes do botão "Editar" de cada linha da
+   lista — só leitura, facilita decidir se vale abrir a edição.
+3. **Legenda de cores e seletor de cor viram pop-up próprio**: antes expandiam inline dentro do
+   próprio pop-up de cadastro/edição (alongando o scroll de um formulário já longo); agora abrem
+   como `<dialog>` empilhado por cima (`organograma-color-legend-dialog`,
+   `organograma-color-picker-dialog`), mesmo padrão já usado por "Permissões de acesso" no cadastro
+   de administradores (`user-permissions-dialog`). Escolher uma cor fecha o pop-up do seletor
+   automaticamente; o pop-up de edição continua aberto por baixo nos dois casos.
+
+`RN-ORGANOGRAMA-029` nova (busca + etiqueta), `RN-ORGANOGRAMA-030` nova (popups de cor, ajusta
+`RN-ORGANOGRAMA-013`). `docs/DESIGN-SYSTEM.md` atualizado (três padrões: popup de cor, busca ao
+vivo sobre lista arrastável, etiqueta de modo antes da ação).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): Playwright confirmou os três pontos. (1) Campo de busca renderiza entre
+  `#organograma-preview` e `#organograma-list`; buscar "gabinete" destaca 3 cartões
+  (`.is-match`) e marca a lista com `.is-searching`; limpar a busca remove os destaques e restaura
+  o estado de expandir/recolher anterior (0 cartões `.is-match`). (2) As 5 primeiras linhas da
+  lista mostram a etiqueta correta ("Árvore"/"Lateral", batendo com os dados reais do seed) sempre
+  antes do botão "Editar" (`compareDocumentPosition` confirmado). (3) Clicar no "?" abre
+  `organograma-color-legend-dialog` com as 11 linhas da legenda, pop-up de edição continua aberto
+  por baixo; fechar funciona pelo X; clicar no seletor de cor abre `organograma-color-picker-dialog`
+  com as 15 amostras; escolher uma fecha o pop-up automaticamente, atualiza `#organograma-color` e o
+  rótulo do controle, com o pop-up de edição ainda aberto. Confirmado visualmente por screenshot nos
+  três casos. Nenhum erro de console/página em nenhum cenário. Arquivos de teste temporários e
+  processo do servidor local removidos ao final.
+- **Validator**: autovalidação — os dois novos `<dialog>` reaproveitam o padrão já estabelecido por
+  `user-permissions-dialog` (mesma estrutura de `.dialog-heading`/`.dialog-close`, mesmo CSS global
+  de `dialog`), sem introduzir um componente novo; a busca da lista reaproveita a mesma lógica de
+  normalização e "não desmontar a estrutura" já usada e aprovada na busca pública
+  (`RN-ORGANOGRAMA-017`), sem duplicar comportamento novo não testado.
+- **Security Specialist**: n/a — ajustes de UI/CSS client-side, sem novo endpoint, sem dado sensível
+  envolvido (legenda de cores e modo de exibição já eram dados públicos do organograma).

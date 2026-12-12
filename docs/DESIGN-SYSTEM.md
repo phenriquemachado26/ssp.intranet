@@ -62,14 +62,19 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   `align-items:flex-start` para os rótulos começarem exatamente na mesma altura. Candidato a
   reaproveitar sempre que um campo curto (sigla, código, número) puder dividir linha com um campo
   maior, para economizar altura vertical do pop-up.
-- Seletor de cor como **lista expansível**, não sempre visível (Organograma, "Cor do cartão"):
-  `#organograma-color-toggle` é um botão do tamanho de um campo normal (`.organograma-color-current`)
-  mostrando um círculo com a cor atual + o nome dela + uma seta (▾); clicar expande
-  `#organograma-color-options` (a grade de círculos clicáveis) logo abaixo; escolher uma cor
-  recolhe a grade de novo automaticamente (`toggleOrganogramaColorList(false)` dentro de
-  `setOrganogramaColor`), atualizando o círculo/nome do botão fechado. Fechado por padrão ao abrir o
-  pop-up. Candidato a reaproveitar em qualquer paleta fixa de opções (cores, ícones, categorias)
-  grande o bastante para pesar visualmente se ficasse sempre expandida.
+- Seletor de cor como **pop-up próprio**, não inline (Organograma, "Cor do cartão",
+  `RN-ORGANOGRAMA-030`): `#organograma-color-toggle` é um botão do tamanho de um campo normal
+  (`.organograma-color-current`) mostrando um círculo com a cor atual + o nome dela + uma seta (▾);
+  clicar abre `#organograma-color-picker-dialog`, um `<dialog>` empilhado por cima do pop-up de
+  cadastro/edição (mesmo padrão de `user-permissions-dialog`, "Permissões de acesso"), com a grade
+  de círculos clicáveis (`#organograma-color-options`); escolher uma cor fecha esse pop-up
+  automaticamente e atualiza o círculo/nome do botão no pop-up de edição, que continua aberto por
+  baixo. O "?" ao lado do rótulo ("Ver legenda de cores") segue o mesmo padrão, abrindo
+  `#organograma-color-legend-dialog` em vez de um painel inline. Até 12/12/2026 os dois eram painéis
+  que expandiam **dentro** do próprio pop-up de edição (`toggleOrganogramaColorList`); revertido a
+  pedido do usuário porque alongava o scroll de um formulário já longo. Candidato a reaproveitar
+  sempre que um pop-up de cadastro precisar mostrar informação ou escolha secundária (paleta fixa,
+  legenda, lista auxiliar) sem inchar o próprio formulário.
 - Escolha binária como **flag deslizante**, não `<select>` (Organograma, "Modo de exibição"):
   reaproveita o componente `.yes-no-switch` já usado em permissões de administrador e nos
   controles de Visão Geral — rótulo a esquerda ("Árvore"), rótulo a direita ("Lateral"), dentro de
@@ -82,6 +87,23 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   própria área de soltar, indentada com borda à esquerda; botão ▸/▾ de expandir/recolher por item
   com filhos, recolhido por padrão, estado próprio da lista (`organogramaListCollapsed`,
   `RN-ORGANOGRAMA-024`) — não afeta mais a pré-visualização ao lado.
+- Busca ao vivo sobre lista arrastável (Organograma, painel, `RN-ORGANOGRAMA-029`): mesma técnica
+  de "não desmontar a estrutura" já usada na busca pública (`RN-ORGANOGRAMA-017`), adaptada para uma
+  lista com arrastar/soltar — remover cartões quebraria a reordenação. Campo de busca
+  (`.organograma-list-search`, mesmo visual com ícone de lupa de `.notices-search`) entre a
+  pré-visualização e a lista; a cada tecla, destaca o(s) cartão(ões) correspondente(s)
+  (`.organograma-row.is-match`), esmaece os demais (`.organograma-list.is-searching
+  .organograma-row:not(.is-match)`) e expande temporariamente todo ramo recolhido (sem alterar o
+  estado de expandir/recolher escolhido manualmente) — ao limpar a busca, a lista é re-renderizada
+  para restaurar esse estado. Candidato a reaproveitar em qualquer lista hierárquica/arrastável que
+  precise de busca sem perder a estrutura de arrastar.
+- Etiqueta de modo antes da ação (Organograma, lista do painel, `RN-ORGANOGRAMA-029`):
+  `.organograma-layout-badge` (pílula pequena, maiúsculas, mesma cor neutra de outras badges do
+  painel; variante `.is-lateral` em tom dourado) mostra "Árvore"/"Lateral" **antes** do botão
+  "Editar" de cada linha — só leitura, facilita decidir se vale abrir a edição sem precisar abrir o
+  pop-up para conferir o campo. Candidato a reaproveitar sempre que uma lista tiver um campo
+  configurável cujo valor ajuda a decidir se a linha precisa de atenção, sem exigir abrir o
+  cadastro.
 - Pré-visualização em cartão-pílula reduzido (Organograma, painel, 12/12/2026,
   `RN-ORGANOGRAMA-025`): a pré-visualização deixou de ser a caixa simples com só o ID em cascata
   (`.org-tree`/`.org-box`, removidos) e passou a reaproveitar o **mesmo desenho do organograma

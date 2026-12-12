@@ -845,6 +845,31 @@ Administrador do Site.
   com filhos nasce recolhido, botão `+`/`−` por cartão, recolher esquece a expansão dos
   descendentes — só que com estado próprio (`organogramaPreviewCollapsed`, `RN-ORGANOGRAMA-024`),
   independente da lista.
+- **RN-ORGANOGRAMA-029** `confirmada`: A lista de cadastro do painel (não a pré-visualização) tem,
+  entre a pré-visualização e a lista, um **campo de busca** (`#organograma-list-search`) que filtra
+  **conforme o usuário digita**, por sigla ou nome (igual normalização sem acento/maiúscula de
+  `RN-ORGANOGRAMA-017`, página pública). Mesma técnica de "não desmontar a estrutura": a lista
+  **não remove** os cartões que não combinam (a estrutura em árvore, com arrastar/soltar para
+  reordenar, quebraria), em vez disso destaca o(s) cartão(ões) correspondente(s)
+  (`.organograma-row.is-match`) e esmaece os demais (`.organograma-list.is-searching
+  .organograma-row:not(.is-match)`); com a busca ativa, todo ramo recolhido é temporariamente
+  **expandido** (sem alterar o estado de expandir/recolher que o usuário tinha escolhido
+  manualmente, `RN-ORGANOGRAMA-024`), senão um cartão dentro de um ramo fechado nunca apareceria.
+  Campo vazio volta ao estado de expandir/recolher anterior à busca. Cada linha da lista também
+  ganha, **antes do botão "Editar"**, uma etiqueta somente leitura com o modo de exibição do cartão
+  (`.organograma-layout-badge`: "Árvore" ou "Lateral", `RN-ORGANOGRAMA-018`) — não é editável ali,
+  só facilita identificar o modo atual antes de decidir abrir a edição.
+- **RN-ORGANOGRAMA-030** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-013` que descrevia a lista
+  de cores e a legenda como painéis que **expandem inline** dentro do próprio pop-up de
+  cadastro/edição do Organograma. A pedido do usuário (12/12/2026), os dois passam a abrir como
+  **pop-up próprio** (`<dialog>` empilhado por cima do pop-up de edição, mesmo padrão já usado por
+  "Permissões de acesso" no cadastro de administradores — `user-permissions-dialog`): clicar no "?"
+  da legenda abre `organograma-color-legend-dialog` (lista de palavra-chave → cor, só leitura);
+  clicar no controle de cor atual abre `organograma-color-picker-dialog` (grade de círculos
+  clicáveis); escolher uma cor fecha o pop-up do seletor automaticamente e atualiza o controle no
+  pop-up de edição, que continua aberto por baixo. Motivo: o pop-up de cadastro já é um formulário
+  longo — os dois painéis inline (11 linhas de legenda, 15 amostras de cor) aumentavam o scroll
+  dele sem necessidade.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -916,7 +941,9 @@ Administrador do Site.
   tenha editado manualmente com uma cor diferente (`SEED_VERSION` 28→29). No pop-up de criar/editar,
   um ícone "?" ao lado do rótulo "Cor do cartão" abre/fecha um painel com a legenda completa
   palavra-chave → cor (a mesma classificação usada no seed, acima), só como referência — não altera
-  nem força a cor escolhida pelo usuário.
+  nem força a cor escolhida pelo usuário. Desde `RN-ORGANOGRAMA-030`, tanto a lista de cores quanto
+  a legenda deixam de expandir **inline** dentro do próprio pop-up de cadastro/edição e passam a
+  abrir como um **pop-up próprio**, empilhado por cima.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1096,6 +1123,15 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, três ajustes no painel administrativo do Organograma
+  (`RN-ORGANOGRAMA-029` nova, `RN-ORGANOGRAMA-030` nova, ajusta `RN-ORGANOGRAMA-013`): (1) campo de
+  busca ao vivo (`#organograma-list-search`) entre a pré-visualização e a lista de cadastro,
+  destacando e expandindo ramos em vez de remover cartões da lista (preserva o arrastar/soltar de
+  reordenação); (2) etiqueta do modo de exibição (Árvore/Lateral) antes do botão "Editar" de cada
+  linha da lista; (3) a legenda de cores e o seletor de cor do cadastro/edição deixam de expandir
+  inline dentro do próprio pop-up e passam a abrir como pop-up próprio empilhado por cima (mesmo
+  padrão de "Permissões de acesso" do cadastro de administradores). `painel.html`,
+  `assets/js/painel.js`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, três ajustes na lista lateral do Organograma
   (`RN-ORGANOGRAMA-028`, ajusta `RN-ORGANOGRAMA-019`/`027`): (1) corrigido
   `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` em `assets/js/mock-backend.js` — 4 strings com erro de
