@@ -550,3 +550,16 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   sequência de segmentos conectados, o ponto de partida do próximo é sempre o ponto de chegada
   **desenhado** do anterior, não um valor recalculado independentemente a partir dos dados — mesmo
   que esse valor pareça "mais preciso".
+- **12/12/2026 — um elemento `position:absolute;inset:0` (cobre o pai inteiro) intercepta cliques de
+  qualquer irmão posicionado que venha ANTES dele no HTML, mesmo que esse irmão pareça visualmente
+  "por cima" — sem `z-index` explícito, a ordem do DOM decide quem pinta por último (e recebe o
+  clique).** O botão de expandir/recolher do cartão do Organograma (`.org-toggle`,
+  `position:absolute;inset:0`) vem depois de `.org-go` (o botão circular de link) no HTML
+  (`${go}${toggle}`). Em qualquer cartão com link **e** filhos ao mesmo tempo (ex.: o cartão-raiz
+  "SSP"), clicar no ícone de link na verdade acionava o toggle por baixo dele — reportado pelo
+  usuário como "o ícone do link não está direcionando para o site". Só ficou claro inspecionando
+  `document.elementFromPoint()` no centro do ícone (retornava o toggle, não o link), não só olhando
+  o HTML/CSS isoladamente. Corrigido com `.org-go{z-index:2}`. Lição: ao sobrepor um controle menor
+  (ícone/botão) a um controle maior que cobre toda a área (`inset:0`, comum em cartões clicáveis por
+  inteiro), sempre dar `z-index` explícito ao controle menor — não contar com a ordem do HTML nem com
+  a aparência visual para garantir qual elemento recebe o clique.

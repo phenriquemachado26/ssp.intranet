@@ -2261,3 +2261,32 @@ Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `assets/js/orga
 - **Security Specialist**: sem achados críticos ou altos. Os dois links são URLs institucionais
   públicas fixas no código (sem entrada de usuário envolvida); o ícone de informação é
   puramente apresentacional (sem novo endpoint, sem novo dado persistido).
+
+## 12/12/2026 — Reposicionamento do ícone de informação; corrigido clique no link do cartão "SSP" sem efeito
+
+A pedido do usuário, o ícone de informação do título "Organograma" passou de "à frente da palavra,
+alinhado ao meio" para **do lado direito da palavra, próximo à parte superior da última letra**
+(ajusta `RN-ORGANOGRAMA-001`). Durante a verificação, o usuário também reportou que clicar no ícone
+de link do cartão "SSP" não abria o site — **bug real encontrado e corrigido**: `.org-toggle`
+(botão de expandir/recolher, `inset:0`) cobre o cartão inteiro e, por vir depois de `.org-go` no
+HTML sem nenhum dos dois ter `z-index`, intercepta o clique em qualquer cartão que tenha link **e**
+filhos ao mesmo tempo (ex.: o próprio "SSP", raiz da árvore) — corrigido com `.org-go{z-index:2}`
+(ajusta `RN-ORGANOGRAMA-016`).
+
+Arquivos alterados: `organograma.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/Memoria.md`.
+
+- **Tester** (eu mesmo): testado via Playwright: (1) posição do ícone confirmada por captura de tela
+  em alta resolução (ícone à direita da palavra, deslocado para cima, próximo ao topo da última
+  letra); (2) bug do clique confirmado e corrigido — `document.elementFromPoint()` no centro do
+  ícone de link do cartão "SSP" passou a retornar o próprio `.org-go` (antes retornava o
+  `.org-toggle`), e o clique passou a abrir uma nova aba navegando para `https://www.ssp.sp.gov.br/`.
+  Nenhum erro de console. Arquivos de teste temporários e servidor local removidos ao final.
+- **Validator**: autovalidação — o reposicionamento do ícone é puramente CSS/HTML, sem mudança de
+  comportamento; a correção do `z-index` é mínima e cirúrgica (uma única propriedade), sem alterar a
+  área clicável nem o comportamento de nenhum outro botão do cartão — mesma técnica (`z-index`
+  explícito sobre um `inset:0`) aplicável a qualquer outro cartão que futuramente combine link e
+  filhos (não só "SSP"), inclusive nos quadros complementares (CSS compartilhado).
+- **Security Specialist**: sem achados críticos ou altos. Correção de `z-index` é puramente visual
+  de empilhamento (CSS), sem implicação de segurança; não há exposição de dado nem mudança de
+  permissão.

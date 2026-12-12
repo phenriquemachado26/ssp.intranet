@@ -210,9 +210,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   de inteira — ver aquela regra para o comportamento de expandir/recolher. **Desde 12/12/2026**, o
   subtítulo fixo abaixo do título ("Estrutura organizacional da Secretaria de Segurança Pública.")
   deixa de ficar sempre visível na tela — o texto passa a aparecer só sob demanda, num tooltip
-  anexado a um ícone de informação à frente da palavra "Organograma" (`#organograma-info`), exibido
-  tanto ao passar o mouse (`:hover`/`:focus-visible`) quanto ao clicar (toggle, para dispositivos
-  sem mouse) — clicar fora do ícone fecha o tooltip se estiver aberto por clique.
+  anexado a um ícone de informação (`#organograma-info`), exibido tanto ao passar o mouse
+  (`:hover`/`:focus-visible`) quanto ao clicar (toggle, para dispositivos sem mouse) — clicar fora do
+  ícone fecha o tooltip se estiver aberto por clique. A pedido do usuário, o ícone fica **do lado
+  direito** da palavra "Organograma" (não à frente dela), pequeno e deslocado para cima
+  (`position:relative;top:-0.7em`), próximo à parte superior da última letra da palavra — como uma
+  marca de nota/rodapé, não alinhado ao meio da linha do título.
 - **RN-ORGANOGRAMA-002** `E-CONTROLE` `confirmada`: Mesmo padrão de `RN-AVISO-002`: a verificação
   de bloqueio é inteiramente client-side — a página consulta `GET /api/site-settings` e redireciona
   para `index.html` se `organograma_page_blocked = true`. Sem valor de controle de acesso real (ver
@@ -241,7 +244,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   então clicar nele não pode navegar). Cartão sem link não mostra o botão circular. O cartão-raiz
   "SSP" (Secretaria da Segurança Pública) tem como link oficial `https://www.ssp.sp.gov.br/`
   (preenchido em 12/12/2026). O cartão "Ouvidoria da Polícia do Estado de São Paulo" tem como link
-  oficial `https://www.ssp.sp.gov.br/ouvidoria/` (preenchido em 12/12/2026, a pedido do usuário).
+  oficial `https://www.ssp.sp.gov.br/ouvidoria/` (preenchido em 12/12/2026, a pedido do usuário). Em
+  qualquer cartão que tenha **link e filhos ao mesmo tempo** (ex.: o próprio cartão-raiz "SSP"), o
+  botão circular de link (`.org-go`) precisa de `z-index` maior que o botão de expandir/recolher
+  (`.org-toggle`, que cobre o cartão inteiro via `inset:0`) — sem isso, o toggle (posicionado depois
+  no HTML) fica por cima na pilha de pintura e intercepta o clique destinado ao ícone de link, mesmo
+  o ícone aparecendo visualmente clicável.
 - **RN-ORGANOGRAMA-017** `confirmada`: Um campo de busca no topo da página filtra em tempo real por
   sigla ou descrição (normalizado, ignora acento e caixa, mesmo padrão de `RN-AVISO-018`). Não
   esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
@@ -1269,6 +1277,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: usuário reportou que clicar no ícone de link do cartão "SSP" não abria o site da SSP
+  (ajusta `RN-ORGANOGRAMA-016`). Causa: `.org-toggle` (botão de expandir/recolher) usa
+  `position:absolute;inset:0` — cobre o cartão inteiro — e, como vem **depois** de `.org-go` no HTML,
+  pintava por cima dele sem que nenhuma das duas regras tivesse `z-index` explícito; qualquer cartão
+  com link **e** filhos ao mesmo tempo (a árvore principal só tem um assim: o cartão-raiz "SSP") tinha
+  o clique no ícone de link silenciosamente capturado pelo toggle, apesar do ícone aparecer visível e
+  clicável. Corrigido com `.org-go{z-index:2}`. Confirmado via Playwright: `elementFromPoint` no
+  centro do ícone passou a retornar o próprio `.org-go` (antes retornaria o `.org-toggle`), e o clique
+  passou a abrir corretamente uma nova aba com a URL da SSP. `assets/css/styles.css`.
+- 12/12/2026: a pedido do usuário, o ícone de informação do título "Organograma" (introduzido na
+  tarefa anterior) mudou de posição: de "à frente da palavra, alinhado ao meio da linha" para **do
+  lado direito da palavra, próximo à parte superior da última letra** (ajusta `RN-ORGANOGRAMA-001`),
+  como uma marca de nota — `position:relative;top:-0.7em`, ícone reduzido de 22px para 16px.
+  `organograma.html`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, o cartão "Ouvidoria da Polícia do Estado de São Paulo" (árvore
   principal) ganhou o link oficial `https://www.ssp.sp.gov.br/ouvidoria/` (ajusta
   `RN-ORGANOGRAMA-016`), preenchido no seed e via upgrade (`ORGANOGRAMA_LINK_UPGRADES`) para bancos
