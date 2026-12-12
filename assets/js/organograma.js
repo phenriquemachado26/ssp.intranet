@@ -105,23 +105,20 @@ function drawOrganogramaLines(wrap){
   svg.innerHTML=markup;
 }
 
-function updateOrganogramaExpandAllButton(){
-  const btn=document.querySelector('#organograma-expand-all');
+function updateOrganogramaCollapseAllButton(){
+  const btn=document.querySelector('#organograma-collapse-all');
   const hint=document.querySelector('#organograma-hint');
   const ids=organogramaBranchIdsWithChildren();
   if(!btn) return;
-  const allOpen=ids.length>0&&ids.every(id=>organogramaPublicOpen.has(id));
-  btn.hidden=!ids.length;
-  btn.innerHTML=`${organogramaIconSvg(allOpen?'minus':'plus')}${allOpen?'Recolher tudo':'Expandir tudo'}`;
-  btn.setAttribute('aria-pressed',String(allOpen));
+  const hasOpen=organogramaPublicOpen.size>0;
+  btn.hidden=!hasOpen;
   btn.onclick=()=>{
-    if(allOpen) organogramaPublicOpen.clear();
-    else ids.forEach(id=>organogramaPublicOpen.add(id));
+    organogramaPublicOpen.clear();
     renderOrganogramaTree();
   };
   if(hint) hint.hidden=organogramaSearchActive||!ids.length;
   if(hint&&!hint.hidden){
-    hint.textContent=organogramaPublicOpen.size?'Use os botões + e − para expandir ou recolher as unidades.':'Clique no cartão principal para ver as unidades vinculadas.';
+    hint.textContent=hasOpen?'Use os botões + e − para expandir ou recolher as unidades.':'Clique no cartão principal para ver as unidades vinculadas.';
   }
 }
 
@@ -143,12 +140,12 @@ function renderOrganogramaTree(){
   const roots=organogramaChildren(null);
   if(!roots.length){
     wrap.innerHTML='<div class="empty-state">Nenhum cartão cadastrado ainda.</div>';
-    updateOrganogramaExpandAllButton();
+    updateOrganogramaCollapseAllButton();
     return;
   }
   wrap.innerHTML=`<div class="org-tree-canvas">${roots.map(item=>`<div class="org-branch">${organogramaBranchHtml(item,organogramaSearchActive)}</div>`).join('')}</div>`;
   bindOrganogramaToggles(wrap);
-  updateOrganogramaExpandAllButton();
+  updateOrganogramaCollapseAllButton();
   if(organogramaSearchActive) applyOrganogramaSearch(document.querySelector('#organograma-search').value,true);
   if(!organogramaResizeObserver){
     organogramaResizeObserver=new ResizeObserver(()=>drawOrganogramaLines(wrap));

@@ -123,8 +123,11 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   filhos, ganha um botão flutuante `+`/`−` (`.org-toggle`) preso à borda inferior. Todo cartão com
   filhos nasce **recolhido**; clicar no `+`/`−` expande só os filhos diretos, clicar de novo recolhe
   e esquece a expansão de todos os descendentes (reabrir mostra de novo só os filhos diretos). Botão
-  global "Expandir tudo"/"Recolher tudo" ao lado da busca. Diferente do cartão da pré-visualização
-  do painel (`.org-box`, só o ID em cascata, nunca recolhe menos que o painel manda).
+  "Recolher" (`.organograma-collapse-all`) **alinhado na mesma linha do campo de busca**
+  (`.organograma-search-row`, `display:flex`), só visível quando há algum ramo aberto — sem botão
+  de "expandir tudo" (removido a pedido do usuário, 12/12/2026: numa árvore de 87 cartões, expandir
+  tudo de uma vez deixava de ser um atalho útil). Diferente do cartão da pré-visualização do painel
+  (`.org-box`, só o ID em cascata, nunca recolhe menos que o painel manda).
 - Conectores dinâmicos em SVG (Organograma, página pública): em vez do conector de CSS-table
   (`::before`/`::after`, ainda usado pela pré-visualização do painel em `.org-tree`), um
   `<svg id="organograma-lines">` sobreposto é recalculado via `getBoundingClientRect()` a cada

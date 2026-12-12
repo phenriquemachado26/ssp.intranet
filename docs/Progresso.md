@@ -1689,3 +1689,27 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/js/mock-backend.js`, `as
   `GET /api/organograma-quadros` é só leitura, sem parâmetro de entrada, mesmo padrão (sem
   permissão) do `GET /api/organograma` já existente — não amplia superfície de ataque. Nenhuma
   credencial, segredo ou dado pessoal real envolvido (protótipo com dados institucionais públicos).
+
+## 12/12/2026 — Botão "Expandir tudo" removido da árvore pública; só "Recolher", alinhado à busca
+
+A pedido do usuário: removido o botão global "Expandir tudo" da página pública do Organograma
+(`organograma.html`). Fica só o botão **"Recolher"**, que agora:
+
+1. Aparece **alinhado horizontalmente ao campo de busca** (nova `.organograma-search-row`, flex em
+   linha) em vez de numa linha abaixo dela.
+2. Só fica visível quando **há algum ramo aberto** — some sozinho quando a árvore volta ao estado
+   recolhido (não há mais um botão para reabrir tudo de uma vez; a expansão continua existindo
+   ramo a ramo, pelo `+`/`−` de cada cartão).
+
+`RN-ORGANOGRAMA-023` ajustada em `docs/REGRAS-DE-NEGOCIO.md`; `docs/DESIGN-SYSTEM.md` ajustado.
+Arquivos alterados: `organograma.html`, `assets/js/organograma.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): Playwright confirmou — botão escondido no estado inicial (recolhido);
+  visível com o texto "Recolher" após expandir a raiz; mesma coordenada Y do campo de busca
+  (alinhamento horizontal confirmado); clicar nele recolhe todos os grupos de filhos (`0` grupos
+  visíveis depois); nenhum vestígio do botão antigo (`#organograma-expand-all`) no DOM.
+- **Validator**: autovalidação — reaproveita `organogramaPublicOpen` e `renderOrganogramaTree()` já
+  existentes, sem estrutura de estado nova; função antiga renomeada
+  (`updateOrganogramaCollapseAllButton`), sem duplicar lógica.
+- **Security Specialist**: n/a — mudança de UI/layout client-side, sem novo endpoint nem dado
+  sensível envolvido.

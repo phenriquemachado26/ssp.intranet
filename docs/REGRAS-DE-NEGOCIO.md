@@ -213,8 +213,8 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   decisão explícita do usuário por se tratar de um organograma extenso. Só o bloco de título/busca no
   topo mantém largura centralizada e limitada, por legibilidade. A árvore tem rolagem horizontal e
   vertical próprias (`#organograma-tree-wrap`) quando maior que a área visível — relevante sobretudo
-  ao usar "Expandir tudo" (`RN-ORGANOGRAMA-023`) numa árvore de 87 cartões, que fica mais larga que a
-  tela. Desde `RN-ORGANOGRAMA-023`, o visual deixou de ser o mesmo da pré-visualização do painel
+  ao expandir vários ramos de uma árvore de 87 cartões, que fica mais larga que a tela. Desde
+  `RN-ORGANOGRAMA-023`, o visual deixou de ser o mesmo da pré-visualização do painel
   (`RN-ORGANOGRAMA-009`) — são dois desenhos independentes.
 - **RN-ORGANOGRAMA-015** `confirmada`: Cada cartão da página pública tem **tamanho padronizado**
   (largura e altura fixas, cartão em formato de pílula desde `RN-ORGANOGRAMA-023`), independente do
@@ -313,11 +313,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     `+`/`−` (preso à borda inferior do cartão) expande só os filhos diretos daquele cartão; clicar
     de novo **recolhe e esquece a expansão de todos os descendentes** — reabrir mostra de novo só os
     filhos diretos, mesmo que antes de fechar alguns netos estivessem abertos.
-  - **Botão "Expandir tudo"/"Recolher tudo"**: ao lado da busca, expande ou recolhe a árvore inteira
-    de uma vez; o rótulo e o ícone trocam conforme o estado (tudo expandido ou não). Uma dica de
-    texto abaixo da árvore muda conforme o estado ("Clique no cartão principal para ver as unidades
-    vinculadas." quando tudo recolhido; "Use os botões + e − para expandir ou recolher as
-    unidades." quando algo está aberto); escondida durante uma busca ativa.
+  - **Botão "Recolher"**: alinhado horizontalmente ao campo de busca (mesma linha, à direita dele),
+    só aparece quando **algum** ramo está aberto; recolhe a árvore inteira de uma vez (volta ao
+    estado inicial, só a raiz visível). Não existe mais um botão "Expandir tudo" — a árvore só
+    expande ramo a ramo, pelos botões `+`/`−` de cada cartão (decisão explícita do usuário,
+    12/12/2026, revoga o botão global de expandir que existia antes). Uma dica de texto abaixo da
+    árvore muda conforme o estado ("Clique no cartão principal para ver as unidades vinculadas."
+    quando tudo recolhido; "Use os botões + e − para expandir ou recolher as unidades." quando algo
+    está aberto); escondida durante uma busca ativa.
   - **Conectores**: linhas curvas desenhadas num `<svg>` sobreposto (`#organograma-lines`),
     recalculadas a cada expandir/recolher/redimensionar (`ResizeObserver` + evento `resize`), com
     seta na ponta — não é mais o conector de CSS-table (`::before`/`::after`) usado antes e ainda
@@ -979,6 +982,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, removido o botão "Expandir tudo" da árvore pública do
+  Organograma — fica só o botão **"Recolher"**, que some quando não há nenhum ramo aberto e, ao
+  aparecer, fica **alinhado na mesma linha do campo de busca** (`.organograma-search-row`, antes o
+  botão ficava numa linha abaixo da busca). Botão global de expandir removido porque a árvore real
+  tem 87 cartões — expandir tudo de uma vez deixava de fazer sentido como atalho (e deixava a
+  árvore muito larga); a expansão continua existindo ramo a ramo, pelo `+`/`−` de cada cartão.
+  `RN-ORGANOGRAMA-023` ajustada. `organograma.html`, `assets/js/organograma.js`,
+  `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário (modelo de referência fornecido em `pr/outputs/modelo/`),
   **redesenho completo da árvore pública do Organograma** e **substituição da estrutura de dados**
   pela transcrição real da SSP-SP (87 cartões). (1) Cartões viram pílulas brancas com selo

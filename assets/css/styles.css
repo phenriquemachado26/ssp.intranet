@@ -149,11 +149,12 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{margin-bottom:6px}
 .organograma-heading>p:last-of-type{margin-bottom:0;color:var(--muted)}
-.organograma-search{max-width:420px;margin:18px auto 0}
+.organograma-search-row{display:flex;align-items:center;gap:10px;max-width:560px;margin:18px auto 0}
+.organograma-search{flex:1;min-width:0}
 .organograma-search input{width:100%;height:48px;padding:0 18px 0 46px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 16px center;background-size:18px;border:1px solid var(--line);border-radius:10px}
-.organograma-expand-all{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:9px 16px;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.organograma-expand-all svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.organograma-expand-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white)}
+.organograma-collapse-all{flex:none;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.organograma-collapse-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white)}
+@media(max-width:480px){.organograma-search-row{max-width:none}}
 .organograma-hint{max-width:640px;margin:10px auto 0;padding:0 24px;text-align:center;color:var(--muted);font-size:13px}
 .organograma-tree-wrap{overflow-x:auto;padding:28px 12px 48px}
 .org-tree-canvas{position:relative;display:inline-flex;min-width:100%;justify-content:center}
