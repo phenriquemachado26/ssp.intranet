@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);let users=[],requests=[],profiles=[],menuItems=[],quickAccess=[],notices=[],organogramaItems=[],organogramaQuadros=[],pendingChanges=[],changeControl=null,currentUser=null,auditLogs=[],userPermissionsDraft=null,auditPage=1,auditPageSize=10,noticesPage=1,noticesPageSize=10;
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);let users=[],requests=[],profiles=[],menuItems=[],quickAccess=[],notices=[],organogramaItems=[],organogramaQuadros=[],organogramaQuadroCategorias=[],pendingChanges=[],changeControl=null,currentUser=null,auditLogs=[],userPermissionsDraft=null,auditPage=1,auditPageSize=10,noticesPage=1,noticesPageSize=10;
 const profileTitleField=$('#profile-title'),profileFontLabel=document.createElement('label'),profileFontSelect=document.createElement('select');profileFontLabel.htmlFor='profile-font';profileFontLabel.textContent='Fonte do site';profileFontSelect.id='profile-font';profileFontSelect.required=true;profileFontSelect.innerHTML=['Padrão institucional','Arial','Georgia','Verdana','Trebuchet MS','Times New Roman','Courier New','Tahoma'].map(font=>`<option value="${font}">${font}</option>`).join('');profileTitleField.after(profileFontLabel,profileFontSelect);
 const menuHeaderRow=$('#menu-table').closest('table').querySelector('thead tr'),menuStatusHeader=document.createElement('th');menuStatusHeader.textContent='Status';menuHeaderRow.insertBefore(menuStatusHeader,menuHeaderRow.lastElementChild);
 const profileFontPreview=document.createElement('div');profileFontPreview.className='font-preview';profileFontPreview.innerHTML='<small>Prévia da fonte</small><strong>Intranet SSP</strong><span>Integração • Informação • Segurança</span>';profileFontSelect.after(profileFontPreview);function updateFontPreview(){const font=profileFontSelect.value;profileFontPreview.style.fontFamily=font==='Padrão institucional'?'"Source Serif 4", Georgia, serif':`"${font}", sans-serif`}profileFontSelect.addEventListener('change',updateFontPreview);updateFontPreview();
@@ -8,8 +8,8 @@ function confirmAction(text,title='Confirmação'){return new Promise(resolve=>{
 function permissionsSummary(permissions){const count=PERMISSION_AREAS.filter(a=>permissions?.[a]).length;return count?`${count} de ${PERMISSION_AREAS.length} funcionalidades liberadas`:'Nenhuma funcionalidade liberada'}
 function profileDisplay(u){return u.role==='master'?'Administrador Master':permissionsSummary(u.effective_permissions||u.permissions)}
 async function init(){try{currentUser=(await api('/api/session')).user;const names=currentUser.name.trim().split(/\s+/).filter(Boolean);const initials=names.slice(0,2).map(name=>name[0].toUpperCase()).join('');$('#session-name').textContent=currentUser.name;$('#session-role').textContent=profileDisplay(currentUser);$('#user-initials').textContent=initials||'AD';$('#welcome-title').textContent=`Olá, ${names[0]||'Administrador'}`;$('#current-profile').textContent=currentUser.role==='master'?'Master':'Administrador';$('#profile-access').textContent=currentUser.role==='master'?'Acesso completo':'Acesso operacional';$$('[data-permission]').forEach(e=>{const area=e.dataset.permission;e.hidden=!(currentUser.role==='master'||!!currentUser.effective_permissions?.[area])});if(currentUser.role==='master'){$$('[data-master-only]').forEach(e=>e.hidden=false);await loadAll();await loadFooterSettings()}else{$$('[data-master-only]').forEach(e=>e.hidden=true);$('#user-count').textContent='Restrito';$('#request-count').textContent='Restrito';await loadSiteData();await notice('Login realizado. O Cadastro de Usuários permanece restrito ao Administrador Master.','Bem-vindo')}}catch(e){}}
-async function loadAll(){const [u,r,p,m,qa,n,og,oq,c,pc]=await Promise.all([api('/api/users'),api('/api/requests'),api('/api/profiles'),api('/api/menu'),api('/api/quick-access'),api('/api/notices'),api('/api/organograma'),api('/api/organograma-quadros'),api('/api/change-control'),api('/api/pending-changes')]);users=u.users;requests=r.requests;profiles=p.profiles;menuItems=m.items;quickAccess=qa.items;notices=n.notices;organogramaItems=og.items;organogramaQuadros=oq.items;noticesPage=noticesPageCount();changeControl=c.control;pendingChanges=pc.changes;render();await loadAuditLogs()}
-async function loadSiteData(){const calls=[api('/api/profiles'),api('/api/menu'),api('/api/quick-access'),api('/api/notices'),api('/api/organograma'),api('/api/organograma-quadros'),api('/api/change-control')];if(currentUser.effective_permissions?.approvals)calls.push(api('/api/pending-changes'));const [p,m,qa,n,og,oq,c,pc]=await Promise.all(calls);profiles=p.profiles;menuItems=m.items;quickAccess=qa.items;notices=n.notices;organogramaItems=og.items;organogramaQuadros=oq.items;noticesPage=noticesPageCount();changeControl=c.control;if(pc)pendingChanges=pc.changes;const approvalsBadge=$('#approvals-badge');if(approvalsBadge){approvalsBadge.textContent=pendingChanges.length;approvalsBadge.hidden=!pendingChanges.length}renderProfiles();renderMenu();renderQuickAccess();renderNotices();renderOrganogramaList();renderOrganogramaQuadrosAdmin();renderOrganogramaPreview();renderSiteStats();renderPending();bindActions();bindMenuActions();bindQuickAccessActions();bindNoticeActions();bindOrganogramaActions();if(currentUser.effective_permissions?.audit_logs)await loadAuditLogs()}
+async function loadAll(){const [u,r,p,m,qa,n,og,oqc,oq,c,pc]=await Promise.all([api('/api/users'),api('/api/requests'),api('/api/profiles'),api('/api/menu'),api('/api/quick-access'),api('/api/notices'),api('/api/organograma'),api('/api/organograma-quadro-categorias'),api('/api/organograma-quadros'),api('/api/change-control'),api('/api/pending-changes')]);users=u.users;requests=r.requests;profiles=p.profiles;menuItems=m.items;quickAccess=qa.items;notices=n.notices;organogramaItems=og.items;organogramaQuadroCategorias=oqc.items;organogramaQuadros=oq.items;noticesPage=noticesPageCount();changeControl=c.control;pendingChanges=pc.changes;render();await loadAuditLogs()}
+async function loadSiteData(){const calls=[api('/api/profiles'),api('/api/menu'),api('/api/quick-access'),api('/api/notices'),api('/api/organograma'),api('/api/organograma-quadro-categorias'),api('/api/organograma-quadros'),api('/api/change-control')];if(currentUser.effective_permissions?.approvals)calls.push(api('/api/pending-changes'));const [p,m,qa,n,og,oqc,oq,c,pc]=await Promise.all(calls);profiles=p.profiles;menuItems=m.items;quickAccess=qa.items;notices=n.notices;organogramaItems=og.items;organogramaQuadroCategorias=oqc.items;organogramaQuadros=oq.items;noticesPage=noticesPageCount();changeControl=c.control;if(pc)pendingChanges=pc.changes;const approvalsBadge=$('#approvals-badge');if(approvalsBadge){approvalsBadge.textContent=pendingChanges.length;approvalsBadge.hidden=!pendingChanges.length}renderProfiles();renderMenu();renderQuickAccess();renderNotices();renderOrganogramaList();renderOrganogramaQuadrosAdmin();renderOrganogramaPreview();renderSiteStats();renderPending();bindActions();bindMenuActions();bindQuickAccessActions();bindNoticeActions();bindOrganogramaActions();if(currentUser.effective_permissions?.audit_logs)await loadAuditLogs()}
 const refreshData=()=>currentUser.role==='master'?loadAll():loadSiteData();
 function showView(name){$$('.dashboard-view,.side-item').forEach(e=>e.classList.remove('active'));$(`#${name}-view`).classList.add('active');$(`.side-item[data-view="${name}"]`)?.classList.add('active');$('.sidebar').classList.remove('open')}
 $$('.side-item[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('[data-go-users]').onclick=()=>showView('users');$('#sidebar-toggle').onclick=()=>$('.sidebar').classList.toggle('open');$('#logout').onclick=async()=>{if(await confirmAction('Deseja realmente encerrar sua sessão?','Sair do painel')){await api('/api/logout',{method:'POST'});location.href='admin.html'}};
@@ -132,23 +132,24 @@ function organogramaPreviewDrawLines(wrap){const canvas=wrap.querySelector('.org
 function renderOrganogramaPreview(){organogramaEnsurePreviewCollapsedInit();const roots=organogramaChildren(null);const wrap=$('#organograma-preview');if(!roots.length){wrap.innerHTML='<div class="empty-state">Nenhum cartão cadastrado ainda.</div>';return}wrap.innerHTML=`<div class="organograma-preview-tree"><div class="org-tree-canvas">${roots.map(item=>`<div class="org-branch">${organogramaPreviewBranchHtml(item)}</div>`).join('')}</div></div>`;bindOrganogramaPreviewToggle();const tree=wrap.querySelector('.organograma-preview-tree');requestAnimationFrame(()=>organogramaPreviewDrawLines(tree))}
 function bindOrganogramaDrag(){$$('.organograma-group').forEach(group=>{let dragged=null,dropStarted=false;const parentIdRaw=group.dataset.parentId;const parentId=parentIdRaw===''?null:Number(parentIdRaw);const rows=()=>[...group.children].filter(el=>el.classList.contains('organograma-node'));rows().forEach(node=>{node.ondragstart=e=>{dragged=node;dropStarted=false;node.classList.add('dragging');group.classList.add('is-sorting');e.dataTransfer.effectAllowed='move';e.stopPropagation()};node.ondragover=e=>{e.preventDefault();e.stopPropagation();if(!dragged||dragged===node)return;const rect=node.getBoundingClientRect();if(e.clientY<rect.top+rect.height/2)group.insertBefore(dragged,node);else group.insertBefore(dragged,node.nextSibling)};node.ondrop=async e=>{e.preventDefault();e.stopPropagation();if(!dragged)return;dropStarted=true;const ids=rows().map(n=>+n.dataset.organogramaRow);dragged.classList.remove('dragging');group.classList.remove('is-sorting');const current=organogramaChildren(parentId).map(i=>i.id);if(ids.every((id,i)=>id===current[i]))return;if(!await confirmAction('Salvar esta nova ordem?','Reordenar organograma')){renderOrganogramaList();return}try{const data=await api('/api/organograma/reorder',{method:'PUT',body:JSON.stringify({parent_id:parentId,ids})});await refreshData();await notice(data.message)}catch(error){await refreshData();await notice(error.message)}};node.ondragend=()=>{group.classList.remove('is-sorting');node.classList.remove('dragging');if(!dropStarted)renderOrganogramaList()}})})}
 function bindOrganogramaActions(){$$('[data-edit-organograma]').forEach(b=>b.onclick=()=>openOrganograma(organogramaItems.find(i=>i.id===+b.dataset.editOrganograma)));$$('[data-remove-organograma]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.removeOrganograma;const count=organogramaDescendantIds(id).length;const text=count?`Este cartão possui ${count} ${count===1?'cartão vinculado':'cartões vinculados'}. Ao confirmar, ele e todos os cartões vinculados a ele serão excluídos. Deseja continuar?`:'Deseja excluir este cartão do organograma?';if(!await confirmAction(text,'Excluir cartão'))return;try{const data=await api(`/api/organograma/${id}`,{method:'DELETE'});await refreshData();await notice(data.message||'Cartão excluído.')}catch(error){await notice(error.message)}})}
-const ORGANOGRAMA_QUADRO_CATEGORIAS=['Autarquia','Fundos','Grupos'];
 function organogramaQuadroLabel(item){return[item.sigla,item.descricao].filter(Boolean).join(' — ')||'(sem descrição)'}
+function organogramaQuadroCategoriaNome(id){return organogramaQuadroCategorias.find(c=>c.id===id)?.nome||''}
 function renderOrganogramaQuadrosAdmin(){
   const wrap=$('#organograma-quadros-admin');
   if(!wrap)return;
-  wrap.innerHTML=ORGANOGRAMA_QUADRO_CATEGORIAS.map(categoria=>{
-    const items=organogramaQuadros.filter(i=>i.categoria===categoria).sort((a,b)=>a.display_order-b.display_order);
+  const categorias=organogramaQuadroCategorias.slice().sort((a,b)=>a.display_order-b.display_order);
+  wrap.innerHTML=categorias.length?categorias.map(cat=>{
+    const items=organogramaQuadros.filter(i=>i.categoria_id===cat.id).sort((a,b)=>a.display_order-b.display_order);
     const rows=items.map(item=>`<div class="organograma-node" draggable="true" data-organograma-quadro-row="${item.id}"><div class="organograma-row"><span class="drag-handle" title="Arraste para ordenar" aria-label="Arraste para ordenar">⠿</span><strong>${escapeHtml(organogramaQuadroLabel(item))}</strong>${item.lei?`<small>${escapeHtml(item.lei)}</small>`:''}<span class="organograma-actions"><button class="action-btn" data-edit-quadro="${item.id}">Editar</button><button class="action-btn danger" data-remove-quadro="${item.id}">Excluir</button></span></div></div>`).join('');
-    return `<div class="organograma-quadro-admin"><div class="organograma-quadro-admin-heading"><h3>${escapeHtml(categoria)}</h3><button type="button" class="button button-secondary" data-new-quadro="${escapeHtml(categoria)}">+ Novo cartão</button></div><div class="organograma-list"><div class="organograma-group" data-quadro-categoria="${escapeHtml(categoria)}">${rows||'<div class="empty-state">Nenhum cartão cadastrado ainda.</div>'}</div></div></div>`;
-  }).join('');
+    return `<div class="organograma-quadro-admin"><div class="organograma-quadro-admin-heading"><h3>${escapeHtml(cat.nome)}</h3><span class="organograma-actions"><button class="action-btn" data-edit-quadro-categoria="${cat.id}">Editar quadro</button><button class="action-btn danger" data-remove-quadro-categoria="${cat.id}">Excluir quadro</button><button type="button" class="button button-secondary" data-new-quadro="${cat.id}">+ Novo cartão</button></span></div><div class="organograma-list"><div class="organograma-group" data-quadro-categoria="${cat.id}">${rows||'<div class="empty-state">Nenhum cartão cadastrado ainda.</div>'}</div></div></div>`;
+  }).join(''):'<div class="empty-state">Nenhum quadro cadastrado ainda.</div>';
   bindOrganogramaQuadroDrag();
   bindOrganogramaQuadroActions();
 }
 function bindOrganogramaQuadroDrag(){
   $$('[data-quadro-categoria]').forEach(group=>{
     let dragged=null,dropStarted=false;
-    const categoria=group.dataset.quadroCategoria;
+    const categoriaId=+group.dataset.quadroCategoria;
     const rows=()=>[...group.children].filter(el=>el.classList.contains('organograma-node'));
     rows().forEach(node=>{
       node.ondragstart=e=>{dragged=node;dropStarted=false;node.classList.add('dragging');group.classList.add('is-sorting');e.dataTransfer.effectAllowed='move';e.stopPropagation()};
@@ -157,33 +158,42 @@ function bindOrganogramaQuadroDrag(){
         e.preventDefault();e.stopPropagation();if(!dragged)return;dropStarted=true;
         const ids=rows().map(n=>+n.dataset.organogramaQuadroRow);
         dragged.classList.remove('dragging');group.classList.remove('is-sorting');
-        const current=organogramaQuadros.filter(i=>i.categoria===categoria).sort((a,b)=>a.display_order-b.display_order).map(i=>i.id);
+        const current=organogramaQuadros.filter(i=>i.categoria_id===categoriaId).sort((a,b)=>a.display_order-b.display_order).map(i=>i.id);
         if(ids.every((id,i)=>id===current[i]))return;
         if(!await confirmAction('Salvar esta nova ordem?','Reordenar quadro')){renderOrganogramaQuadrosAdmin();return}
-        try{const data=await api('/api/organograma-quadros/reorder',{method:'PUT',body:JSON.stringify({categoria,ids})});await refreshData();await notice(data.message)}catch(error){await refreshData();await notice(error.message)}
+        try{const data=await api('/api/organograma-quadros/reorder',{method:'PUT',body:JSON.stringify({categoria_id:categoriaId,ids})});await refreshData();await notice(data.message)}catch(error){await refreshData();await notice(error.message)}
       };
       node.ondragend=()=>{group.classList.remove('is-sorting');node.classList.remove('dragging');if(!dropStarted)renderOrganogramaQuadrosAdmin()};
     });
   });
 }
 function bindOrganogramaQuadroActions(){
-  $$('[data-new-quadro]').forEach(b=>b.onclick=()=>openOrganogramaQuadro(null,b.dataset.newQuadro));
+  $$('[data-new-quadro]').forEach(b=>b.onclick=()=>openOrganogramaQuadro(null,+b.dataset.newQuadro));
   $$('[data-edit-quadro]').forEach(b=>b.onclick=()=>openOrganogramaQuadro(organogramaQuadros.find(i=>i.id===+b.dataset.editQuadro)));
   $$('[data-remove-quadro]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.removeQuadro;
     if(!await confirmAction('Deseja excluir este cartão do quadro?','Excluir cartão'))return;
     try{const data=await api(`/api/organograma-quadros/${id}`,{method:'DELETE'});await refreshData();await notice(data.message||'Cartão excluído.')}catch(error){await notice(error.message)}
   });
+  $$('[data-edit-quadro-categoria]').forEach(b=>b.onclick=()=>openOrganogramaQuadroCategoria(organogramaQuadroCategorias.find(c=>c.id===+b.dataset.editQuadroCategoria)));
+  $$('[data-remove-quadro-categoria]').forEach(b=>b.onclick=async()=>{
+    const id=+b.dataset.removeQuadroCategoria;
+    const count=organogramaQuadros.filter(i=>i.categoria_id===id).length;
+    const warning=count?` Os ${count} cartão${count===1?'':'es'} cadastrado${count===1?'':'s'} nele também ${count===1?'será excluído':'serão excluídos'}.`:'';
+    if(!await confirmAction(`Deseja excluir o quadro "${organogramaQuadroCategoriaNome(id)}"?${warning}`,'Excluir quadro'))return;
+    try{const data=await api(`/api/organograma-quadro-categorias/${id}`,{method:'DELETE'});await refreshData();await notice(data.message||'Quadro excluído.')}catch(error){await notice(error.message)}
+  });
 }
 const organogramaQuadroDialog=$('#organograma-quadro-dialog');
 organogramaQuadroDialog.addEventListener('cancel',e=>e.preventDefault());
 $('#organograma-quadro-cancel').onclick=()=>organogramaQuadroDialog.close();
-function openOrganogramaQuadro(item,categoria){
+function openOrganogramaQuadro(item,categoriaId){
   $('#organograma-quadro-form').reset();
   $('#organograma-quadro-message').textContent='';
+  const catId=item?item.categoria_id:categoriaId;
   $('#organograma-quadro-id').value=item?item.id:'';
-  $('#organograma-quadro-categoria').value=item?item.categoria:categoria;
-  $('#organograma-quadro-eyebrow').textContent=item?item.categoria:categoria;
+  $('#organograma-quadro-categoria-id').value=catId;
+  $('#organograma-quadro-eyebrow').textContent=organogramaQuadroCategoriaNome(catId);
   $('#organograma-quadro-dialog-title').textContent=item?'Editar cartão':'Novo cartão';
   $('#organograma-quadro-sigla').value=item?.sigla||'';
   $('#organograma-quadro-descricao').value=item?.descricao||'';
@@ -193,13 +203,36 @@ function openOrganogramaQuadro(item,categoria){
 $('#organograma-quadro-form').onsubmit=async e=>{
   e.preventDefault();
   const id=$('#organograma-quadro-id').value;
-  const body={categoria:$('#organograma-quadro-categoria').value,sigla:$('#organograma-quadro-sigla').value.trim(),descricao:$('#organograma-quadro-descricao').value.trim(),lei:$('#organograma-quadro-lei').value.trim()};
+  const body={categoria_id:+$('#organograma-quadro-categoria-id').value,sigla:$('#organograma-quadro-sigla').value.trim(),descricao:$('#organograma-quadro-descricao').value.trim(),lei:$('#organograma-quadro-lei').value.trim()};
   try{
     const data=id?await api(`/api/organograma-quadros/${id}`,{method:'PUT',body:JSON.stringify(body)}):await api('/api/organograma-quadros',{method:'POST',body:JSON.stringify(body)});
     organogramaQuadroDialog.close();
     await refreshData();
     await notice(data.message);
   }catch(error){$('#organograma-quadro-message').textContent=error.message}
+};
+const organogramaQuadroCategoriaDialog=$('#organograma-quadro-categoria-dialog');
+organogramaQuadroCategoriaDialog.addEventListener('cancel',e=>e.preventDefault());
+$('#organograma-quadro-categoria-cancel').onclick=()=>organogramaQuadroCategoriaDialog.close();
+function openOrganogramaQuadroCategoria(categoria){
+  $('#organograma-quadro-categoria-form').reset();
+  $('#organograma-quadro-categoria-message').textContent='';
+  $('#organograma-quadro-categoria-dialog-id').value=categoria?categoria.id:'';
+  $('#organograma-quadro-categoria-dialog-title').textContent=categoria?'Editar quadro':'Novo quadro';
+  $('#organograma-quadro-categoria-nome').value=categoria?.nome||'';
+  organogramaQuadroCategoriaDialog.showModal();
+}
+$('#new-organograma-quadro-categoria-open').onclick=()=>openOrganogramaQuadroCategoria(null);
+$('#organograma-quadro-categoria-form').onsubmit=async e=>{
+  e.preventDefault();
+  const id=$('#organograma-quadro-categoria-dialog-id').value;
+  const body={nome:$('#organograma-quadro-categoria-nome').value.trim()};
+  try{
+    const data=id?await api(`/api/organograma-quadro-categorias/${id}`,{method:'PUT',body:JSON.stringify(body)}):await api('/api/organograma-quadro-categorias',{method:'POST',body:JSON.stringify(body)});
+    organogramaQuadroCategoriaDialog.close();
+    await refreshData();
+    await notice(data.message);
+  }catch(error){$('#organograma-quadro-categoria-message').textContent=error.message}
 };
 const organogramaDialog=$('#organograma-dialog');
 // A pedido do usuário, este pop-up só fecha pelos botões "Salvar cartão"/"Cancelar" — sem X, sem

@@ -139,8 +139,10 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-heading h1{margin-bottom:6px}
 .organograma-heading>p:last-of-type{margin-bottom:0;color:var(--muted)}
 .organograma-search-row{position:fixed;z-index:15;top:96px;left:16px;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 32px));padding:10px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.organograma-search{flex:1;min-width:0}
-.organograma-search input{width:100%;height:44px;padding:0 16px 0 42px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 14px center;background-size:16px;border:1px solid var(--line);border-radius:10px}
+.organograma-search{flex:1;min-width:0;position:relative}
+.organograma-search input{width:100%;height:44px;padding:0 36px 0 42px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 14px center;background-size:16px;border:1px solid var(--line);border-radius:10px}
+.organograma-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:50%;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.organograma-search-clear:hover,.organograma-search-clear:focus-visible{background:color-mix(in srgb,var(--muted) 18%,white);color:var(--ink)}
 .organograma-collapse-all{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .organograma-collapse-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white)}
 @media(max-width:620px){.organograma-search-row{top:82px;left:10px}.organograma-heading{padding-top:86px}}

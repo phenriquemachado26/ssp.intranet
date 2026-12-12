@@ -4,7 +4,7 @@ const normalizeOrgSearch=value=>String(value||'').normalize('NFD').replace(/[̀-
 const ORGANOGRAMA_ICONS={
   building:'M2 8l10-5 10 5v2H2zM5 10v8m5-8v8m4-8v8m5-8v8M3 18h18M2 21h20M12 6.5v.1',
   office:'M3 21h18M5 21V3h10v18M15 9h5v12M9 7h2M9 11h2M9 15h2',
-  link:'M14 3h7v7M21 3L10 14M10 5H4v15h15v-6',
+  link:'M16 9a7 7 0 1 0 -14 0a7 7 0 1 0 14 0M2 9h14M9 2c-4 0 -4 14 0 14M9 2c4 0 4 14 0 14M13 13l9 4l-4 1l2 4l-2 1l-2-4l-3 2z',
   plus:'M5 12h14M12 5v14',
   minus:'M5 12h14',
 };
@@ -218,7 +218,14 @@ function applyOrganogramaSearch(term,skipReopen){
   if(hint) hint.hidden=organogramaSearchActive||!organogramaBranchIdsWithChildren().length;
 }
 
-document.querySelector('#organograma-search').oninput=e=>applyOrganogramaSearch(e.target.value);
+document.querySelector('#organograma-search').oninput=e=>{document.querySelector('#organograma-search-clear').hidden=!e.target.value;applyOrganogramaSearch(e.target.value)};
+document.querySelector('#organograma-search-clear').onclick=()=>{
+  const input=document.querySelector('#organograma-search');
+  input.value='';
+  document.querySelector('#organograma-search-clear').hidden=true;
+  applyOrganogramaSearch('');
+  input.focus();
+};
 
 // Quadros complementares (Autarquia/Fundos/Grupos): mesma regra visual e de interação do
 // organograma principal (cartão pílula, badge, clique expande/recolhe em cascata), só que em
@@ -230,14 +237,13 @@ const ORGANOGRAMA_QUADRO_COLOR='#9FB3C8';
 
 function organogramaQuadrosChildren(parentId){return organogramaQuadrosItems.filter(i=>i.parent_id===parentId).sort((a,b)=>a.display_order-b.display_order)}
 
-function buildOrganogramaQuadrosItems(items){
-  const categorias=['Autarquia','Fundos','Grupos'];
+function buildOrganogramaQuadrosItems(items,categorias){
   const result=[];
-  categorias.forEach((categoria,ci)=>{
-    const list=items.filter(i=>i.categoria===categoria).sort((a,b)=>a.display_order-b.display_order);
+  categorias.slice().sort((a,b)=>a.display_order-b.display_order).forEach((categoria,ci)=>{
+    const list=items.filter(i=>i.categoria_id===categoria.id).sort((a,b)=>a.display_order-b.display_order);
     if(!list.length) return;
-    const catId='cat:'+categoria;
-    result.push({id:catId,parent_id:null,sigla:null,descricao:categoria,lei:null,color:ORGANOGRAMA_QUADRO_COLOR,display_order:ci});
+    const catId='cat:'+categoria.id;
+    result.push({id:catId,parent_id:null,sigla:null,descricao:categoria.nome,lei:null,color:ORGANOGRAMA_QUADRO_COLOR,display_order:ci});
     list.forEach(item=>{
       result.push({id:'item:'+item.id,parent_id:catId,sigla:item.sigla||null,descricao:item.descricao,lei:item.lei||null,color:ORGANOGRAMA_QUADRO_COLOR,display_order:item.display_order});
     });
@@ -295,11 +301,12 @@ function renderOrganogramaQuadros(){
 Promise.all([
   fetch('/api/site-settings',{cache:'no-store'}).then(r=>r.json()),
   fetch('/api/organograma',{cache:'no-store'}).then(r=>r.json()),
+  fetch('/api/organograma-quadro-categorias',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
   fetch('/api/organograma-quadros',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
-]).then(([config,data,quadros])=>{
+]).then(([config,data,categorias,quadros])=>{
   if(config.settings.organograma_page_blocked){location.replace('index.html');return}
   organogramaItems=data.items;
   renderOrganogramaTree();
-  organogramaQuadrosItems=buildOrganogramaQuadrosItems(quadros.items||[]);
+  organogramaQuadrosItems=buildOrganogramaQuadrosItems(quadros.items||[],categorias.items||[]);
   renderOrganogramaQuadros();
 }).catch(()=>{document.querySelector('#organograma-tree-wrap').innerHTML='<div class="empty-state">Não foi possível carregar o organograma.</div>'});

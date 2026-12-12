@@ -229,10 +229,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   painel. Cada cartão também mostra um **selo circular com ícone** à esquerda (ver
   `RN-ORGANOGRAMA-023`).
 - **RN-ORGANOGRAMA-016** `confirmada`: Cartão com `link` preenchido mostra um **botão circular
-  separado** ("ir", ícone de link) que abre a URL numa **nova aba**
+  separado** ("ir", ícone de globo com cursor, a pedido do usuário em 12/12/2026 — antes um ícone de
+  seta saindo de caixa) que abre a URL numa **nova aba**
   (`target="_blank" rel="noopener noreferrer"`); o cartão em si nunca é um `<a>` (desde
   `RN-ORGANOGRAMA-023` o cartão inteiro também pode ter um botão de expandir/recolher sobreposto,
-  então clicar nele não pode navegar). Cartão sem link não mostra o botão circular.
+  então clicar nele não pode navegar). Cartão sem link não mostra o botão circular. O cartão-raiz
+  "SSP" (Secretaria da Segurança Pública) tem como link oficial `https://www.ssp.sp.gov.br/`
+  (preenchido em 12/12/2026).
 - **RN-ORGANOGRAMA-017** `confirmada`: Um campo de busca no topo da página filtra em tempo real por
   sigla ou descrição (normalizado, ignora acento e caixa, mesmo padrão de `RN-AVISO-018`). Não
   esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
@@ -241,7 +244,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   `RN-ORGANOGRAMA-023` (árvore recolhida por padrão), uma busca ativa **força a árvore inteira a
   aparecer expandida** temporariamente (sem alterar o estado de expandir/recolher que o usuário já
   tinha escolhido manualmente) — senão um cartão em ramo fechado nunca apareceria na busca. Campo
-  vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar.
+  vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar. Desde 12/12/2026,
+  o campo mostra um botão "×" dentro dele (só quando há texto digitado) para limpar a busca com um
+  clique — equivalente a apagar o texto manualmente, aciona a mesma lógica de campo vazio.
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -328,16 +333,35 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 - **RN-ORGANOGRAMA-033** `confirmada`: Ajusta `RN-ORGANOGRAMA-022` (resolve a pendência de "sem CRUD
   no painel"). A pedido do usuário (12/12/2026), o painel ganha um cadastro dedicado para
   `organograma_quadros` (Autarquia/Fundos/Grupos), na tela Organograma, abaixo da lista principal
-  (`#organograma-quadros-admin`). As **3 categorias são fixas** (não é possível criar uma quarta
-  categoria pelo painel, só itens dentro das 3 existentes) — cada categoria tem um cabeçalho e um
-  botão "+ Novo cartão" (`POST /api/organograma-quadros`). Cada item tem sigla (opcional), descrição
-  (obrigatória) e lei (opcional), editável (`PUT /api/organograma-quadros/:id`) e excluível (`DELETE
+  (`#organograma-quadros-admin`) — cada quadro tem um cabeçalho e um botão "+ Novo cartão" (`POST
+  /api/organograma-quadros`). Cada item tem sigla (opcional), descrição (obrigatória) e lei
+  (opcional), editável (`PUT /api/organograma-quadros/:id`) e excluível (`DELETE
   /api/organograma-quadros/:id`, com confirmação via `confirmAction`), reaproveitando a mesma
-  permissão `organograma` (sem permissão nova). Reordenação **só dentro de uma mesma categoria**
+  permissão `organograma` (sem permissão nova). Reordenação **só dentro de um mesmo quadro**
   (arrastar/soltar, mesmo padrão do Organograma principal), via `PUT
   /api/organograma-quadros/reorder`. Entra no log de auditoria pelo fallback genérico de descrição
   (`AUDIT_AREA_BY_RESOURCE['organograma-quadros']='organograma'`), sem entrar na fila de validação do
-  Master (mesma regra do Organograma principal — essa entidade nunca participou da fila).
+  Master (mesma regra do Organograma principal — essa entidade nunca participou da fila). **Revogada
+  parcialmente por `RN-ORGANOGRAMA-035`**: a frase "as 3 categorias são fixas, não é possível criar
+  uma quarta pelo painel" deixou de valer — o próprio quadro (categoria) passou a ser criável,
+  editável e excluível.
+- **RN-ORGANOGRAMA-035** `confirmada`: Ajusta `RN-ORGANOGRAMA-033` (revoga a restrição de categorias
+  fixas). A pedido do usuário (12/12/2026), o próprio **quadro complementar** (antes só "Autarquia",
+  "Fundos", "Grupos", fixos) passa a ser uma entidade com CRUD completo no painel
+  (`organograma_quadro_categorias`: `id`, `nome`, `display_order`), não só os cartões dentro dele.
+  Botão "+ Novo quadro" no cabeçalho da seção (`POST /api/organograma-quadro-categorias`, nome
+  obrigatório e único, sem distinguir maiúscula/minúscula); cada quadro ganha "Editar quadro" (`PUT
+  /api/organograma-quadro-categorias/:id`, só renomeia) e "Excluir quadro" (`DELETE
+  /api/organograma-quadro-categorias/:id`) no próprio cabeçalho. **Excluir um quadro exclui em
+  cascata todos os cartões cadastrados nele** (mesma política já usada para excluir um cartão do
+  Organograma principal com filhos, `RN-ORGANOGRAMA-008`) — o aviso de confirmação informa
+  explicitamente quantos cartões serão perdidos antes de excluir. Os cartões (`organograma_quadros`)
+  passam a referenciar o quadro por `categoria_id` (número) em vez do texto fixo `categoria`
+  (migração automática para bancos já semeados, ver `docs/Memoria.md`). Página pública
+  (`organograma.html`) passa a buscar a lista de quadros via `GET /api/organograma-quadro-categorias`
+  (leitura pública, sem permissão) em vez de uma lista fixa no código — um quadro recém-criado sem
+  nenhum cartão ainda não aparece na página pública (mesma regra de "sem itens, sem quadro visível"
+  de `RN-ORGANOGRAMA-022`), mas já aparece no painel para receber o primeiro cartão.
 - **RN-ORGANOGRAMA-026** `confirmada`: Revoga a parte de `RN-ORGANOGRAMA-022` que descrevia os três
   quadros complementares como lista simples (`<ul><li>`). A pedido do usuário (12/12/2026), cada
   quadro passa a usar o **mesmo visual e a mesma regra de interação do organograma público**
@@ -1210,6 +1234,31 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, o ícone do botão circular de link do Organograma público muda de
+  uma seta saindo de caixa para um globo com cursor (ajusta `RN-ORGANOGRAMA-016`), e o cartão-raiz
+  "Secretaria da Segurança Pública" (SSP) ganha o link oficial `https://www.ssp.sp.gov.br/`
+  (preenchido no seed e via upgrade para bancos já existentes, preenche só quando o link ainda está
+  vazio). Confirmado que o botão já abre a URL em nova aba (`target="_blank" rel="noopener
+  noreferrer"`, mecanismo já existente, sem mudança de código nesse ponto). `assets/js/organograma.js`,
+  `assets/js/mock-backend.js`.
+- 12/12/2026: a pedido do usuário, campo de busca do Organograma público ganha um botão "×" dentro
+  dele para limpar o texto digitado com um clique (ajusta `RN-ORGANOGRAMA-017`), visível só quando
+  há texto. `organograma.html`, `assets/js/organograma.js`, `assets/css/styles.css`.
+- 12/12/2026: a pedido do usuário, os quadros complementares do Organograma (antes só "Autarquia",
+  "Fundos", "Grupos", fixos) passam a ser eles mesmos uma entidade com CRUD completo no painel —
+  criar, editar (renomear) e excluir um quadro, não só os cartões dentro dele (`RN-ORGANOGRAMA-035`
+  nova, revoga parcialmente a restrição de categorias fixas de `RN-ORGANOGRAMA-033`). Nova entidade
+  `organograma_quadro_categorias` (`id`, `nome`, `display_order`), com endpoints `GET` (público),
+  `POST`, `PUT /:id`, `DELETE /:id` em `/api/organograma-quadro-categorias`. **Excluir um quadro
+  exclui em cascata todos os seus cartões** — decisão confirmada explicitamente com o usuário antes
+  de implementar (mesma política já usada para excluir um cartão do Organograma principal com
+  filhos), com o aviso de confirmação informando quantos cartões serão perdidos. Os cartões
+  (`organograma_quadros`) trocam o campo de texto fixo `categoria` por `categoria_id` (referência
+  numérica) — migração automática para bancos já semeados (`SEED_VERSION` 34→35), preenchendo as 3
+  categorias originais e convertendo o texto de cada cartão existente para o id correspondente,
+  testada simulando um banco pré-migração via Playwright. Página pública passa a buscar a lista de
+  quadros via `GET /api/organograma-quadro-categorias` em vez de uma lista fixa no código.
+  `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/js/organograma.js`, `painel.html`.
 - 12/12/2026: a pedido do usuário, painel ganha cadastro dedicado (criar/editar/excluir/reordenar)
   para os quadros complementares do Organograma — Autarquia, Fundos e Grupos (`RN-ORGANOGRAMA-033`
   nova, ajusta `RN-ORGANOGRAMA-022`, resolvendo a pendência de "sem CRUD no painel ainda" deixada

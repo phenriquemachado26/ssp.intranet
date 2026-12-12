@@ -271,12 +271,17 @@ correspondente, não ao final da lista.
   ajuste futuro no raio da curva/afastamento da seta do SVG deve somar todos os deslocamentos que
   competem pelo mesmo eixo e conferir que cabem nessa folga antes de aumentar números soltos (ver
   lição em `docs/Memoria.md`).
-- Cadastro de lista plana por categoria fixa (ex.: quadros complementares do Organograma,
+- Cadastro de lista plana por categoria (ex.: quadros complementares do Organograma,
   `#organograma-quadros-admin`): reaproveita as mesmas classes do cadastro em árvore
   (`.organograma-node`/`.organograma-row`/`.organograma-actions`/`.action-btn`/`.drag-handle`), sem
   o selo/badge de modo de exibição (que só existe para cartões com layout árvore/lateral). Um grupo
   por categoria (`[data-quadro-categoria]`), com arrastar/soltar restrito a reordenar **dentro** do
-  grupo — sem mover item entre categorias.
+  grupo — sem mover item entre categorias. Quando a própria categoria (quadro) também tem CRUD
+  (criar/renomear/excluir), seus botões de ação ficam no cabeçalho da seção
+  (`.organograma-quadro-admin-heading`), ao lado do "+ Novo cartão" — não dentro da lista de itens.
+- Botão circular de link do cartão (`.org-go`): ícone de globo com cursor (não um ícone de link
+  genérico), reaproveitando o mesmo sistema de `<path>` com `stroke:currentColor;fill:none` dos
+  demais ícones do Organograma (`ORGANOGRAMA_ICONS`).
 
 ## Busca flutuante (página pública do Organograma)
 
@@ -286,6 +291,9 @@ correspondente, não ao final da lista.
   um irmão estrutural do título (não um filho de um contêiner `text-align:center`), e o título
   abaixo precisa de `padding-top` extra em telas estreitas para não ficar coberto pela caixa
   flutuante.
+- Campo de busca com botão "×" embutido para limpar: `.organograma-search` com
+  `position:relative`, botão `position:absolute` à direita (padding extra no input para não
+  sobrepor o texto digitado), visível só quando o campo tem valor.
 
 ## Acessibilidade
 

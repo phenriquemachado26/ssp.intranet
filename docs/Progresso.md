@@ -2141,3 +2141,50 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/j
   nenhum dado sensível envolvido (conteúdo institucional público). O bug de colisão de ID encontrado
   era de **integridade de dado local** (localStorage do protótipo), não uma falha de segurança —
   sem exposição de dado de terceiro nem escalonamento de privilégio.
+
+## 12/12/2026 — Quadros complementares ganham CRUD do próprio quadro; link da SSP; ícone de link; limpar busca
+
+A pedido do usuário, quatro entregas no Organograma: (1) os quadros complementares (antes só
+"Autarquia"/"Fundos"/"Grupos", fixos) passam a ser eles mesmos uma entidade com CRUD completo no
+painel — criar, renomear e excluir um quadro, não só os cartões dentro dele (`RN-ORGANOGRAMA-035`
+nova, revoga parcialmente a restrição de categorias fixas de `RN-ORGANOGRAMA-033`); antes de
+implementar, perguntei ao usuário se excluir um quadro com cartões deveria excluir em cascata ou
+bloquear — confirmou cascata; (2) cartão-raiz "SSP" ganha o link oficial
+`https://www.ssp.sp.gov.br/`; (3) ícone do botão de link muda de seta-saindo-de-caixa para globo
+com cursor (a pedido do usuário, com imagem de referência); (4) campo de busca da página pública
+ganha um botão "×" para limpar o texto digitado.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/painel.js`, `assets/js/organograma.js`,
+`painel.html`, `organograma.html`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`,
+`docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos três arquivos JS alterados. Testado via
+  Playwright, login real no painel: (1) criação de um quadro novo ("Conselhos"), inclusão de um
+  cartão nele, renomeação do quadro, confirmação de que o nome renomeado aparece na página pública,
+  e exclusão do quadro com o texto de confirmação conferido literalmente (mencionando corretamente
+  "1 cartão" no singular) — contagem de quadros antes/depois de cada operação confere; (2) migração
+  de bancos já semeados testada simulando um banco pré-mudança (campo `categoria` em texto, sem
+  `organograma_quadro_categorias`, `seedVersion` anterior) — após recarregar, as 3 categorias
+  originais foram recriadas como entidade e os 5 cartões existentes converteram corretamente de
+  `categoria` (texto) para `categoria_id` (número), incluindo o link da SSP (testado em simulação
+  de upgrade também); (3) ícone do botão de link confirmado visualmente (captura de tela em alta
+  resolução) como globo com cursor, e os atributos `href`/`target="_blank"`/`rel="noopener
+  noreferrer"` conferidos diretamente no HTML (mecanismo de abrir em nova aba já existente, não
+  recriado); (4) botão "×" do campo de busca confirmado aparecendo só com texto digitado, limpando o
+  campo e desativando o destaque de busca ao clicar. Nenhum erro de console em nenhum cenário.
+  Arquivos de teste temporários removidos ao final. **Pendência não resolvida**: ao tentar parar o
+  servidor local de teste, encontrei 19 processos `python` distintos ainda ouvindo na porta 8088,
+  acumulados de sessões anteriores — uma tentativa de finalizá-los com `pkill`/`taskkill` amplo foi
+  bloqueada pelo classificador de segurança do harness (ação ampla demais); fica como pendência para
+  o usuário encerrar manualmente, se desejar.
+- **Validator**: autovalidação — a conversão de `categoria` (texto) para `categoria_id` (número)
+  segue o mesmo padrão de migração já usado nesta sessão (preenche só quando o campo novo está
+  ausente, nunca sobrescreve dado já migrado); a decisão de cascata na exclusão do quadro foi
+  explicitamente confirmada com o usuário antes de implementar, por mudar o comportamento de uma
+  regra já `confirmada` (`RN-ORGANOGRAMA-033`); o ícone de link e o botão de limpar busca são
+  trocas/adições isoladas, sem efeito em outras regras.
+- **Security Specialist**: sem achados críticos ou altos. CRUD do quadro reaproveita a permissão
+  `organograma` existente; validação de nome único (case-insensitive) e não vazio tanto no cliente
+  quanto no servidor; exclusão em cascata é uma escolha de produto confirmada com o usuário, não uma
+  falha — sem exposição de dado de terceiro. Link da SSP é uma URL institucional pública fixa no
+  código, sem entrada de usuário envolvida.

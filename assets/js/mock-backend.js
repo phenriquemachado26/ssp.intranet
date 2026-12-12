@@ -516,7 +516,7 @@
   // dela veio de uma interrupção de linha na imagem original, inferido pela posição/traço comum —
   // ver RN-ORGANOGRAMA-021 em docs/REGRAS-DE-NEGOCIO.md.
   const DEMO_ORGANOGRAMA_SEED = [
-    { key: 'secretaria_da_seguranca', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null },
+    { key: 'secretaria_da_seguranca', sigla: 'SSP', descricao: 'Secretaria da Segurança Pública', parent: null, link: 'https://www.ssp.sp.gov.br/' },
     { key: 'secretaria_executiva', sigla: '', descricao: 'Secretaria Executiva', parent: 'secretaria_da_seguranca' },
     { key: 'ouvidoria_da_secretaria', sigla: '', descricao: 'Ouvidoria da Secretaria da Segurança Pública', parent: 'secretaria_da_seguranca' },
     { key: 'ouvidoria_da_policia', sigla: '', descricao: 'Ouvidoria da Polícia do Estado de São Paulo', parent: 'secretaria_da_seguranca' },
@@ -606,11 +606,12 @@
   ];
 
   // Quadros complementares do Organograma: "Autarquia", "Fundos" e "Grupos" — unidades sem
-  // subordinação indicada na imagem oficial, exibidas em três quadros à parte na página pública
-  // (fora da árvore principal, sem cartão intermediário). Mesma transcrição fornecida pelo usuário
-  // que originou `DEMO_ORGANOGRAMA_SEED`. Categorias são fixas (não é possível criar uma categoria
-  // nova pelo painel, só itens dentro das três existentes) — ver RN-ORGANOGRAMA-033.
-  const ORGANOGRAMA_QUADRO_CATEGORIAS = ['Autarquia', 'Fundos', 'Grupos'];
+  // subordinação indicada na imagem oficial, exibidas em quadros à parte na página pública (fora da
+  // árvore principal, sem cartão intermediário). Mesma transcrição fornecida pelo usuário que
+  // originou `DEMO_ORGANOGRAMA_SEED`. Desde RN-ORGANOGRAMA-035, os próprios quadros (categorias) são
+  // uma entidade com CRUD no painel (`organograma_quadro_categorias`) — esta lista de nomes é só o
+  // seed inicial, não mais uma lista fixa de validação.
+  const DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED = ['Autarquia', 'Fundos', 'Grupos'];
   const DEMO_ORGANOGRAMA_QUADROS_SEED = [
     { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74' },
     { categoria: 'Fundos', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública', lei: 'Lei 17219/2019' },
@@ -623,7 +624,7 @@
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 34;
+  const SEED_VERSION = 35;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -995,6 +996,22 @@
     }
     if (!db.organograma_quadros) db.organograma_quadros = [];
     if (!db.organograma_quadros.length) db.organograma_quadros = buildDemoOrganogramaQuadros();
+    // Upgrade: os quadros complementares (Autarquia/Fundos/Grupos) ganham uma entidade própria de
+    // categoria (`organograma_quadro_categorias`), em vez do campo de texto fixo `categoria` em
+    // cada cartão — permite criar/editar/excluir um quadro pelo painel (RN-ORGANOGRAMA-035). Banco
+    // já semeado ganha as 3 categorias originais e os cartões existentes migram de `categoria`
+    // (texto) para `categoria_id` (número).
+    if (!db.organograma_quadro_categorias) {
+      db.organograma_quadro_categorias = buildDemoOrganogramaQuadroCategorias();
+      const idByNome = new Map(db.organograma_quadro_categorias.map((c) => [c.nome, c.id]));
+      db.organograma_quadros.forEach((item) => {
+        if (item.categoria_id == null && item.categoria != null) {
+          item.categoria_id = idByNome.get(item.categoria) ?? null;
+          delete item.categoria;
+        }
+      });
+    }
+    db.seq.organograma_quadro_categorias = db.organograma_quadro_categorias.reduce((max, c) => Math.max(max, c.id), db.seq.organograma_quadro_categorias || 0);
     // Upgrade: cartões do Organograma sem campo `color` (banco semeado antes da cor existir) ganham
     // uma cor da paleta, pela mesma classificação usada no seed novo — mantém a aparência consistente
     // (mesma cor para todas as Diretorias, Divisões etc.) em vez de deixar sem cor definida.
@@ -1028,6 +1045,16 @@
       const sigla = ORGANOGRAMA_SIGLA_UPGRADES[i.descricao];
       if (sigla && !i.sigla) i.sigla = sigla;
     });
+    // Upgrade: a pedido do usuário, o cartão-raiz "Secretaria da Segurança Pública" (SSP) ganha o
+    // link oficial https://www.ssp.sp.gov.br/ — aplicado também a bancos já semeados (preenche só
+    // quando o link ainda está vazio, não sobrescreve edição manual).
+    const ORGANOGRAMA_LINK_UPGRADES = {
+      'Secretaria da Segurança Pública': 'https://www.ssp.sp.gov.br/',
+    };
+    db.organograma_items.forEach((i) => {
+      const link = ORGANOGRAMA_LINK_UPGRADES[i.descricao];
+      if (link && !i.link) i.link = link;
+    });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     db.seq.organograma_quadros = db.organograma_quadros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_quadros || 0);
     if (!db.audit_logs) db.audit_logs = [];
@@ -1052,7 +1079,7 @@
       const order = (orderBySiblingGroup.get(parentId) || 0) + 1;
       orderBySiblingGroup.set(parentId, order);
       return {
-        id: index + 1, sigla: node.sigla, descricao: node.descricao, link: '',
+        id: index + 1, sigla: node.sigla, descricao: node.descricao, link: node.link || '',
         color: organogramaSeedColor(node.descricao),
         layout: ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(node.descricao) ? 'lateral' : 'arvore',
         parent_id: parentId, display_order: order, created_at: nowStamp(),
@@ -1060,15 +1087,26 @@
     });
   }
 
-  // Monta os quadros complementares (Autarquia/Fundos/Grupos) a partir de
-  // DEMO_ORGANOGRAMA_QUADROS_SEED, calculando `display_order` sequencial dentro de cada categoria.
+  // Monta a entidade dos quadros complementares (categorias: Autarquia/Fundos/Grupos), a partir de
+  // DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.
+  function buildDemoOrganogramaQuadroCategorias() {
+    return DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.map((nome, index) => ({
+      id: index + 1, nome, display_order: index + 1, created_at: nowStamp(),
+    }));
+  }
+
+  // Monta os cartões dos quadros complementares a partir de DEMO_ORGANOGRAMA_QUADROS_SEED,
+  // resolvendo `categoria` (nome textual) para `categoria_id` (id da entidade acima) e calculando
+  // `display_order` sequencial dentro de cada categoria.
   function buildDemoOrganogramaQuadros() {
+    const idByNome = new Map(DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.map((nome, index) => [nome, index + 1]));
     const orderByCategoria = new Map();
     return DEMO_ORGANOGRAMA_QUADROS_SEED.map((node, index) => {
-      const order = (orderByCategoria.get(node.categoria) || 0) + 1;
-      orderByCategoria.set(node.categoria, order);
+      const categoriaId = idByNome.get(node.categoria);
+      const order = (orderByCategoria.get(categoriaId) || 0) + 1;
+      orderByCategoria.set(categoriaId, order);
       return {
-        id: index + 1, categoria: node.categoria, sigla: node.sigla, descricao: node.descricao,
+        id: index + 1, categoria_id: categoriaId, sigla: node.sigla, descricao: node.descricao,
         lei: node.lei, display_order: order, created_at: nowStamp(),
       };
     });
@@ -1098,7 +1136,7 @@
     const db = {
       seedVersion: SEED_VERSION,
       organogramaStructureVersion: ORGANOGRAMA_STRUCTURE_VERSION,
-      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length },
+      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadro_categorias: DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length },
       users: await Promise.all([
         ...DEMO_ACCOUNTS.map(async (account, index) => ({
           id: index + 1, name: account.name, cpf: account.cpf, email: account.email, role: account.role,
@@ -1145,6 +1183,7 @@
         display_order: index + 1, created_at: nowStamp(),
       })),
       organograma_items: buildDemoOrganogramaItems(),
+      organograma_quadro_categorias: buildDemoOrganogramaQuadroCategorias(),
       organograma_quadros: buildDemoOrganogramaQuadros(),
     };
     saveDb(db);
@@ -1340,7 +1379,7 @@
   // nos próprios handlers de `route()`.
   const AUDIT_AREA_BY_RESOURCE = {
     profiles: 'identity', 'footer-settings': 'identity', menu: 'menu', notices: 'notices',
-    'quick-access': 'quick_access', organograma: 'organograma', 'organograma-quadros': 'organograma', users: 'users', requests: 'users', 'access-requests': 'users',
+    'quick-access': 'quick_access', organograma: 'organograma', 'organograma-quadros': 'organograma', 'organograma-quadro-categorias': 'organograma', users: 'users', requests: 'users', 'access-requests': 'users',
     'pending-changes': 'approvals', 'change-control': 'approvals',
     'audit-logs': 'audit_logs', 'site-settings': 'overview',
   };
@@ -1390,7 +1429,7 @@
       const count = Array.isArray(data?.ids) ? data.ids.length : null;
       return `Alterou status em lote em ${areaLabel}${count ? ` (${count} item${count === 1 ? '' : 's'})` : ''}.`;
     }
-    const name = data?.title || data?.name || data?.page_title || data?.sigla || data?.descricao;
+    const name = data?.title || data?.name || data?.nome || data?.page_title || data?.sigla || data?.descricao;
     const verb = AUDIT_ACTION_VERBS[action] || 'Executou ação em';
     const target = name ? ` "${String(name).trim()}"` : entityId ? ` #${entityId}` : '';
     return `${verb} ${areaLabel}${target}.`;
@@ -1497,6 +1536,11 @@
 
     // Quadros complementares (Autarquia/Fundos/Grupos), fora da árvore principal — leitura pública,
     // sem exigência de permissão (mesmo padrão de /api/organograma).
+    if (method === 'GET' && path === '/api/organograma-quadro-categorias') {
+      const items = (db.organograma_quadro_categorias || []).slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+      return [200, { items }];
+    }
+
     if (method === 'GET' && path === '/api/organograma-quadros') {
       const items = (db.organograma_quadros || []).slice().sort((a, b) => a.display_order - b.display_order || a.id - b.id);
       return [200, { items }];
@@ -1625,18 +1669,30 @@
       return [201, { message: 'Cartão do organograma criado.' }];
     }
 
+    if (method === 'POST' && path === '/api/organograma-quadro-categorias') {
+      requirePermission(db, 'organograma');
+      const nome = String(data.nome || '').trim();
+      if (!nome) return [400, { error: 'Informe o nome do quadro.' }];
+      if (db.organograma_quadro_categorias.some((c) => c.nome.toLowerCase() === nome.toLowerCase())) return [409, { error: 'Já existe um quadro com este nome.' }];
+      const order = db.organograma_quadro_categorias.length ? Math.max(...db.organograma_quadro_categorias.map((c) => c.display_order)) + 1 : 1;
+      db.organograma_quadro_categorias.push({
+        id: nextId(db, 'organograma_quadro_categorias'), nome, display_order: order, created_at: nowStamp(),
+      });
+      return [201, { message: 'Quadro criado.' }];
+    }
+
     if (method === 'POST' && path === '/api/organograma-quadros') {
       requirePermission(db, 'organograma');
-      const categoria = String(data.categoria || '').trim();
-      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
+      const categoriaId = Number(data.categoria_id);
+      if (!db.organograma_quadro_categorias.some((c) => c.id === categoriaId)) return [400, { error: 'Quadro inválido.' }];
       const descricao = String(data.descricao || '').trim();
       if (!descricao) return [400, { error: 'Informe a descrição.' }];
       const sigla = String(data.sigla || '').trim();
       const lei = String(data.lei || '').trim();
-      const siblings = db.organograma_quadros.filter((i) => i.categoria === categoria);
+      const siblings = db.organograma_quadros.filter((i) => i.categoria_id === categoriaId);
       const order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       db.organograma_quadros.push({
-        id: nextId(db, 'organograma_quadros'), categoria, sigla, descricao, lei,
+        id: nextId(db, 'organograma_quadros'), categoria_id: categoriaId, sigla, descricao, lei,
         display_order: order, created_at: nowStamp(),
       });
       return [201, { message: 'Cartão incluído no quadro.' }];
@@ -1736,11 +1792,23 @@
 
     if (method === 'PUT' && path === '/api/organograma-quadros/reorder') {
       requirePermission(db, 'organograma');
-      const categoria = String(data.categoria || '').trim();
-      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
-      const siblings = db.organograma_quadros.filter((i) => i.categoria === categoria);
+      const categoriaId = Number(data.categoria_id);
+      if (!db.organograma_quadro_categorias.some((c) => c.id === categoriaId)) return [400, { error: 'Quadro inválido.' }];
+      const siblings = db.organograma_quadros.filter((i) => i.categoria_id === categoriaId);
       reorder(siblings, data.ids || []);
       return [200, { message: 'Ordem do quadro atualizada.' }];
+    }
+
+    if (method === 'PUT' && path.startsWith('/api/organograma-quadro-categorias/')) {
+      requirePermission(db, 'organograma');
+      const id = parseId(path);
+      const categoria = db.organograma_quadro_categorias.find((c) => c.id === id);
+      if (!categoria) return [404, { error: 'Quadro não encontrado.' }];
+      const nome = String(data.nome || '').trim();
+      if (!nome) return [400, { error: 'Informe o nome do quadro.' }];
+      if (db.organograma_quadro_categorias.some((c) => c.id !== id && c.nome.toLowerCase() === nome.toLowerCase())) return [409, { error: 'Já existe um quadro com este nome.' }];
+      categoria.nome = nome;
+      return [200, { message: 'Quadro atualizado.' }];
     }
 
     if (method === 'PUT' && path.startsWith('/api/organograma-quadros/')) {
@@ -1748,17 +1816,17 @@
       const id = parseId(path);
       const item = db.organograma_quadros.find((i) => i.id === id);
       if (!item) return [404, { error: 'Cartão não encontrado.' }];
-      const categoria = String(data.categoria || '').trim();
-      if (!ORGANOGRAMA_QUADRO_CATEGORIAS.includes(categoria)) return [400, { error: 'Categoria inválida.' }];
+      const categoriaId = Number(data.categoria_id);
+      if (!db.organograma_quadro_categorias.some((c) => c.id === categoriaId)) return [400, { error: 'Quadro inválido.' }];
       const descricao = String(data.descricao || '').trim();
       if (!descricao) return [400, { error: 'Informe a descrição.' }];
       const sigla = String(data.sigla || '').trim();
       const lei = String(data.lei || '').trim();
-      if (item.categoria !== categoria) {
-        const siblings = db.organograma_quadros.filter((i) => i.id !== id && i.categoria === categoria);
+      if (item.categoria_id !== categoriaId) {
+        const siblings = db.organograma_quadros.filter((i) => i.id !== id && i.categoria_id === categoriaId);
         item.display_order = siblings.length ? Math.max(...siblings.map((i) => i.display_order)) + 1 : 1;
       }
-      Object.assign(item, { categoria, sigla, descricao, lei });
+      Object.assign(item, { categoria_id: categoriaId, sigla, descricao, lei });
       return [200, { message: 'Cartão do quadro atualizado.' }];
     }
 
@@ -1962,6 +2030,7 @@
       if (path.startsWith('/api/notices/')) requirePermission(db, 'notices');
       if (path.startsWith('/api/organograma/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/organograma-quadros/')) requirePermission(db, 'organograma');
+      if (path.startsWith('/api/organograma-quadro-categorias/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/profiles/') && db.header_profiles.find((p) => p.id === id)?.locked) {
         return [409, { error: 'Este perfil é protegido e não pode ser excluído.' }];
       }
@@ -1987,6 +2056,9 @@
         db.quick_access = db.quick_access.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/notices/')) {
         db.notices = db.notices.filter((n) => n.id !== id);
+      } else if (path.startsWith('/api/organograma-quadro-categorias/')) {
+        db.organograma_quadros = db.organograma_quadros.filter((i) => i.categoria_id !== id);
+        db.organograma_quadro_categorias = db.organograma_quadro_categorias.filter((c) => c.id !== id);
       } else if (path.startsWith('/api/organograma-quadros/')) {
         db.organograma_quadros = db.organograma_quadros.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/organograma/')) {
