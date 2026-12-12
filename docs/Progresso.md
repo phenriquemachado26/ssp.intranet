@@ -1508,3 +1508,52 @@ Arquivo alterado: `assets/js/organograma.js`.
   tocar em HTML/CSS/outras telas.
 - **Security Specialist**: n/a — mudança de comportamento puramente visual (scroll client-side),
   sem novo endpoint, dado sensível ou mudança de autenticação/autorização.
+
+## 12/12/2026 — Pop-up do organograma modernizado e prévia do painel expansível por clique
+
+A pedido do usuário, dois ajustes no painel do Organograma (`#organograma-view`):
+
+1. **Pop-up de criar/editar cartão modernizado** (`#organograma-dialog`): campos agrupados em três
+   seções rotuladas ("Identificação" — sigla, nome completo, link; "Aparência" — cor do cartão;
+   "Hierarquia" — modo de exibição entre irmãos, cartão superior), via novo `.dialog-section-label`.
+   Termos mais claros: rótulo "Descrição" → "Nome completo", "Vincular a" → "Cartão superior",
+   botão "Confirmar" → "Salvar cartão", opções do seletor de modo de exibição reescritas ("Em
+   árvore (padrão)" / "Em lista lateral do cartão superior"), placeholders de exemplo nos campos de
+   texto, mensagens de validação atualizadas para a nova terminologia. A regra genérica de
+   `dialog` ganhou `max-height:90vh;overflow:auto` (benefício para todos os pop-ups do painel, não
+   só este), e `openOrganograma()` agora reseta a rolagem interna para o topo a cada abertura
+   (`dialog.scrollTop = 0`), evitando que uma rolagem de edição anterior "vaze" para a próxima.
+2. **Pré-visualização expansível por clique** (`#organograma-preview`): passou a reaproveitar o
+   mesmo estado de expandir/recolher já usado pela lista de cartões abaixo dela
+   (`organogramaCollapsed`, antes exclusivo da lista) — abre mostrando só o(s) cartão(ões)-raiz,
+   centralizado(s) na área visível; clicar numa caixa com filhos (`.org-box.has-children`, marca
+   ▸/▾, navegável por teclado) expande/recolhe só os filhos diretos daquela caixa, em cascata.
+   Consequência: a área deixou de precisar de uma altura grande por padrão (antes mostrava a árvore
+   inteira semeada, 85 cartões, sempre).
+
+`RN-ORGANOGRAMA-004`, `RN-ORGANOGRAMA-005`, `RN-ORGANOGRAMA-006`, `RN-ORGANOGRAMA-009`,
+`RN-ORGANOGRAMA-010`, `RN-ORGANOGRAMA-012` e `RN-ORGANOGRAMA-018` ajustadas em
+`docs/REGRAS-DE-NEGOCIO.md`; `docs/DESIGN-SYSTEM.md` ganhou três padrões novos (seção de pop-up,
+`max-height`/reset de rolagem genérico do `<dialog>`, prévia expansível por clique).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+
+- **Tester** (eu mesmo): verificação visual com Playwright (login como Administrador Master,
+  servidor HTTP local). Prévia: 1 caixa visível ao abrir (antes: árvore inteira) e altura de
+  ~102px; clique no cartão-raiz expandiu para 16 caixas (filhos diretos); clique num filho com
+  netos expandiu para 19; clique de novo recolheu de volta a 16; recolher a raiz voltou a 1 caixa e
+  ~102px de altura — lista do painel abaixo refletiu o mesmo estado expandido/recolhido. Pop-up:
+  tela de "Novo cartão" e de "Editar cartão" (cartão `1.0`) renderizadas com as três seções, textos
+  novos e valores corretos; envio com sigla e nome completo vazios mostrou a mensagem atualizada
+  "Informe ao menos a sigla ou o nome completo."; reabrir o pop-up após ter rolado uma edição
+  anterior até o rodapé confirmou que a rolagem volta ao topo. Nenhum erro de console/página em
+  nenhum dos cenários. Arquivos de teste temporários e processo do servidor local removidos ao
+  final.
+- **Validator**: autovalidação — reaproveita o `organogramaCollapsed` já existente (sem Set novo),
+  os componentes de formulário/diálogo já existentes (`.form-hint`, `.label-row`, `.confirm-actions`)
+  e o padrão de `scrollIntoView` já usado por `applyOrganogramaSearch`/pelo ajuste anterior da
+  página pública; `max-height`/`overflow` no `<dialog>` é uma regra genérica, não duplicada por
+  pop-up. Nenhum campo, id ou payload de API mudou — só rótulos visíveis, agrupamento visual e
+  estado de expandir/recolher compartilhado.
+- **Security Specialist**: n/a — mudanças de UI/wording e de estado de exibição client-side, sem
+  novo endpoint, dado sensível, upload ou mudança de autenticação/autorização.

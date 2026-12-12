@@ -229,7 +229,7 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   todos os cartões ao estado normal.
 - **RN-ORGANOGRAMA-018** `⚠ inferida` `E-ORGANOGRAMA`: Todo cartão tem um **modo de exibição**
   (`layout`: `arvore` ou `lateral`), escolhido no cadastro/edição no painel (seletor com duas
-  opções, padrão "Na árvore"). O modo `lateral` só tem efeito em cartões **sem filhos** — se um
+  opções, padrão "Em árvore"). O modo `lateral` só tem efeito em cartões **sem filhos** — se um
   cartão marcado `lateral` ganhar um filho depois (passa a ter descendência), ele volta a ser
   tratado como `arvore` na renderização, sem precisar editar o cartão para desmarcar; a UI não
   bloqueia a escolha de `lateral` num cartão que já tem filhos, só não produz efeito visual
@@ -586,24 +586,31 @@ Administrador do Site.
   todos editáveis por um formulário único (criar e editar reaproveitam o mesmo pop-up). Sigla e
   descrição são opcionais individualmente, mas **ao menos uma das duas é obrigatória**; link é
   sempre opcional e, quando preenchido, precisa começar por `https://`, `http://`, `/` ou `#`
-  (mesma validação de URL do Menu/Acessos Rápidos, `safeUrl`).
-- **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar só fecha pelos botões "Confirmar"
-  ou "Cancelar" — sem "×", sem clique fora (nenhum pop-up deste painel fecha ao clicar fora, já é o
-  padrão de todos) e sem tecla Esc (bloqueada especificamente neste pop-up via `event
-  .preventDefault()` no evento `cancel` do `<dialog>`). "Confirmar" aplica a alteração direto, sem
-  uma segunda confirmação "tem certeza?" (diferente do padrão de Menu/Avisos/Acessos Rápidos, que
-  têm um pop-up de confirmação extra depois de "Salvar") — decisão explícita do usuário para este
-  fluxo.
+  (mesma validação de URL do Menu/Acessos Rápidos, `safeUrl`). No formulário, o campo `descricao`
+  tem rótulo visível **"Nome completo"** (ex.: "Secretaria da Segurança Pública"), mais claro que o
+  nome técnico do dado — mensagem de validação correspondente: "Informe ao menos a sigla ou o nome
+  completo."
+- **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar é dividido em três seções
+  rotuladas ("Identificação", "Aparência", "Hierarquia", `.dialog-section-label`) e só fecha pelos
+  botões "Salvar cartão" ou "Cancelar" — sem "×", sem clique fora (nenhum pop-up deste painel fecha
+  ao clicar fora, já é o padrão de todos) e sem tecla Esc (bloqueada especificamente neste pop-up
+  via `event.preventDefault()` no evento `cancel` do `<dialog>`). "Salvar cartão" aplica a alteração
+  direto, sem uma segunda confirmação "tem certeza?" (diferente do padrão de Menu/Avisos/Acessos
+  Rápidos, que têm um pop-up de confirmação extra depois de "Salvar") — decisão explícita do
+  usuário para este fluxo. O `<dialog>` sempre reabre com a rolagem interna no topo
+  (`scrollTop = 0` após `showModal()`), independente de ter sido rolado para baixo numa edição
+  anterior do mesmo elemento.
 - **RN-ORGANOGRAMA-006** `E-ORGANOGRAMA` `confirmada`: Organograma é uma **floresta** (vários
   cartões-raiz sem pai são permitidos, não só uma árvore única). Ao criar ou editar um cartão, o
-  campo "Vincular a" — um campo de texto com busca (`<input list>`/`<datalist>`, não um `<select>`
-  tradicional) — permite tanto digitar para localizar (filtra pelo ID em cascata, sigla ou nome,
-  já que todos compõem o texto de cada sugestão) quanto abrir a lista completa; deixar vazio
-  equivale a "Nenhum (cartão raiz)". A lista de sugestões exclui, na edição, o próprio cartão e
-  todos os seus descendentes, para não permitir um laço. Texto digitado que não corresponda
-  exatamente a nenhuma sugestão é rejeitado no envio do formulário (mensagem pedindo para escolher
-  um item da lista ou deixar vazio) — o servidor valida o mesmo laço de novo, não confiando só na
-  lista filtrada do cliente.
+  campo "Cartão superior" (seção "Hierarquia" do pop-up) — um campo de texto com busca (`<input
+  list>`/`<datalist>`, não um `<select>` tradicional) — permite tanto digitar para localizar
+  (filtra pelo ID em cascata, sigla ou nome, já que todos compõem o texto de cada sugestão) quanto
+  abrir a lista completa; deixar vazio equivale a "Nenhum (cartão raiz)". A lista de sugestões
+  exclui, na edição, o próprio cartão e todos os seus descendentes, para não permitir um laço.
+  Texto digitado que não corresponda exatamente a nenhuma sugestão é rejeitado no envio do
+  formulário (mensagem "Cartão superior não encontrado...", pedindo para escolher um item da lista
+  ou deixar vazio) — o servidor valida o mesmo laço de novo, não confiando só na lista filtrada do
+  cliente.
 - **RN-ORGANOGRAMA-007** `confirmada`: A ordem entre cartões **irmãos** (mesmo pai) é controlada
   por arrastar-e-soltar na lista do painel, por grupo de irmãos — mesmo padrão visual/`drag-handle`
   do Cadastro de Menu/Avisos, mas aplicado independentemente a cada nível da árvore (arrastar só
@@ -619,24 +626,35 @@ Administrador do Site.
   opção de "promover" os filhos para o avô nem de bloquear a exclusão enquanto houver filhos
   (decisão explícita do usuário).
 - **RN-ORGANOGRAMA-009** `confirmada`: Abaixo do botão "+ Novo cartão", uma área de pré-visualização
-  mostra a montagem do organograma em tempo real num layout **horizontal, de cima para baixo**
-  (igual ao padrão de organograma institucional tradicional, inclusive o enviado pelo usuário como
-  referência): cada cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por
-  linhas retas, e irmãos aparecem lado a lado na mesma linha horizontal. Com a árvore completa
-  semeada (`RN-ORGANOGRAMA-011`, 85 cartões), o resultado é bem mais largo que a tela — a área tem
-  rolagem horizontal própria. Cada caixa contém **apenas o ID em cascata** do cartão (ver
-  `RN-ORGANOGRAMA-012`); passar o mouse sobre a caixa mostra sigla e descrição juntos (quando ambas
-  existirem) via tooltip nativo do navegador. Representação apenas ilustrativa da hierarquia (zoom e
-  proporções não são exatos) — a página pública usa o mesmo layout horizontal de árvore, mas com
-  cartões maiores e de tamanho padronizado, mostrando sigla e descrição diretamente no cartão
-  (`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-015`).
+  mostra a montagem do organograma num layout **horizontal, de cima para baixo** (igual ao padrão
+  de organograma institucional tradicional, inclusive o enviado pelo usuário como referência): cada
+  cartão-pai fica centralizado acima da linha de seus filhos, ligado a eles por linhas retas, e
+  irmãos aparecem lado a lado na mesma linha horizontal. **Expansível por clique**, mesmo
+  mecanismo e mesmo estado de expandir/recolher da lista do painel (`RN-ORGANOGRAMA-010`,
+  `organogramaCollapsed` compartilhado entre os dois): ao abrir a tela, a área mostra **só o(s)
+  cartão(ões)-raiz**, centralizado(s) na área visível (`scrollIntoView` após renderizar, sem
+  animação); clicar numa caixa com filhos (cursor de clique, marca ▸/▾ ao lado do ID, `role="button"`
+  navegável por teclado) expande ou recolhe só os filhos diretos daquela caixa, em cascata — clicar
+  num filho recém-exibido expande os netos, e assim sucessivamente; clicar de novo recolhe. Como
+  consequência, a área **não precisa mais de altura própria grande nem de rolagem horizontal
+  constante** para a árvore completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões) — só fica larga
+  quando o próprio usuário expande ramos o bastante para isso. Cada caixa contém **apenas o ID em
+  cascata** do cartão, mais a marca ▸/▾ quando tem filhos (ver `RN-ORGANOGRAMA-012`); passar o mouse
+  sobre a caixa mostra sigla e descrição juntos (quando ambas existirem) e a dica "(clique para
+  expandir/recolher)" quando aplicável, via tooltip nativo do navegador. Representação apenas
+  ilustrativa da hierarquia (zoom e proporções não são exatos) — a página pública usa o mesmo
+  layout horizontal de árvore, mas sempre com a árvore inteira visível (sem expandir/recolher) e
+  cartões maiores de tamanho padronizado, mostrando sigla e descrição diretamente no cartão
+  (`RN-ORGANOGRAMA-001`, `RN-ORGANOGRAMA-015`, `RN-ORGANOGRAMA-020`).
 - **RN-ORGANOGRAMA-010** `confirmada`: Na lista do painel, todo cartão com filhos tem um botão de
   expandir/recolher (▸/▾) à esquerda da alça de arrastar, que mostra ou esconde o bloco de filhos
   abaixo dele. Por padrão, ao abrir a tela, **todo cartão com filhos começa recolhido** — evita que
-  uma árvore grande apareça inteira de uma vez. O estado de expandido/recolhido vive só em memória
-  (não é salvo no `localStorage`): some ao recarregar a página. Um cartão criado depois do primeiro
-  carregamento da tela nasce expandido (só entra no controle de recolhido quando o usuário clica
-  para recolhê-lo).
+  uma árvore grande apareça inteira de uma vez. O estado de expandido/recolhido (`organogramaCollapsed`)
+  vive só em memória (não é salvo no `localStorage`): some ao recarregar a página. É **compartilhado
+  com a pré-visualização** (`RN-ORGANOGRAMA-009`) — expandir ou recolher um cartão em um dos dois
+  lugares reflete imediatamente no outro, por representarem a mesma árvore. Um cartão criado depois
+  do primeiro carregamento da tela nasce expandido (só entra no controle de recolhido quando o
+  usuário clica para recolhê-lo, em qualquer um dos dois lugares).
 - **RN-ORGANOGRAMA-011** `⚠ inferida` `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
   da SSP-SP (85 cartões, todos sob a raiz única "Secretaria da Segurança Pública"), a partir de uma
   imagem de organograma fornecida pelo usuário. Como a transcrição da imagem para texto foi manual
@@ -668,15 +686,15 @@ Administrador do Site.
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
-  "Vincular a" de um cartão atualiza o ID de todo mundo afetado automaticamente, sem risco de ficar
-  desatualizado. Regra de formação: cada cartão-raiz vira `N.0` (`N` = posição entre as raízes,
-  1-based); qualquer outro cartão encadeia a posição entre irmãos ao ID "base" do pai (removendo o
-  sufixo `.0` quando o pai é raiz) — ex.: 1º filho do cartão raiz `1.0` é `1.1`; 1º filho deste é
-  `1.1.1`. O ID aparece: (1) na lista de cartões cadastrados do painel, ao lado da alça de arrastar;
-  (2) no campo "Vincular a" do pop-up de criar/editar, antes do nome de cada cartão candidato a pai;
-  (3) sozinho, sem sigla nem descrição, dentro de cada caixa da pré-visualização
-  (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo com a árvore
-  completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões).
+  "Cartão superior" de um cartão atualiza o ID de todo mundo afetado automaticamente, sem risco de
+  ficar desatualizado. Regra de formação: cada cartão-raiz vira `N.0` (`N` = posição entre as
+  raízes, 1-based); qualquer outro cartão encadeia a posição entre irmãos ao ID "base" do pai
+  (removendo o sufixo `.0` quando o pai é raiz) — ex.: 1º filho do cartão raiz `1.0` é `1.1`; 1º
+  filho deste é `1.1.1`. O ID aparece: (1) na lista de cartões cadastrados do painel, ao lado da
+  alça de arrastar; (2) no campo "Cartão superior" do pop-up de criar/editar, antes do nome de cada
+  cartão candidato a pai; (3) sozinho, sem sigla nem descrição, dentro de cada caixa da
+  pré-visualização (`RN-ORGANOGRAMA-009`) — criado para a pré-visualização continuar legível mesmo
+  com a árvore completa semeada (`RN-ORGANOGRAMA-011`, 85 cartões) e expandida por completo.
 - **RN-ORGANOGRAMA-013** `confirmada`: Todo cartão tem uma **cor** (`color`), escolhida no momento do
   cadastro/edição no painel, a partir de uma paleta **fixa de 15 cores suaves/pastel** (não é um
   seletor de cor livre) — garante contraste suficiente para texto preto em qualquer uma delas. No
@@ -874,6 +892,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, dois ajustes no painel do Organograma. (1) **Pop-up de
+  criar/editar modernizado**: campos agrupados em três seções rotuladas ("Identificação",
+  "Aparência", "Hierarquia"), rótulo "Descrição" renomeado para "Nome completo", "Vincular a"
+  renomeado para "Cartão superior", botão "Confirmar" renomeado para "Salvar cartão", placeholders
+  de exemplo nos campos de sigla/nome/vínculo, e o `<dialog>` agora sempre reabre com a rolagem
+  interna no topo (`RN-ORGANOGRAMA-004`, `RN-ORGANOGRAMA-005`, `RN-ORGANOGRAMA-006`,
+  `RN-ORGANOGRAMA-012`, `RN-ORGANOGRAMA-018` ajustadas; regra genérica de `dialog` ganhou
+  `max-height:90vh;overflow:auto`, beneficiando todos os pop-ups do painel, não só este). (2)
+  **Pré-visualização expansível por clique**: abre mostrando só o(s) cartão(ões)-raiz, centralizado
+  na área visível; clicar numa caixa com filhos expande/recolhe só aquele nível, em cascata — mesmo
+  estado de expandir/recolher já usado pela lista de cartões abaixo, agora compartilhado entre os
+  dois (`RN-ORGANOGRAMA-009`, `RN-ORGANOGRAMA-010` ajustadas). Como consequência, a área de
+  pré-visualização passou a ocupar bem menos altura por padrão. `painel.html`,
+  `assets/js/painel.js`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, a página pública do Organograma (`organograma.html`) agora abre
   já centralizada no cartão-raiz (`1.0`), rolando até ele uma vez após a árvore renderizar, sem
   animação (`RN-ORGANOGRAMA-020`, nova). `assets/js/organograma.js`.

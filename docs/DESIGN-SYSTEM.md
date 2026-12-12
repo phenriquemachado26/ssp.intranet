@@ -1,6 +1,6 @@
 # Design System — Intranet SSP
 
-Atualizado em: 11/12/2026.
+Atualizado em: 12/12/2026.
 
 ## Direção visual
 
@@ -40,9 +40,22 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 - Confirmações usam modal com ações explícitas “Sim” e “Não”; retornos usam modal informativo.
 - Pop-ups de cadastro (Menu, Avisos, Acessos Rápidos, Perfis, Usuários) fecham por "×", clique nos
   botões do formulário ou tecla Esc. Exceção: o pop-up de cartão do Organograma só fecha pelos
-  botões "Confirmar"/"Cancelar" do próprio formulário — sem "×" e com Esc bloqueado
-  (`dialog.addEventListener('cancel', e => e.preventDefault())`) — e "Confirmar" aplica direto,
+  botões "Salvar cartão"/"Cancelar" do próprio formulário — sem "×" e com Esc bloqueado
+  (`dialog.addEventListener('cancel', e => e.preventDefault())`) — e "Salvar cartão" aplica direto,
   sem um segundo pop-up de "tem certeza?". Decisão específica deste fluxo, não um novo padrão geral.
+- Todo `<dialog>` do painel tem `max-height:90vh;overflow:auto` na regra genérica — protege contra
+  conteúdo mais alto que a janela (ex.: pop-up do Organograma, com várias seções) sem cortar nem
+  impedir o acesso aos botões no rodapé; o pop-up passa a rolar internamente em telas baixas, em vez
+  de estourar a viewport. Pop-ups reabertos (mesmo elemento `<dialog>` reutilizado entre criar/editar)
+  devem resetar a rolagem interna para o topo ao abrir (`dialog.scrollTop = 0` logo após
+  `showModal()`) — sem isso, a rolagem de uma edição anterior "vaza" para a próxima abertura do
+  mesmo pop-up, escondendo o título/primeiros campos. Primeiro aplicado no pop-up do Organograma;
+  candidato a reaproveitar em qualquer pop-up cujo conteúdo possa ultrapassar a altura da tela.
+- Seções dentro de um formulário de pop-up (Organograma: "Identificação", "Aparência",
+  "Hierarquia") usam `.dialog-section-label` — rótulo pequeno, maiúsculo, cor `--muted`, com linha
+  divisória acima (`border-top`); a primeira seção do formulário usa o modificador `.is-first` (sem
+  borda nem respiro extra, já que vem logo após o cabeçalho). Candidato a reaproveitar em qualquer
+  pop-up com campos agrupáveis por tema, em vez de uma lista plana de campos.
 - Árvore/lista arrastável com múltiplos níveis (Organograma): mesmo visual de linha com
   `drag-handle` já usado em Menu/Avisos/Acessos Rápidos, mas agrupado por nível de hierarquia —
   arrastar só reordena entre itens do mesmo grupo (mesmo "pai"); cada grupo aninhado tem sua
@@ -55,7 +68,15 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   caixa mostra só o ID em cascata do cartão; sigla+descrição aparecem via tooltip nativo (`title`)
   ao passar o mouse. O mesmo layout/CSS de árvore (`.org-tree`) é reaproveitado, sem duplicar, na
   página pública (`organograma.html`) — só o conteúdo do cartão muda (ver abaixo).
-- Campo de vínculo pai/filho com muitos itens (Organograma, "Vincular a"): `<input list="...">` +
+- Pré-visualização expansível por clique (Organograma, painel): a caixa (`.org-box`) de todo cartão
+  com filhos ganha `.has-children` (cursor de clique, contorno em destaque no hover/foco),
+  `role="button"`/`tabindex="0"` e uma marca `.org-box-toggle` (▸ recolhido / ▾ expandido) ao lado do
+  ID — clicar (ou Enter/Espaço) alterna o mesmo `organogramaCollapsed` já usado pela lista do painel
+  (`RN-ORGANOGRAMA-010`), então os dois lugares ficam sempre sincronizados. Como o estado nasce com
+  todo cartão-com-filhos recolhido, a área abre mostrando só o(s) cartão(ões)-raiz — centralizado(s)
+  na área visível via `scrollIntoView({block:'nearest',inline:'center'})` sobre a primeira caixa
+  raiz, sem animação — e cresce em altura/largura só conforme o próprio usuário expande ramos.
+- Campo de vínculo pai/filho com muitos itens (Organograma, "Cartão superior"): `<input list="...">` +
   `<datalist>` em vez de `<select>` — filtragem nativa do navegador conforme o usuário digita
   (sem componente de combobox customizado), com um mapa texto-exato→id em JS para resolver a
   escolha no envio. Candidato a reaproveitar em qualquer campo futuro com dezenas/centenas de

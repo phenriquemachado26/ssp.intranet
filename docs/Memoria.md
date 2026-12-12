@@ -359,6 +359,16 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   de novo com os dois pacotes juntos (`npm install --no-save --no-package-lock playwright jsdom`).
   Lição: neste repositório sem `package.json`, sempre listar **todos** os pacotes de depuração que
   precisam continuar instalados no mesmo comando `npm install`, nunca instalar um de cada vez.
+- **12/12/2026 — `<dialog>` reutilizado entre aberturas mantém `scrollTop` da vez anterior.** Ao
+  dar a todo `dialog{max-height:90vh;overflow:auto}` (para pop-ups mais altos que a tela, como o do
+  Organograma, não estourarem a viewport), um efeito colateral apareceu: como cada pop-up é o
+  MESMO elemento `<dialog>` reaberto entre criar/editar (nunca recriado), se o usuário rolou até o
+  fim numa edição anterior (para alcançar os botões), a próxima abertura do mesmo pop-up reabre já
+  rolada para aquele ponto — escondendo título e primeiros campos, sem nenhum erro visível. Só foi
+  percebido testando com Playwright (que rola a página/dialog automaticamente antes de clicar num
+  botão fora da área visível, reproduzindo exatamente esse cenário). Corrigido com `dialog.scrollTop
+  = 0` logo após `showModal()`, na função que abre o pop-up (`openOrganograma`). Qualquer pop-up
+  cujo conteúdo possa exceder a altura da tela deve fazer o mesmo ao abrir.
 - **11/12/2026 — `.org-tree{display:table}` sem `width:max-content` quebra a árvore do organograma
   em várias linhas, de forma silenciosa.** O layout clássico de organograma só-CSS
   (`display:table`+`float:left` nos `<li>`) depende do `display:table` para conter os floats e
