@@ -30,6 +30,8 @@ function renderOrganogramaTree(){
   const roots=organogramaChildren(null);
   const html=roots.length?`<ul class="org-tree">${roots.map(item=>`<li>${organogramaCardHtml(item)}${organogramaChildrenWrapHtml(item.id)}</li>`).join('')}</ul>`:'';
   wrap.innerHTML=html||'<div class="empty-state">Nenhum cartão cadastrado ainda.</div>';
+  const rootCard=wrap.querySelector(':scope>.org-tree>li>.org-card');
+  if(rootCard) requestAnimationFrame(()=>rootCard.scrollIntoView({block:'center',inline:'center'}));
 }
 
 function applyOrganogramaSearch(term){

@@ -1486,3 +1486,25 @@ Arquivo alterado: `assets/js/mock-backend.js`.
   remoção/backfill de cartões do seed; nenhuma duplicação de lógica.
 - **Security Specialist**: n/a — mudança de dado estático do seed de demonstração, sem novo
   endpoint, sem dado sensível, sem mudança de autenticação/autorização.
+
+## 12/12/2026 — Organograma público abre centralizado no cartão-raiz
+
+A pedido do usuário, a página pública do Organograma (`organograma.html`) passou a abrir já
+centralizada no cartão-raiz (`1.0` — Secretaria da Segurança Pública), em vez de abrir no canto
+esquerdo da árvore exigindo rolagem manual. `renderOrganogramaTree()` localiza o `<li>` raiz direto
+(`#organograma-tree-wrap > .org-tree > li > .org-card`) e chama `scrollIntoView({block:'center',
+inline:'center'})` uma vez, via `requestAnimationFrame`, após a árvore ser montada — mesmo
+mecanismo já usado pela busca (`RN-ORGANOGRAMA-017`), sem animação. Nova regra
+`RN-ORGANOGRAMA-020` em `docs/REGRAS-DE-NEGOCIO.md`.
+
+Arquivo alterado: `assets/js/organograma.js`.
+
+- **Tester** (eu mesmo): verificação visual com Playwright (servidor HTTP local, viewport
+  1280x720) — o centro horizontal do cartão-raiz coincidiu exatamente com o centro do viewport
+  (640px); screenshot confirmou o cartão "SSP — Secretaria da Segurança Pública" centralizado na
+  tela ao abrir a página, sem rolagem manual. Arquivos de teste temporários removidos ao final.
+- **Validator**: autovalidação — reaproveita o padrão de `scrollIntoView` já existente em
+  `applyOrganogramaSearch`, sem introduzir lógica nova de scroll; mudança isolada a uma função, sem
+  tocar em HTML/CSS/outras telas.
+- **Security Specialist**: n/a — mudança de comportamento puramente visual (scroll client-side),
+  sem novo endpoint, dado sensível ou mudança de autenticação/autorização.

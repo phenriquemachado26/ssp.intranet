@@ -236,6 +236,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   enquanto ele tiver. `POST`/`PUT` validam o valor (`lateral` ou cai para `arvore`, nunca rejeita o
   cadastro). Pendência: regra implementada a pedido do usuário para **testar o resultado visual**
   (ver `docs/Progresso.md`, entrada mais recente) — ainda não confirmada como definitiva.
+- **RN-ORGANOGRAMA-020** `confirmada`: Ao abrir a página, a árvore já carrega **centralizada no
+  cartão-raiz** (o único cartão sem `parent_id`, ex.: "1.0" — Secretaria da Segurança Pública),
+  tanto na rolagem horizontal própria da árvore (`RN-ORGANOGRAMA-014`) quanto na rolagem vertical da
+  página — sem precisar o usuário rolar manualmente até encontrá-lo. Mesmo mecanismo de
+  `scrollIntoView` já usado pela busca (`RN-ORGANOGRAMA-017`), disparado uma vez após a árvore ser
+  renderizada, sem animação (instantâneo).
 - **RN-ORGANOGRAMA-019** `⚠ inferida` `E-ORGANOGRAMA`: Dentro de um mesmo grupo de irmãos, os
   cartões `arvore` continuam na fileira horizontal padrão (`RN-ORGANOGRAMA-009`); os cartões
   `lateral` saem dessa fileira e formam uma **lista vertical abaixo do pai**, um cartão por linha,
@@ -868,6 +874,9 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, a página pública do Organograma (`organograma.html`) agora abre
+  já centralizada no cartão-raiz (`1.0`), rolando até ele uma vez após a árvore renderizar, sem
+  animação (`RN-ORGANOGRAMA-020`, nova). `assets/js/organograma.js`.
 - 11/12/2026: a pedido do usuário, mais dois ajustes no seed do Organograma. (1) Os 2 primeiros
   filhos da Subsecretaria de Políticas e Planejamento Estratégico (1.15.1 e 1.15.2) passam a usar
   "lista lateral" (`RN-ORGANOGRAMA-011` anotada; `SEED_VERSION` 31→32). (2) O cartão `1.15.4`
