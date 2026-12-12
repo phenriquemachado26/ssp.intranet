@@ -473,4 +473,23 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   ao `svg.innerHTML`, cancelando o zoom duplicado (o zoom do ancestral escala o `<g>` de volta ao
   tamanho correto). Regra geral: nunca misturar coordenadas de `getBoundingClientRect()` (pixel de
   tela, pós-zoom) com coordenadas locais de um elemento SVG que vive dentro de um ancestral com
+  `zoom` — ou compensar com um `transform` no sentido inverso, como feito aqui.
+- **12/12/2026 — aumentar os números de um conector não corrige sobreposição se a soma deles ainda
+  ultrapassar o espaço disponível; é preciso somar e comparar com o orçamento real, não só "dar mais
+  espaço".** O conector SVG da lista lateral do Organograma (`drawOrganogramaLines`/
+  `organogramaPreviewDrawLines`, `RN-ORGANOGRAMA-028`) desenha um traço vertical do tronco central,
+  uma curva de raio fixo (`q`) e depois um traço horizontal (`H`) até um ponto de chegada perto da
+  borda do cartão. A primeira tentativa de corrigir "seta encostando no cartão" (`CICC`,
+  "Secretaria Executiva") foi só aumentar esses números (raio da curva 13, afastamento da ponta 16),
+  mas com a metade do espaço central (`--org-lateral-gap`) valendo 28px, `13 + 16 + 8 (sobreposição)
+  = 37 > 28`: a curva sozinha já ultrapassava o ponto de chegada antes do traço reto sequer começar,
+  fazendo o comando `H` seguinte desenhar **para trás** (ex.: `M788 1075 q0 13 13 13 H792` — a curva
+  chega a x=801, mas "H792" manda voltar para x=792, menor) — na tela isso aparecia como a linha
+  entrando de volta no canto arredondado do cartão, exatamente a sobreposição que se queria corrigir.
+  Só ficou claro inspecionando o atributo `d` do `<path>` diretamente (script Playwright dedicado),
+  não visualmente. Corrigido recalculando com valores que cabem na folga disponível (raio 10,
+  afastamento 8, sobreposição 5 — soma 20, dentro do orçamento de 28px). Lição: antes de "aumentar
+  os números" num conector geométrico, somar todos os deslocamentos que competem pelo mesmo eixo e
+  comparar com o espaço realmente disponível — aumentar sem essa conta pode piorar a sobreposição em
+  vez de resolver.
   `zoom` (ou qualquer `transform:scale()`), sem compensar o fator numa ponta ou na outra.

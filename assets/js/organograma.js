@@ -102,15 +102,16 @@ function drawOrganogramaLines(wrap){
         const cy=box.top-origin.top+box.height/2;
         const isLeft=rowEl.classList.contains('side-left');
         const tip=isLeft?box.right-origin.left+8:box.left-origin.left-8;
-        line(`M${x} ${y} V${cy-8}`);
-        if(isLeft) line(`M${x} ${cy-8} q0 8 -8 8 H${tip+5}`);
-        else line(`M${x} ${cy-8} q0 8 8 8 H${tip-5}`);
+        line(`M${x} ${y} V${cy-10}`);
+        if(isLeft) line(`M${x} ${cy-10} q0 10 -10 10 H${tip+5}`);
+        else line(`M${x} ${cy-10} q0 10 10 10 H${tip-5}`);
         arrow(tip,cy,isLeft?90:-90);
-        y=cy+8;
+        y=cy+10;
       });
     }
-    const rowEl=group.querySelector(':scope>.org-children-row');
-    if(!rowEl) return;
+    // Fallback para `group` cobre árvores sem a divisão árvore/lateral (quadros complementares,
+    // `organogramaQuadroBranchHtml`), cujos filhos continuam diretos de `.org-children`.
+    const rowEl=group.querySelector(':scope>.org-children-row')||group;
     const branchEls=Array.from(rowEl.children).filter(el=>el.classList.contains('org-branch'));
     if(!branchEls.length) return;
     const stacked=getComputedStyle(rowEl).flexDirection==='column';

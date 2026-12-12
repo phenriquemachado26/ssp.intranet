@@ -1957,3 +1957,61 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
   (`RN-ORGANOGRAMA-017`), sem duplicar comportamento novo não testado.
 - **Security Specialist**: n/a — ajustes de UI/CSS client-side, sem novo endpoint, sem dado sensível
   envolvido (legenda de cores e modo de exibição já eram dados públicos do organograma).
+
+## 12/12/2026 — Organograma: cartões padronizados, hierarquia sigla/descrição e conectores corrigidos
+
+A pedido do usuário, quatro ajustes visuais no Organograma (público, pré-visualização do painel e
+quadros complementares):
+
+1. **Tamanho do cartão padronizado**: `.org-node` passa de `min-height` para `height` fixa (88px);
+   tanto a sigla (ou nome completo, quando não há sigla) quanto a descrição ganham
+   `-webkit-line-clamp:2` com `overflow:hidden` (antes só a descrição era limitada, a 3 linhas —
+   um nome completo longo sem sigla, ex. "CIISP-SP", deixava o cartão bem mais alto que os demais).
+   Texto cortado continua disponível no `title` do cartão (hover).
+2. **Hierarquia visual sigla/descrição**: havendo sigla, ela aparece em destaque
+   (`font-weight:800`, cor de tinta do cartão); a descrição abaixo fica mais sutil
+   (`color:var(--muted)`, fonte menor). Sem sigla, só a descrição aparece (regra já existente desde
+   `RN-ORGANOGRAMA-023`), assumindo o peso visual da sigla. Fontes reduzidas (sigla 13.5px→13px,
+   descrição 10.5px→10px) para caber no cartão de altura fixa.
+3. **Mais espaço no tronco da lista lateral + conector corrigido**: `--org-lateral-gap` (coluna
+   central do grid) dobra de 28px para 56px; a curva/seta SVG (`drawOrganogramaLines`/
+   `organogramaPreviewDrawLines`) é recalculada para caber dentro dessa folga — a versão anterior
+   (`RN-ORGANOGRAMA-028`) tinha um erro de aritmética que fazia a curva ultrapassar o ponto de
+   chegada antes do traço reto começar, resultando em cartões como "Secretaria Executiva"/
+   "Ouvidoria da Secretaria da Segurança Pública" com a seta quase encostada no tronco, e o cartão
+   "CICC" com a linha sobrepondo a borda (ver lição em `docs/Memoria.md`).
+4. **Conectores dos quadros complementares restaurados**: Autarquia, Fundos e Grupos tinham ficado
+   sem nenhuma linha ligando a categoria aos itens, desde `RN-ORGANOGRAMA-028` — regressão não
+   percebida porque só os ramos com lista lateral foram testados na época. Corrigido com um
+   *fallback* (`||group`) no alvo do conector, usado quando não existe `.org-children-row` (caso dos
+   quadros, que nunca tiveram essa divisão árvore/lateral).
+
+Investigado também o relato do usuário de que "1.11 (CIISP-SP) deveria estar em modo lateral": os
+dados já estavam corretos (`layout:'lateral'` confirmado via inspeção direta); a impressão visual
+de que não estava era causada pelo próprio bug do item 3, agora corrigido.
+
+`RN-ORGANOGRAMA-031` nova (ajusta `RN-ORGANOGRAMA-013`/`023`/`028`). `docs/Memoria.md` ganhou uma
+lição sobre o erro de aritmética do conector (somar deslocamentos vs. orçamento disponível).
+`docs/DESIGN-SYSTEM.md` atualizado (tamanho padronizado de cartão, hierarquia sigla/descrição,
+folga do tronco lateral).
+
+Arquivos alterados: `assets/css/styles.css`, `assets/js/organograma.js`, `assets/js/painel.js`.
+
+- **Tester** (eu mesmo): Playwright confirmou os quatro pontos nas três superfícies (página
+  pública, pré-visualização do painel, quadros complementares). Screenshot de página inteira mostra
+  todos os cartões com 88px de altura uniforme e truncamento limpo ("..."); inspeção direta do
+  atributo `d` dos `<path>` do SVG (script dedicado) confirmou a seta chegando antes da borda do
+  cartão, com folga visível, em "Secretaria Executiva" e "CICC" (antes: seta ultrapassando/voltando
+  para trás). `quadrosInfo` mostrou `pathCount` 3/5/5 para Autarquia/Fundos/Grupos (antes: 0,
+  retorno antecipado sem desenhar nada) — confirmado visualmente (Caixa Beneficente, FUNDESP/FISP,
+  GSPOFP/GSTD-TIC conectados). Confirmado via JS direto que CIISP-SP (1.11) já estava
+  `layout:'lateral'` nos dados, renderizado dentro de `.org-lateral-public-row.side-left`. Nenhum
+  erro de console/página em nenhum cenário. Arquivos de teste temporários e processo do servidor
+  local removidos ao final.
+- **Validator**: autovalidação — o `||group` do item 4 é um fallback estritamente aditivo (só age
+  quando `.org-children-row` não existe), não altera o comportamento já testado da árvore principal
+  com lista lateral; a correção de geometria do item 3 reaproveita a mesma lógica de desenho
+  (`line`/`arrow`) já aprovada em `RN-ORGANOGRAMA-028`, só com constantes recalculadas e verificadas
+  por inspeção direta do path, não por tentativa visual.
+- **Security Specialist**: n/a — ajuste de CSS/SVG client-side, sem novo endpoint, sem dado
+  sensível envolvido.

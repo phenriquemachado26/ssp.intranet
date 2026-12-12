@@ -870,6 +870,33 @@ Administrador do Site.
   pop-up de edição, que continua aberto por baixo. Motivo: o pop-up de cadastro já é um formulário
   longo — os dois painéis inline (11 linhas de legenda, 15 amostras de cor) aumentavam o scroll
   dele sem necessidade.
+- **RN-ORGANOGRAMA-031** `confirmada`: Ajusta `RN-ORGANOGRAMA-013`/`023`/`028`. A pedido do usuário
+  (12/12/2026): (1) **Tamanho do cartão padronizado**: `.org-node` passa de `min-height` para
+  `height` fixa (88px), e tanto a sigla (ou nome completo, quando não há sigla) quanto a descrição
+  ganham `-webkit-line-clamp:2` (antes só a descrição era limitada a 3 linhas; a sigla/nome
+  completo não tinha limite, deixando cartões com nome longo — ex.: "CIISP-SP" — visivelmente mais
+  altos que os demais). Texto cortado continua disponível no `title` do cartão (hover). (2)
+  **Hierarquia visual entre sigla e descrição**: quando há sigla, ela aparece em destaque
+  (`font-weight:800`, cor de tinta do cartão) e a descrição abaixo fica visivelmente mais sutil
+  (cor `--muted`, fonte menor) — antes a descrição usava quase a mesma cor escura da sigla. Quando
+  não há sigla, só a descrição aparece (sem repetir texto, regra já existente desde
+  `RN-ORGANOGRAMA-023`), assumindo o peso visual da sigla (mesmo `<strong>`). Fontes gerais
+  reduzidas (sigla 13.5px→13px, descrição 10.5px→10px) para caber melhor no cartão de altura fixa.
+  (3) **Mais espaço entre o tronco central e os cartões da lista lateral**: a coluna central do
+  grid (`--org-lateral-gap`, antes fixa em `28px`) dobra para `56px`, e a curva/seta do conector
+  SVG (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) é recalculada para caber dentro da
+  nova folga sem encostar no cartão — a versão anterior (`RN-ORGANOGRAMA-028`) tinha um erro de
+  aritmética que fazia a curva **ultrapassar** o ponto de chegada da seta antes mesmo do trecho
+  reto começar, resultando em cartões como "Secretaria Executiva"/"Ouvidoria..." com a seta quase
+  encostada no tronco, e o cartão "CICC" com a linha sobrepondo a borda (ver lição em
+  `docs/Memoria.md`). (4) **Conectores dos quadros complementares restaurados**: Autarquia, Fundos
+  e Grupos tinham ficado **sem nenhuma linha** ligando a categoria aos itens, desde
+  `RN-ORGANOGRAMA-028` — regressão não percebida na época porque só os cartões com lista lateral
+  foram testados; a generalização do alvo do conector para `:scope>.org-children-row` não
+  encontrava esse elemento nos quadros (`organogramaQuadroBranchHtml` nunca usou esse wrapper, já
+  que quadros não têm a divisão árvore/lateral). Corrigido com um *fallback* (`||group`) que usa o
+  próprio grupo de filhos quando não há `.org-children-row` — cobre os quadros sem alterar o
+  comportamento da árvore principal.
 - **RN-ORGANOGRAMA-011** `revogada` (12/12/2026, substituída por `RN-ORGANOGRAMA-021`/
   `RN-ORGANOGRAMA-022`: estrutura real de 87 cartões fornecida pelo usuário, que também devolveu
   Autarquia/Fundos/Grupos como quadros à parte) `E-ORGANOGRAMA`: Banco semeado com a estrutura institucional
@@ -1123,6 +1150,17 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 12/12/2026: a pedido do usuário, quatro ajustes visuais no Organograma (`RN-ORGANOGRAMA-031`
+  nova, ajusta `RN-ORGANOGRAMA-013`/`023`/`028`): (1) cartões com tamanho padronizado (`height`
+  fixa, sigla e descrição com `line-clamp:2`, cortando texto longo — antes um nome completo sem
+  sigla podia deixar o cartão bem mais alto, ex.: "CIISP-SP"); (2) sigla em destaque
+  (`font-weight:800`) e descrição mais sutil (`color:var(--muted)`), fontes gerais reduzidas; (3)
+  mais espaço entre o tronco central e os cartões da lista lateral (coluna do meio 28px→56px) e
+  correção de um erro de aritmética no conector SVG que fazia a seta quase encostar/sobrepor
+  cartões como "Secretaria Executiva" e "CICC"; (4) conectores dos quadros complementares
+  (Autarquia/Fundos/Grupos) restaurados — regressão de `RN-ORGANOGRAMA-028` que havia deixado esses
+  quadros sem nenhuma linha. `docs/Memoria.md` ganhou uma lição sobre o erro de aritmética do
+  conector. `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`.
 - 12/12/2026: a pedido do usuário, três ajustes no painel administrativo do Organograma
   (`RN-ORGANOGRAMA-029` nova, `RN-ORGANOGRAMA-030` nova, ajusta `RN-ORGANOGRAMA-013`): (1) campo de
   busca ao vivo (`#organograma-list-search`) entre a pré-visualização e a lista de cadastro,

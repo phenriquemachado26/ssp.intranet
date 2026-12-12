@@ -258,6 +258,20 @@ Auditoria — "Perfis e Permissões" não é mais um item próprio, vive dentro 
 Novos itens de menu devem ser adicionados ao grupo
 correspondente, não ao final da lista.
 
+## Cartões do Organograma
+
+- Todo cartão (`.org-node`) tem altura fixa de `88px` (não mais `min-height`) — sigla/nome e
+  descrição usam `-webkit-line-clamp:2` com `overflow:hidden` para caber sempre no mesmo espaço;
+  texto cortado continua acessível via `title` (hover), nunca só via clamp visual.
+- Havendo sigla, ela é o elemento de destaque do cartão (`font-weight:800`, cor de tinta —
+  `var(--org-ink)`, calculada por cartão); a descrição abaixo é sempre mais sutil
+  (`color:var(--muted)`, fonte menor). Sem sigla cadastrada, a descrição assume sozinha o peso
+  visual de destaque (mesmo `<strong>`) — nunca duplicar o mesmo texto nos dois campos.
+- A coluna central da lista lateral (`--org-lateral-gap`, tronco + conector) tem `56px`; qualquer
+  ajuste futuro no raio da curva/afastamento da seta do SVG deve somar todos os deslocamentos que
+  competem pelo mesmo eixo e conferir que cabem nessa folga antes de aumentar números soltos (ver
+  lição em `docs/Memoria.md`).
+
 ## Acessibilidade
 
 - Elementos interativos usam HTML semântico.
