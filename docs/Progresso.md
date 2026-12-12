@@ -2414,3 +2414,8 @@ Arquivos alterados/criados: `resolucoes.html`, `assets/js/resolucoes.js`, `asset
   no HTML; nomes de arquivo PDF também passam por `encodeURIComponent` ao montar o `href`; sem
   endpoints de escrita (`POST`/`PUT`/`DELETE`) para este conteúdo; PDFs são arquivos de demonstração
   sintéticos (~2 KB, mesmo conteúdo do protótipo-fonte), sem dado real ou sensível.
+
+A pedido do usuário, removida logo em seguida a frase "Conteúdo cadastrado em outro sistema; esta
+página apenas consulta e exibe." do parágrafo de introdução em `resolucoes.html` — texto puramente
+informativo para o visitante, sem nenhuma regra de negócio associada; o comportamento só-leitura
+em si (`RN-RESOLUCONV-001`) não muda, só o texto visível na tela.
