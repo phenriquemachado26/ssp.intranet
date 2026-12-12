@@ -9,9 +9,21 @@ const normalizeResolucoes = (value) => String(value || '').normalize('NFD').repl
 const dataLegivelResolucoes = (data) => data.split('-').reverse().join('/');
 
 const ROTULOS_DATA_CONVENIO = { publicacao: 'Publicação', assinatura: 'Assinatura', inicio: 'Início da vigência', encerramento: 'Encerramento da vigência' };
-const CAMPOS_DETALHE_CONVENIO = { assinatura: 'Data da assinatura', publicacao: 'Data da publicação', inicio: 'Início da vigência', encerramento: 'Encerramento da vigência', tipo: 'Tipo de ajuste', municipio: 'Município' };
+const CAMPOS_DETALHE_CONVENIO = { assinatura: 'Data da assinatura', publicacao: 'Data da publicação', inicio: 'Início da vigência', encerramento: 'Encerramento da vigência', tipo: 'Tipo de ajuste', interessado: 'Interessado', municipio: 'Município' };
 const MESES_RESOLUCOES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const ROTULOS_MES_RESOLUCOES = Object.fromEntries(MESES_RESOLUCOES.map((nome, index) => [String(index + 1).padStart(2, '0'), nome]));
+
+const dataPorExtensoResolucoes = (data) => {
+  const [ano, mes, dia] = data.split('-');
+  return `${dia} de ${MESES_RESOLUCOES[Number(mes) - 1].toLowerCase()} de ${ano}`;
+};
+const tituloResolucaoHtml = (registro) => {
+  if (!registro.numeroContinuo) return `Resolução SSP nº ${registro.numero}`;
+  const data = dataPorExtensoResolucoes(registro.publicacao);
+  return registro.conjunta
+    ? `RESOLUÇÃO CONJUNTA ${registro.numero}-SSP/${registro.conjunta}, de ${data}`
+    : `RESOLUÇÃO ${registro.numero}-SSP, de ${data}`;
+};
 
 function resolucoesResolverRotulo(mapa, textoDigitado) {
   const valor = (textoDigitado || '').trim();
@@ -87,7 +99,7 @@ function buildResolucoesPanelMarkup(convenio, idSuffix) {
 }
 
 function resolucoesCartaoHtml(registro, convenio) {
-  const titulo = convenio ? `Convênio nº ${registro.numero}` : `Resolução SSP nº ${registro.numero}`;
+  const titulo = convenio ? `Convênio nº ${registro.numero}` : tituloResolucaoHtml(registro);
   const subtitulo = convenio ? registro.objeto : registro.assunto;
   const multiplo = !!(registro.pdfs && registro.pdfs.length > 1);
   const arquivoUnico = registro.pdfs?.[0]?.arquivo || `${registro.id}.pdf`;
@@ -101,7 +113,7 @@ function resolucoesCartaoHtml(registro, convenio) {
         return `<div><dt>${rotulo}</dt><dd>${conteudo}</dd></div>`;
       }).join('')}</dl>`
     : '';
-  const publicadoEm = convenio ? '' : `<p class="resolucoes-published">Publicação em <time datetime="${registro.publicacao}">${dataLegivelResolucoes(registro.publicacao)}</time></p>`;
+  const publicadoEm = (convenio || registro.numeroContinuo) ? '' : `<p class="resolucoes-published">Publicação em <time datetime="${registro.publicacao}">${dataLegivelResolucoes(registro.publicacao)}</time></p>`;
   const idSeguro = escapeResolucoes(registro.id);
   return `<article class="resolucoes-record" aria-labelledby="resolucoes-titulo-${idSeguro}">
     <div class="resolucoes-record-head">
@@ -212,7 +224,7 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
     const termos = normalizeResolucoes(filtros.termo).trim().split(/\s+/).filter(Boolean);
     return registros.filter((registro) => {
       const [ano, mes] = registro[filtros.data].split('-');
-      const texto = normalizeResolucoes([registro.numero, registro.assunto, registro.descricao, registro.objeto, registro.municipio].filter(Boolean).join(' '));
+      const texto = normalizeResolucoes([registro.numero, registro.assunto, registro.descricao, registro.objeto, registro.municipio, registro.conjunta].filter(Boolean).join(' '));
       const [numero, anoRegistro] = registro.numero.split('/');
       return termos.every((termo) => {
         if (/^\d+\/\d{4}$/.test(termo)) {
@@ -247,7 +259,7 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
     resultsEl.querySelectorAll('.resolucoes-pdf-link[data-multi="1"]').forEach((botao) => {
       const registro = pageItems.find((item) => item.id === botao.getAttribute('data-id'));
       if (!registro) return;
-      const titulo = convenio ? `Convênio nº ${registro.numero}` : `Resolução SSP nº ${registro.numero}`;
+      const titulo = convenio ? `Convênio nº ${registro.numero}` : tituloResolucaoHtml(registro);
       botao.onclick = () => abrirListaPdfsResolucoes(titulo, registro.pdfs);
     });
   }

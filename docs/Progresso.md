@@ -2419,3 +2419,56 @@ A pedido do usuário, removida logo em seguida a frase "Conteúdo cadastrado em 
 página apenas consulta e exibe." do parágrafo de introdução em `resolucoes.html` — texto puramente
 informativo para o visitante, sem nenhuma regra de negócio associada; o comportamento só-leitura
 em si (`RN-RESOLUCONV-001`) não muda, só o texto visível na tela.
+
+## 12/12/2026 — Resoluções/Convênios atualizados a partir de versão mais nova do protótipo-fonte
+
+O usuário apontou uma pasta mais atual do protótipo
+(`Prototipo_DTP/prototipo-resolucoes/dist`) e pediu para verificar se tudo dela já estava na
+Intranet. Comparação sistemática (tamanho de arquivo + `diff`) contra a pasta já lida antes:
+`index.html`, `styles.css` e `portal.css` **idênticos** (nenhuma mudança); só `app.js` mudou
+(38,0K → 46,1K). Diff completo do `app.js` (confirmado por aritmética de contagem de linhas, sem
+nada ficar de fora): (1) novo campo `interessado` (nome da contraparte do convênio) em todos os 30
+registros de convênio e em `camposConvenio`, entre "Tipo de ajuste" e "Município"; (2) 14 novas
+resoluções de **numeração contínua** (2027, `numeroContinuo: true`, `numero` só um número
+sequencial como `"01"`, sem `/AAAA`); (3) 6 novas **resoluções conjuntas** (mesma numeração
+contínua, mais o campo `conjunta` com a sigla da secretaria coautora — SEDUC, SFP, SES, SJC); (4)
+duas funções novas (`dataPorExtenso`, `tituloResolucao`) que mudam o título e omitem a linha
+"Publicação em ..." separada para registros de numeração contínua (a data por extenso já entra no
+título); (5) a busca textual passou a incluir também o campo `conjunta` (mas não `interessado`).
+
+Replicado 1:1 na Intranet: 20 PDFs de exemplo novos copiados (`resolucao-2027-01.pdf` até
+`resolucao-2027-14.pdf` e `-c01` até `-c06`, mesmo conteúdo sintético do protótipo); `interessado`
+inserido nos 30 registros de `DEMO_CONVENIOS` e em `CAMPOS_DETALHE_CONVENIO`
+(`assets/js/mock-backend.js`, `assets/js/resolucoes.js`); as 20 novas resoluções acrescentadas a
+`DEMO_RESOLUCOES`; portadas `dataPorExtensoResolucoes`/`tituloResolucaoHtml` para
+`assets/js/resolucoes.js`, usadas em `resolucoesCartaoHtml` e no título do diálogo de PDF; a linha
+"Publicação em ..." agora condicional a `!registro.numeroContinuo`; busca textual passou a incluir
+`registro.conjunta`. Criada `RN-RESOLUCONV-009` (`docs/REGRAS-DE-NEGOCIO.md`) documentando os dois
+esquemas de numeração e, deliberadamente, o comportamento herdado do protótipo-fonte em que buscar
+"01/2027" não encontra uma resolução de numeração contínua (o filtro de número+ano só reconhece o
+formato antigo `NNN/AAAA`) — confirmado por teste, não é uma lacuna desta implementação.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/resolucoes.js`,
+`assets/pdf/resolucoes-convenios/*.pdf` (20 novos), `docs/REGRAS-DE-NEGOCIO.md`, `docs/API.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos dois arquivos JS alterados. Testado via
+  Playwright (servidor local removido ao final): total de resoluções passou de 30 para 50; título
+  de resolução contínua comum ("RESOLUÇÃO 01-SSP, de 01 de janeiro de 2027") e conjunta ("RESOLUÇÃO
+  CONJUNTA 04-SSP/SEDUC, de 15 de janeiro de 2027") corretos; linha "Publicação em" ausente nas
+  contínuas e presente nas antigas; busca por "SEDUC" retornando exatamente as 2 resoluções
+  conjuntas com essa secretaria; busca por "01/2027" retornando 0 resultados (comportamento fiel ao
+  protótipo-fonte); filtro Ano=2027 retornando exatamente 20 registros; PDF de uma resolução
+  contínua (`resolucao-2027-12.pdf`) respondendo `200`; campo "Interessado" aparecendo na posição
+  correta (entre "Tipo de ajuste" e "Município") num convênio real; captura de tela confirmando
+  quebra de linha correta do nome da instituição, sem distorcer o cartão; ausência de rolagem
+  horizontal em mobile (390×844) mesmo com os 7 campos de detalhe do convênio. Nenhum erro de
+  console.
+- **Validator**: autovalidação — mudança é só de dados/seed e duas funções de apresentação
+  portadas 1:1 do protótipo-fonte (mesmos nomes de campo, mesma lógica condicional); nenhum
+  componente novo de UI, por isso `docs/DESIGN-SYSTEM.md`/`docs/ARQUITETURA.md`/`docs/Organograma.md`
+  não precisaram de atualização (conteúdo e campos, não estrutura). Divergência de busca por
+  "01/2027" tratada como herança fiel do protótipo-fonte, não como bug a corrigir, e documentada
+  como tal.
+- **Security Specialist**: sem achados críticos ou altos. Novos campos (`interessado`, `conjunta`)
+  passam pelo mesmo escape (`escapeResolucoes`) já usado nos demais campos; PDFs novos são os
+  mesmos arquivos sintéticos de demonstração do protótipo-fonte, sem dado real.

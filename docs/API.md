@@ -38,13 +38,17 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   `/api/organograma`. Somente leitura — sem `POST`/`PUT`/`DELETE` ainda (conteúdo só editável
   alterando o seed em `assets/js/mock-backend.js`).
 - `GET /api/resolucoes` → `200 {items}` — resoluções publicadas (`{id, numero, assunto, publicacao,
-  descricao, pdfs?}`), sem filtro de autenticação. Somente leitura — sem `POST`/`PUT`/`DELETE`:
-  conteúdo cadastrado em outro sistema (`RN-RESOLUCONV-001`/`RN-RESOLUCONV-008`), só editável
-  alterando o seed `DEMO_RESOLUCOES` em `assets/js/mock-backend.js` (que, diferente das demais
-  coleções, não passa por `seedDb`/`localStorage`). Consumida por `resolucoes.html`.
+  descricao, pdfs?, numeroContinuo?, conjunta?}`), sem filtro de autenticação. `numeroContinuo` e
+  `conjunta` (sigla da secretaria coautora) só aparecem nas resoluções de numeração contínua, a
+  partir de 2027 (`RN-RESOLUCONV-009`). Somente leitura — sem `POST`/`PUT`/`DELETE`: conteúdo
+  cadastrado em outro sistema (`RN-RESOLUCONV-001`/`RN-RESOLUCONV-008`), só editável alterando o
+  seed `DEMO_RESOLUCOES` em `assets/js/mock-backend.js` (que, diferente das demais coleções, não
+  passa por `seedDb`/`localStorage`). Consumida por `resolucoes.html`.
 - `GET /api/convenios` → `200 {items, tiposAjuste}` — convênios firmados (`{id, numero, objeto,
-  tipo, municipio, assinatura, publicacao, inicio, encerramento, descricao, pdfs?}`) e a lista fixa
-  de 31 "tipos de ajuste" usada no filtro. Mesmo padrão de só-leitura de `/api/resolucoes`.
+  tipo, interessado, municipio, assinatura, publicacao, inicio, encerramento, descricao, pdfs?}`) e
+  a lista fixa de 31 "tipos de ajuste" usada no filtro. `interessado` é o nome da contraparte do
+  convênio (prefeitura, universidade, instituição etc.). Mesmo padrão de só-leitura de
+  `/api/resolucoes`.
 - `POST /api/access-requests` — `{name, cpf, email, unit}` → `201 {message}` ou `400 {error}`.
 
 ## Administrativo (requer sessão)

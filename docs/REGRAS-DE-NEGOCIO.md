@@ -536,7 +536,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 - **RN-RESOLUCONV-003** `confirmada`: Busca por palavra-chave (sem acento/caixa, normalizada),
   dividida em termos (todos devem casar — "E" lógico); um termo no formato `NNN/AAAA` casa pelo
   número+ano exato do registro (`numero`), ignorando os demais campos de texto para aquele termo.
-  Campos pesquisados: número, assunto/objeto, descrição e, nos convênios, município.
+  Campos pesquisados: número, assunto/objeto, descrição, município e, nas resoluções conjuntas
+  (`RN-RESOLUCONV-009`), a sigla da secretaria coautora (`conjunta`) — **não** inclui o campo
+  `interessado` dos convênios (fiel ao protótipo-fonte, que também não o pesquisa).
+  - Para resoluções de numeração contínua (`numeroContinuo: true`, `RN-RESOLUCONV-009`), cujo
+    `numero` não tem a forma `NNN/AAAA` (ex.: `"01"`), uma busca como `01/2027` **não encontra** o
+    registro — o filtro de número+ano só reconhece o formato antigo. Comportamento herdado
+    literalmente do protótipo-fonte (confirmado por teste), não uma lacuna desta implementação.
 - **RN-RESOLUCONV-004** `confirmada`: Filtros — Ano e Mês (dinâmicos, construídos a partir dos
   dados reais retornados pela API, não uma lista fixa); na aba Convênios, adicionalmente: "Filtrar
   período pela data de" (Publicação/Assinatura/Início da vigência/Encerramento da vigência — ao
@@ -554,12 +560,13 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   Avisos) e contagem de resultados ("Exibindo X–Y de Z resultados"). Sem resultados: mensagem
   "Nenhum resultado encontrado. Revise os filtros ou limpe a busca." quando há dados mas o filtro
   zera a lista; "Nenhum registro disponível no momento." quando a API não retorna nenhum registro.
-- **RN-RESOLUCONV-006** `confirmada`: Cada resultado é um cartão (`.resolucoes-record`) com título
-  ("Resolução SSP nº NNN/AAAA" ou "Convênio nº NNN/AAAA"), assunto/objeto, data de publicação
-  (Resoluções) ou uma lista de 6 campos (Data da assinatura/publicação, Início/Encerramento da
-  vigência, Tipo de ajuste, Município — Convênios) e descrição com "Ver mais"/"Ver menos" (clamp de
+- **RN-RESOLUCONV-006** `confirmada`: Cada resultado é um cartão (`.resolucoes-record`) com título,
+  assunto/objeto, data de publicação (Resoluções de numeração antiga, ver `RN-RESOLUCONV-009`) ou
+  uma lista de 7 campos (Data da assinatura/publicação, Início/Encerramento da vigência, Tipo de
+  ajuste, Interessado, Município — Convênios) e descrição com "Ver mais"/"Ver menos" (clamp de
   2 linhas; botão só aparece se o texto realmente transbordar o clamp), mesma lógica de expandir-um-
-  por-vez já usada em Avisos (`RN-PORTAL-009`).
+  por-vez já usada em Avisos (`RN-PORTAL-009`). Título: "Convênio nº NNN/AAAA" nos convênios;
+  resoluções seguem `RN-RESOLUCONV-009` (formato varia conforme `numeroContinuo`).
 - **RN-RESOLUCONV-007** `confirmada`: Botão "Abrir PDF" — registro com um único arquivo: link direto
   (`<a target="_blank">`) para `assets/pdf/resolucoes-convenios/<arquivo>.pdf`; registro com mais de
   um arquivo: botão que abre um diálogo (`#resolucoes-pdf-dialog`) listando todos os arquivos (nome +
@@ -567,11 +574,28 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   (~2 KB cada, mesmo conteúdo sintético do protótipo-fonte), copiados para `assets/pdf/
   resolucoes-convenios/`.
 - **RN-RESOLUCONV-008** `confirmada`: Dados de demonstração (`DEMO_RESOLUCOES`/`DEMO_CONVENIOS` em
-  `assets/js/mock-backend.js`) transcritos do protótipo-fonte — mesmos números, datas, textos e
-  lista fixa de "tipo de ajuste". Diferente das demais coleções do mock-backend, **não fazem parte
-  de `seedDb`/`localStorage`** (sem `SEED_VERSION`/`reconcileSeed`): como não há gestão/edição
-  possível, os endpoints devolvem sempre as mesmas constantes, independente do que o navegador tiver
-  salvo.
+  `assets/js/mock-backend.js`) transcritos do protótipo-fonte — mesmos números, datas, textos,
+  campos e lista fixa de "tipo de ajuste". Diferente das demais coleções do mock-backend, **não
+  fazem parte de `seedDb`/`localStorage`** (sem `SEED_VERSION`/`reconcileSeed`): como não há
+  gestão/edição possível, os endpoints devolvem sempre as mesmas constantes, independente do que o
+  navegador tiver salvo. Atualizados em 12/12/2026 a partir de uma versão mais nova do protótipo-
+  fonte (pasta `dist`), que acrescentou o campo `interessado` aos convênios e duas novas formas de
+  resolução (ver `RN-RESOLUCONV-009`) — `index.html`/`styles.css`/`portal.css` do protótipo-fonte
+  permaneceram idênticos, só `app.js` mudou.
+- **RN-RESOLUCONV-009** `confirmada`: Resoluções têm dois esquemas de numeração, distinguidos pelo
+  campo `numeroContinuo`:
+  - **Numeração antiga** (`numeroContinuo` ausente/falso, registros de 2022–2026): `numero` no
+    formato `NNN/AAAA`; título "Resolução SSP nº NNN/AAAA"; cartão exibe a linha "Publicação em
+    DD/MM/AAAA" separada, abaixo do assunto.
+  - **Numeração contínua** (`numeroContinuo: true`, registros a partir de 2027): `numero` é só um
+    número sequencial sem ano (ex.: `"01"`); sem a linha "Publicação em ..." separada — a data entra
+    por extenso no próprio título. Duas variantes de título:
+    - Resolução comum: `RESOLUÇÃO NN-SSP, de DD de mês de AAAA` (ex.: "RESOLUÇÃO 01-SSP, de 01 de
+      janeiro de 2027").
+    - **Resolução conjunta** (campo adicional `conjunta`, sigla da secretaria coautora — SEDUC, SFP,
+      SES, SJC nos dados de demonstração): `RESOLUÇÃO CONJUNTA NN-SSP/SIGLA, de DD de mês de AAAA`.
+  - Função `tituloResolucaoHtml`/`dataPorExtensoResolucoes` em `assets/js/resolucoes.js` (porte de
+    `tituloResolucao`/`dataPorExtenso` do protótipo-fonte).
 
 ## T-03 — Login e Solicitação de Acesso (`admin.html`)
 

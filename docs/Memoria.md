@@ -618,3 +618,18 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   008`): são constantes do próprio arquivo, devolvidas diretamente pelo endpoint, sem nunca passar
   por `localStorage`. Mais simples e sem necessidade de incrementar `SEED_VERSION` a cada ajuste no
   conteúdo — válido sempre que uma nova coleção de dados for comprovadamente imutável pelo visitante.
+- **12/12/2026 — ao comparar uma pasta de protótipo "mais nova" contra uma já lida, usar tamanho de
+  arquivo + `diff` para focar só no que mudou, e conferir por aritmética de contagem de linhas que o
+  diff não ficou cortado.** O usuário apontou uma segunda cópia do protótipo de Resoluções/Convênios
+  e pediu para conferir se tudo dela já estava na Intranet. Em vez de reler os ~5 arquivos inteiros
+  de novo, `ls -la` das duas pastas mostrou que três arquivos (`index.html`, `styles.css`,
+  `portal.css`) tinham exatamente o mesmo tamanho em bytes — sinal forte de que são idênticos,
+  confirmado depois por `diff` vazio; só `app.js` mudou de tamanho, e foi o único que precisou de
+  diff de verdade. Depois de aplicar o diff, uma conferência rápida (linhas do arquivo novo − linhas
+  do arquivo antigo == soma das linhas adicionadas em cada hunk do diff) confirmou que nada do diff
+  tinha ficado de fora por um limite de output do terminal — relevante porque a ferramenta de
+  execução de comando trunca saída muito longa e a salva num arquivo à parte, então um `head -N`
+  aplicado antes dessa truncagem pode dar a falsa impressão de que o diff "acabou" quando só foi
+  cortado. Lição: ao auditar "o que mudou" entre duas versões de uma pasta pequena, tamanho de
+  arquivo é um filtro quase grátis antes de gastar diff/leitura, e a aritmética de linhas é uma forma
+  barata de confirmar que a comparação foi completa.
