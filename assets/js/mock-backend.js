@@ -762,7 +762,7 @@
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 37;
+  const SEED_VERSION = 38;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1217,6 +1217,10 @@
     // entidade vazia, sem perder nada já cadastrado — mesmo padrão de `organograma_quadros` acima.
     if (!db.organograma_membros) db.organograma_membros = [];
     db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
+    // Upgrade: membros cadastrados antes de existir o vínculo em cascata entre membros
+    // (RN-ORGANOGRAMA-038, `SEED_VERSION` 37→38) ganham `membro_pai_id: null` — continuam no topo da
+    // própria lista, sem vínculo com nenhum outro membro, exatamente como já estavam.
+    db.organograma_membros.forEach((m) => { if (!('membro_pai_id' in m)) m.membro_pai_id = null; });
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.
@@ -1393,6 +1397,36 @@
     while (stack.length) {
       const current = stack.pop();
       db.organograma_items.filter((i) => i.parent_id === current).forEach((child) => {
+        result.push(child.id);
+        stack.push(child.id);
+      });
+    }
+    return result;
+  }
+
+  // Vínculo em cascata entre membros do organograma (RN-ORGANOGRAMA-038), no mesmo padrão de
+  // `organogramaWouldCycle`/`organogramaDescendantIds` acima: um membro pode ter outro membro do
+  // **mesmo cartão/local** como "superior" (`membro_pai_id`), formando uma árvore por cartão — nunca
+  // um laço, e nunca atravessando para o membro de outro cartão.
+  function organogramaMembroWouldCycle(db, nodeId, candidateParentId) {
+    if (candidateParentId === nodeId) return true;
+    const seen = new Set();
+    let current = db.organograma_membros.find((m) => m.id === candidateParentId);
+    while (current) {
+      if (current.id === nodeId) return true;
+      if (seen.has(current.id)) break;
+      seen.add(current.id);
+      current = current.membro_pai_id != null ? db.organograma_membros.find((m) => m.id === current.membro_pai_id) : null;
+    }
+    return false;
+  }
+
+  function organogramaMembroDescendantIds(db, nodeId) {
+    const result = [];
+    const stack = [nodeId];
+    while (stack.length) {
+      const current = stack.pop();
+      db.organograma_membros.filter((m) => m.membro_pai_id === current).forEach((child) => {
         result.push(child.id);
         stack.push(child.id);
       });
@@ -1893,8 +1927,14 @@
       if (!nome || !cargoSsp) return [400, { error: 'Informe ao menos o nome completo e o Cargo/Função na SSP.' }];
       const email = String(data.email || '').trim();
       if (email && !EMAIL_FORMAT.test(email)) return [400, { error: 'Informe um e-mail corporativo válido.' }];
+      const membroPaiId = data.membro_pai_id === undefined || data.membro_pai_id === null || data.membro_pai_id === '' ? null : Number(data.membro_pai_id);
+      if (membroPaiId !== null) {
+        const pai = db.organograma_membros.find((m) => m.id === membroPaiId);
+        if (!pai) return [400, { error: 'Membro superior não encontrado.' }];
+        if (pai.organograma_item_id !== itemId) return [400, { error: 'O membro superior precisa pertencer ao mesmo cartão/local.' }];
+      }
       db.organograma_membros.push({
-        id: nextId(db, 'organograma_membros'), organograma_item_id: itemId, nome, cargo_ssp: cargoSsp,
+        id: nextId(db, 'organograma_membros'), organograma_item_id: itemId, membro_pai_id: membroPaiId, nome, cargo_ssp: cargoSsp,
         cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(),
         email, created_at: nowStamp(),
       });
@@ -2081,8 +2121,15 @@
       if (!nome || !cargoSsp) return [400, { error: 'Informe ao menos o nome completo e o Cargo/Função na SSP.' }];
       const email = String(data.email || '').trim();
       if (email && !EMAIL_FORMAT.test(email)) return [400, { error: 'Informe um e-mail corporativo válido.' }];
+      const membroPaiId = data.membro_pai_id === undefined || data.membro_pai_id === null || data.membro_pai_id === '' ? null : Number(data.membro_pai_id);
+      if (membroPaiId !== null) {
+        const pai = db.organograma_membros.find((m) => m.id === membroPaiId);
+        if (!pai) return [400, { error: 'Membro superior não encontrado.' }];
+        if (pai.organograma_item_id !== itemId) return [400, { error: 'O membro superior precisa pertencer ao mesmo cartão/local.' }];
+        if (organogramaMembroWouldCycle(db, id, membroPaiId)) return [400, { error: 'Não é possível vincular um membro a ele mesmo ou a um de seus próprios vinculados.' }];
+      }
       Object.assign(membro, {
-        organograma_item_id: itemId, nome, cargo_ssp: cargoSsp,
+        organograma_item_id: itemId, membro_pai_id: membroPaiId, nome, cargo_ssp: cargoSsp,
         cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(), email,
       });
       return [200, { message: 'Membro atualizado.' }];
@@ -2287,7 +2334,8 @@
       } else if (path.startsWith('/api/organograma-quadros/')) {
         db.organograma_quadros = db.organograma_quadros.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/organograma-membros/')) {
-        db.organograma_membros = db.organograma_membros.filter((i) => i.id !== id);
+        const removeMembroIds = new Set([id, ...organogramaMembroDescendantIds(db, id)]);
+        db.organograma_membros = db.organograma_membros.filter((i) => !removeMembroIds.has(i.id));
       } else if (path.startsWith('/api/organograma/')) {
         const removeIds = new Set([id, ...organogramaDescendantIds(db, id)]);
         db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));

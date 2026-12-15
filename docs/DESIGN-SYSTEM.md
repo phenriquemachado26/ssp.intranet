@@ -321,8 +321,17 @@ correspondente, não ao final da lista.
   pop-up para tela é só a etapa de **escolha**, não o formulário em si. Título da seção de detalhe
   (`.organograma-membros-local-heading{display:flex;justify-content:space-between}`) repete o texto
   exato do item escolhido.
-
-## Ícone de informação com tooltip ao lado de um título
+- Vínculo em cascata **entre os próprios registros** de um sub-cadastro (Organograma, "Membros do
+  Organograma", `RN-ORGANOGRAMA-038`): quando os registros de uma lista também podem se referenciar
+  entre si (não só ao item-pai), reaproveitar exatamente o mesmo padrão de "Cartão superior" num
+  segundo campo, dentro de uma seção `<p class="dialog-section-label">Hierarquia</p>` própria no
+  formulário — `input`+`datalist`, texto `"ID — identificador (detalhe)"`, mapa texto-exato→id
+  recriado a cada abertura do pop-up, **excluindo** o próprio registro (ao editar) e todos os seus
+  descendentes da lista de opções (impede laço já na interface, antes mesmo da validação do
+  servidor). A tabela que lista esses registros ganha uma coluna de ID em cascata e a célula do
+  identificador recebe `padding-left` proporcional à profundidade (`depth*18px`) — forma mais simples
+  de sugerir hierarquia numa tabela plana, sem precisar de um componente de árvore completo (setas,
+  recolher/expandir) para uma lista tipicamente curta.
 
 - Para texto explicativo que não precisa ficar sempre visível (ex.: subtítulo de uma página),
   prefira um ícone de informação (círculo com "i", `stroke:currentColor;fill:none`) ao lado do

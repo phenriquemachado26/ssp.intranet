@@ -1312,6 +1312,39 @@ Administrador do Site.
     `assets/css/styles.css` (`.view-heading-actions`, `.organograma-membros-layout`,
     `.organograma-membros-locais`, `.organograma-membros-local-item`,
     `.organograma-membros-local-heading`, `.view-back-link`).
+- **RN-ORGANOGRAMA-038** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário):
+  Membros passam a poder ser **vinculados em cascata a outro membro** (`membro_pai_id`), formando uma
+  hierarquia interna por cartão — mesmo padrão já usado pelos cartões do organograma (`parent_id`,
+  `RN-ORGANOGRAMA-006`), aplicado desta vez à lista de pessoas de um cartão, não aos próprios
+  cartões.
+  - **Escopo do vínculo**: um membro só pode ter como "superior" **outro membro do mesmo
+    cartão/local** (`organograma_item_id` igual) — nunca um membro de outro cartão. Cada cartão tem a
+    sua própria árvore de membros, começando do zero.
+  - **Seletor "Membro superior"** (campo opcional, seção "Hierarquia" do pop-up de cadastro/edição,
+    logo depois de "E-mail corporativo"): mesmo padrão de busca por digitação do "Cartão superior"
+    (`input`+`datalist`, texto `"ID — Cargo/Função na SSP (Nome)"`, mapa texto-exato→id recriado a
+    cada abertura), listando só membros do cartão atualmente selecionado na tela, **excluindo** o
+    próprio membro (edição) e todos os seus descendentes — impede tanto vincular um membro a si
+    mesmo quanto fechar um laço (ex.: A é superior de B, não é possível tornar A subordinado de B).
+    Validado também no backend (`organogramaMembroWouldCycle`, mesmo mecanismo de
+    `organogramaWouldCycle` dos cartões), como defesa em profundidade.
+  - **ID em cascata por cartão**: a lista de membros de um cartão ganha uma coluna "ID" com
+    numeração em cascata (`1`, `1.1`, `1.1.1`, `2`...) calculada a partir de `membro_pai_id`, mesmo
+    princípio do ID em cascata dos cartões (`organogramaCodeMap`) — só que reiniciada em cada cartão.
+    Linhas são ordenadas em profundidade (pai sempre antes dos próprios subordinados) e a célula do
+    cargo recebe um recuo (`padding-left`) proporcional à profundidade, para a hierarquia ficar visível
+    de relance na tabela.
+  - **Exclusão em cascata entre membros**: excluir um membro que tem outros membros vinculados a ele
+    exclui também esses vinculados (e os vinculados deles, recursivamente) — mesmo mecanismo das
+    exclusões de cartão. O texto de confirmação passa a informar quantos membros serão excluídos
+    junto, quando houver algum (mesmo padrão de `bindOrganogramaActions` para cartões). Continua
+    existindo, sem alteração, a exclusão em cascata de `RN-ORGANOGRAMA-037` (excluir o cartão remove
+    todos os seus membros, independentemente da hierarquia entre eles).
+  - `assets/js/mock-backend.js` (`membro_pai_id` em `organograma_membros`, `SEED_VERSION` 38,
+    `organogramaMembroWouldCycle`, `organogramaMembroDescendantIds`), `painel.html` (campo
+    `organograma-membro-pai`), `assets/js/painel.js` (`organogramaMembroCodeMap`,
+    `organogramaMembroChildren`, `organogramaMembroDescendantIds`, `organogramaMembroRowsOrdered`),
+    `assets/css/styles.css` (`.organograma-membro-code`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1491,6 +1524,24 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: a pedido do usuário ("ao cadastrar um membro, deve possibilitar vinvular ele (cascata)
+  a outro membro (usando o padrão do organograma"), membros do organograma passam a poder ser
+  vinculados em cascata a **outro membro** (nova `RN-ORGANOGRAMA-038`), no mesmo padrão já usado
+  pelos cartões (`parent_id`/`organogramaWouldCycle`/`organogramaCodeMap`): novo campo
+  `membro_pai_id`, restrito a membros do mesmo cartão/local; seletor "Membro superior" no pop-up de
+  cadastro/edição, mesmo padrão de busca por digitação do "Cartão superior", excluindo o próprio
+  membro e seus descendentes (evita laço, validado também no servidor); lista de membros de um
+  cartão ganha coluna de ID em cascata (reiniciado por cartão) e recuo visual por profundidade;
+  exclusão de um membro passa a excluir em cascata os membros vinculados a ele, com aviso na
+  confirmação. Testado via Playwright, login como Master: criar um membro raiz (ID "1"), vincular um
+  segundo a ele como superior (ID "1.1", recuo visível); editar o membro raiz confirma que ele não
+  pode escolher o próprio subordinado como seu superior (lista de opções fica vazia); validação de
+  e-mail inválido continua bloqueando o envio nativamente; excluir o membro raiz exibe aviso "1
+  membro vinculado" e remove ambos, sem órfão. Testes diretos na API confirmaram também a defesa em
+  profundidade no servidor: tentar fechar um laço (tornar o pai subordinado do próprio filho) e
+  tentar vincular a um membro de outro cartão são ambos rejeitados com erro 400. Zero erros de
+  console. `assets/js/mock-backend.js`, `painel.html`, `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 15/12/2026: dois ajustes de usabilidade na lista de escolha de "Membros do Organograma", a pedido
   do usuário: (1) a lista deixa de mostrar o ID em cascata do cartão (ex.: "1.0 —"), mostrando só
   `sigla — descrição` (mesmo texto já usado nos quadros complementares, `organogramaQuadroLabel`) —

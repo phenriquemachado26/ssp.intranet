@@ -2755,3 +2755,63 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
 - **Security Specialist**: mudança puramente de apresentação (texto exibido e estilo visual de um
   campo de busca client-side); nenhum endpoint, payload, permissão ou validação foi alterado. Sem
   achados.
+
+## 15/12/2026 — Membros do Organograma: vínculo em cascata entre membros
+
+A pedido do usuário ("ao cadastrar um membro, deve possibilitar vinvular ele (cascata) a outro
+membro (usando o padrão do organograma"), membros passam a poder ser vinculados a **outro membro**
+do mesmo cartão (não só ao cartão em si, como já era desde a entrega anterior), reaproveitando
+exatamente o mecanismo já usado pelos cartões do organograma (`parent_id`): novo campo
+`membro_pai_id` em `organograma_membros` (`SEED_VERSION` 37→38), restrito a membros do **mesmo**
+cartão/local; funções `organogramaMembroWouldCycle` (servidor) e `organogramaMembroDescendantIds`
+(servidor e painel) espelham `organogramaWouldCycle`/`organogramaDescendantIds` já usadas pelos
+cartões.
+
+No painel, o pop-up de cadastro/edição de membro ganhou uma seção "Hierarquia" com o campo "Membro
+superior" (opcional), no mesmo padrão de busca por digitação do "Cartão superior" (`input`+
+`datalist`), listando só membros do cartão atualmente aberto e excluindo o próprio membro e seus
+descendentes (evita laço já na interface; o servidor valida de novo, como defesa em profundidade). A
+tabela de membros de um cartão ganhou uma coluna de ID em cascata (reiniciado por cartão: "1", "1.1",
+"1.1.1"...) e um recuo visual (`padding-left` proporcional à profundidade) na célula do cargo, com as
+linhas ordenadas em profundidade (pai sempre antes dos próprios subordinados). Excluir um membro que
+tem outros vinculados a ele agora exclui também esses vinculados, recursivamente, com aviso na
+confirmação — mesmo padrão já usado para a exclusão de cartões.
+
+Nova regra `RN-ORGANOGRAMA-038` (`confirmada`) em `docs/REGRAS-DE-NEGOCIO.md`; `docs/DESIGN-
+SYSTEM.md` ganhou um novo padrão ("vínculo em cascata entre os próprios registros de um
+sub-cadastro").
+
+Arquivos alterados: `assets/js/mock-backend.js`, `painel.html`, `assets/js/painel.js`,
+`assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/mock-backend.js` e
+  `assets/js/painel.js`. Testado via Playwright, login como Master: criar um membro raiz (ID "1"
+  exibido na tabela); criar um segundo membro escolhendo o primeiro como "Membro superior" (ID "1.1",
+  recuo visível na célula do cargo); abrir a edição do membro raiz confirma que a lista de opções de
+  "Membro superior" fica vazia (não é possível escolher o próprio subordinado, evitando o laço já na
+  interface); e-mail inválido continua bloqueando o envio via validação nativa do navegador
+  (regressão verificada); excluir o membro raiz exibe "Este membro possui 1 membro vinculado..." e
+  remove ambos, sem deixar órfão. Em seguida, chamadas diretas à API (bypassando a interface)
+  confirmaram a defesa em profundidade no servidor: tentar fechar um laço (tornar o pai subordinado
+  do próprio filho que acabou de criar) retornou erro 400 "Não é possível vincular um membro a ele
+  mesmo ou a um de seus próprios vinculados."; tentar vincular um membro de um cartão a um membro de
+  **outro** cartão retornou erro 400 "O membro superior precisa pertencer ao mesmo cartão/local.".
+  Zero erros de console em todos os passos. Scripts de teste temporários removidos ao final, nenhum
+  arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — a implementação espelha deliberadamente o mecanismo já existente e
+  já auditado dos cartões (`parent_id`/`organogramaWouldCycle`/`organogramaCodeMap`/
+  `organogramaDescendantIds`), em vez de inventar um mecanismo novo, reduzindo risco de divergência
+  de comportamento entre as duas hierarquias; a restrição de escopo (mesmo cartão/local) é validada
+  tanto na montagem das opções do cliente quanto no servidor; nenhuma regra `confirmada` foi
+  contrariada — `RN-ORGANOGRAMA-038` é aditiva sobre `RN-ORGANOGRAMA-037`, sem alterar campos,
+  permissões ou o comportamento já existente de exclusão em cascata ao remover um cartão.
+  `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança
+  sem gatilho (ver tabela de sincronização na resposta final).
+- **Security Specialist**: novo campo `membro_pai_id` validado em ambos os métodos (`POST`/`PUT`)
+  contra três condições antes de persistir: existência do membro referenciado, pertencimento ao
+  mesmo `organograma_item_id` (impede vínculo cruzado entre cartões) e ausência de ciclo
+  (`organogramaMembroWouldCycle`, mesma lógica já auditada para cartões) — as três validações
+  ocorrem no servidor, não dependem só da exclusão feita no cliente (defesa em profundidade,
+  confirmada via chamadas diretas à API no teste acima). Exclusão em cascata usa o mesmo padrão
+  `Set`+pilha já auditado para cartões, sem risco de recursão infinita (ciclos já são impedidos na
+  escrita). Sem achados.
