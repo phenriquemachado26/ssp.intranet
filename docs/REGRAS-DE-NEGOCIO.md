@@ -501,14 +501,16 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     `+`/`−` (preso à borda inferior do cartão) expande só os filhos diretos daquele cartão; clicar
     de novo **recolhe e esquece a expansão de todos os descendentes** — reabrir mostra de novo só os
     filhos diretos, mesmo que antes de fechar alguns netos estivessem abertos.
-  - **Botão "Recolher"**: alinhado horizontalmente ao campo de busca (mesma linha, à direita dele),
-    só aparece quando **algum** ramo está aberto; recolhe a árvore inteira de uma vez (volta ao
-    estado inicial, só a raiz visível). Não existe mais um botão "Expandir tudo" — a árvore só
-    expande ramo a ramo, pelos botões `+`/`−` de cada cartão (decisão explícita do usuário,
-    12/12/2026, revoga o botão global de expandir que existia antes). Uma dica de texto abaixo da
-    árvore muda conforme o estado ("Clique no cartão principal para ver as unidades vinculadas."
-    quando tudo recolhido; "Use os botões + e − para expandir ou recolher as unidades." quando algo
-    está aberto); escondida durante uma busca ativa.
+  - **Botão global único, alternando entre "Expandir tudo" e "Recolher"** (`RN-ORGANOGRAMA-036`
+    ajusta este item, 15/12/2026): alinhado horizontalmente ao campo de busca (mesma linha, à
+    direita dele); some só quando não há nenhum cartão com filhos na árvore (nada para
+    expandir/recolher). Mostra **"Expandir tudo"** quando nenhum ramo está aberto (clicar abre todos
+    os cartões com filhos, em qualquer profundidade) e **"Recolher"** quando algum ramo está aberto
+    (clicar fecha a árvore inteira de uma vez, voltando ao estado inicial, só a raiz visível) — nunca
+    os dois rótulos/ações ao mesmo tempo. Uma dica de texto abaixo da árvore muda conforme o estado
+    ("Clique no cartão principal para ver as unidades vinculadas." quando tudo recolhido; "Use os
+    botões + e − para expandir ou recolher as unidades." quando algo está aberto); escondida durante
+    uma busca ativa.
   - **Conectores**: linhas curvas desenhadas num `<svg>` sobreposto (`#organograma-lines`),
     recalculadas a cada expandir/recolher/redimensionar (`ResizeObserver` + evento `resize`), com
     seta na ponta — não é mais o conector de CSS-table (`::before`/`::after`) usado antes e ainda
@@ -518,6 +520,19 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     com muitos níveis.
   - Continua reaproveitando `organogramaItems`/`organogramaChildren()` (dados reais da API, não os
     dados fictícios do modelo de referência).
+- **RN-ORGANOGRAMA-036** `confirmada` (15/12/2026, a pedido do usuário): Reintroduz um botão global
+  de expandir, revogando **só essa parte** de `RN-ORGANOGRAMA-023` (que tinha removido o botão
+  global em 12/12/2026, por a árvore real ter 87 cartões e "expandir tudo" deixar a árvore muito
+  larga) — decisão explícita do usuário de trazê-lo de volta, ciente dessa mesma limitação de
+  largura. Em vez de dois botões (o antigo par "Expandir tudo"/"Recolher tudo", revogado por
+  completo e nunca restaurado literalmente), passa a ser **um único botão alternando rótulo e ação**,
+  no mesmo lugar onde já existia o "Recolher" (`.organograma-search-row`, ao lado do campo de busca):
+  "Expandir tudo" quando nenhum ramo está aberto (abre todos os cartões com filhos, em qualquer
+  profundidade, de uma vez); "Recolher" quando algum ramo está aberto (fecha tudo, volta ao estado
+  inicial). Nunca os dois ao mesmo tempo. Some só quando a árvore não tem nenhum cartão com filhos
+  (nada para expandir/recolher) — mesma condição de visibilidade de antes, só que agora cobre também
+  o estado "tudo fechado" (antes o botão só aparecia com algo já aberto). `assets/js/organograma.js`
+  (`updateOrganogramaCollapseAllButton`), `organograma.html`.
 
 ## T-14 — Página de Resoluções/ Convênios (`resolucoes.html`)
 
@@ -1419,6 +1434,18 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: a pedido do usuário, reintroduzido um botão global de expandir no Organograma
+  público, ao lado do campo de busca (nova `RN-ORGANOGRAMA-036`, revoga **só essa parte** de
+  `RN-ORGANOGRAMA-023`, que tinha removido o botão global em 12/12/2026 por a árvore ter 87 cartões
+  e "expandir tudo" ficar impraticamente largo — parei para confirmar com o usuário antes de
+  implementar, já que contradizia uma regra `confirmada`, e ele manteve a decisão ciente da mesma
+  limitação). Em vez de restaurar o antigo par de botões "Expandir tudo"/"Recolher tudo", virou **um
+  único botão alternando rótulo e ação** no mesmo lugar do "Recolher" que já existia: mostra
+  "Expandir tudo" quando nada está aberto (clicar abre todos os cartões com filhos, em qualquer
+  profundidade) e "Recolher" quando algo está aberto (clicar fecha tudo) — nunca os dois ao mesmo
+  tempo. `updateOrganogramaCollapseAllButton()` ganhou a lógica de alternância; a condição de
+  visibilidade do botão deixou de ser "algo está aberto" e passou a ser "existe algum cartão com
+  filhos na árvore" (cobre também o estado inicial, tudo fechado). `assets/js/organograma.js`.
 - 15/12/2026: a pedido do usuário ("considerando a nova regra de cadastro de acesso rápido,
   podemos excluir o campo de ordem de exibição ao cadastrar um novo acesso rápido" — referência à
   reordenação por arrastar, `RN-ACESSO-002`), removido o campo "Ordem de exibição" do pop-up de

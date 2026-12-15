@@ -2542,3 +2542,40 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `docs/REGRAS-DE-NEGOCI
 - **Security Specialist**: sem achados. Mudança client-side (visibilidade de campo de formulário e
   cálculo do valor padrão), sem novo dado de entrada no servidor — o backend já validava
   `display_order` e continua validando exatamente igual.
+
+## 15/12/2026 — Organograma público: botão global de expandir reintroduzido (alternando com "Recolher")
+
+Usuário pediu um botão para expandir toda a árvore do Organograma de uma vez. Antes de implementar,
+identifiquei que isso contradizia uma regra `confirmada` (`RN-ORGANOGRAMA-023`): o botão global de
+expandir tinha sido removido a pedido do próprio usuário em 12/12/2026, porque a árvore real (87
+cartões) ficava impraticamente larga ao expandir tudo de uma vez. Parei e confirmei antes de mexer —
+o usuário manteve a decisão de trazer o botão de volta, ciente da mesma limitação, e escolheu um
+único botão alternando rótulo/ação (em vez do antigo par "Expandir tudo"/"Recolher tudo").
+
+Implementado em `updateOrganogramaCollapseAllButton()` (`assets/js/organograma.js`): o mesmo botão
+que já existia (`#organograma-collapse-all`, ao lado do campo de busca) passa a mostrar "Expandir
+tudo" quando nenhum ramo está aberto (clicar abre todos os cartões com filhos, em qualquer
+profundidade) e "Recolher" quando algo está aberto (clicar fecha tudo) — nunca os dois rótulos ao
+mesmo tempo. A condição de visibilidade do botão deixou de ser "algo está aberto" e passou a ser
+"existe algum cartão com filhos na árvore" (cobre também o estado inicial). Nova `RN-ORGANOGRAMA-036`
+em `docs/REGRAS-DE-NEGOCIO.md`, que revoga só a parte correspondente de `RN-ORGANOGRAMA-023`.
+
+Arquivos alterados: `assets/js/organograma.js`, `docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/organograma.js` sem erros. Testado via Playwright em
+  `organograma.html` (servidor HTTP local servindo o diretório do projeto, sem necessidade de
+  login — página pública): estado inicial com a árvore recolhida mostra o botão com o texto
+  "Expandir tudo"; clicar nele expandiu os 29 ramos com filhos da árvore principal (confirmado
+  contando `.org-children` dentro de `#organograma-tree-wrap`, excluindo a seção à parte dos Quadros
+  complementares, que tem estado de expandir/recolher independente e não é afetada por este botão,
+  comportamento preexistente); botão passou a mostrar "Recolher"; clicar de novo recolheu tudo e o
+  texto voltou para "Expandir tudo". Sem erros de console em nenhum passo. Script de teste temporário
+  removido ao final, nenhum arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — mudança revoga parcialmente uma regra `confirmada`
+  (`RN-ORGANOGRAMA-023`), mas só depois de confirmação explícita do usuário via pergunta direta
+  (registrada no histórico de `docs/REGRAS-DE-NEGOCIO.md`); escopo da mudança ficou restrito à árvore
+  principal, sem alterar o comportamento independente dos Quadros complementares. `docs/DESIGN-
+  SYSTEM.md` atualizado (o trecho que descrevia a ausência do botão "expandir tudo" ficou
+  desatualizado com a mudança); demais documentos de governança não precisaram de atualização.
+- **Security Specialist**: sem achados. Mudança client-side pura (texto do botão e conjunto de IDs
+  abertos em memória), sem novo endpoint, sem novo dado enviado ao mock-backend.

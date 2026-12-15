@@ -140,10 +140,12 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
   filhos, ganha um botão flutuante `+`/`−` (`.org-toggle`) preso à borda inferior. Todo cartão com
   filhos nasce **recolhido**; clicar no `+`/`−` expande só os filhos diretos, clicar de novo recolhe
   e esquece a expansão de todos os descendentes (reabrir mostra de novo só os filhos diretos). Botão
-  "Recolher" (`.organograma-collapse-all`) **alinhado na mesma linha do campo de busca**
-  (`.organograma-search-row`, `display:flex`), só visível quando há algum ramo aberto — sem botão
-  de "expandir tudo" (removido a pedido do usuário, 12/12/2026: numa árvore de 87 cartões, expandir
-  tudo de uma vez deixava de ser um atalho útil). Desde `RN-ORGANOGRAMA-025` (12/12/2026) a
+  global único (`.organograma-collapse-all`) **alinhado na mesma linha do campo de busca**
+  (`.organograma-search-row`, `display:flex`), alternando rótulo/ação conforme o estado — "Expandir
+  tudo" quando nada está aberto (abre todos os cartões com filhos, em qualquer profundidade),
+  "Recolher" quando algo está aberto (fecha tudo de uma vez) — nunca os dois ao mesmo tempo
+  (`RN-ORGANOGRAMA-036`, 15/12/2026, reintroduz o lado "expandir" removido em 12/12/2026). Só some
+  quando a árvore não tem nenhum cartão com filhos. Desde `RN-ORGANOGRAMA-025` (12/12/2026) a
   pré-visualização do painel usa o mesmo cartão em pílula, só que em tamanho reduzido (`zoom:.72`).
   Quando não há sigla, a linha de descrição some para não repetir o mesmo texto (nome completo
   aparece uma única vez, em destaque).
