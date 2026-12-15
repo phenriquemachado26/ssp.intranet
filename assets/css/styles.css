@@ -169,7 +169,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-membros-local-count{flex:none;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;color:white;background:var(--blue-2);border-radius:999px;font-size:10px;font-weight:700}
 .organograma-membros-detail{padding:24px;background:white;border:1px solid var(--line);border-radius:var(--radius);min-height:320px}
 .organograma-membros-detail .empty-state{padding:60px 20px}
-.organograma-membro-code{color:var(--muted);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.organograma-membros-detail .organograma-list{margin-top:0;padding:0;background:none;border:0}
 @media(max-width:820px){.organograma-membros-layout{grid-template-columns:1fr}.organograma-membros-locais{position:static}}
 #organograma-lines,#organograma-preview-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke-width:2.2}
 .org-branch{position:relative;display:flex;flex-direction:column;align-items:center}

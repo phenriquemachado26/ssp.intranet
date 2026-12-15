@@ -1281,11 +1281,13 @@ Administrador do Site.
     com ícone de lupa à esquerda, borda e `border-radius` padrão — mesma classe do campo de busca da
     lista de cartões do Organograma e da busca pública de Avisos/Organograma), em vez de um `<input
     type="search">` sem estilo próprio. Clicar num cartão da lista o seleciona
-    (`.is-selected`) e exibe, à direita, a lista de membros daquele cartão (Cargo/Função na SSP,
-    Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações) com "+ Novo membro", "Editar" e
-    "Excluir" por linha — essa lista **é** a "breve visualização" pedida pelo usuário (mostra só o
-    Cargo/Função na SSP em destaque, por cartão selecionado; não é uma árvore visual completa,
-    decisão confirmada com o usuário em favor da opção mais simples). Sem cartão selecionado, a área
+    (`.is-selected`) e exibe, à direita, a lista de membros daquele cartão em **árvore recolhível**
+    (Cargo/Função na SSP em destaque, Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações —
+    ver vínculo em cascata entre membros e a árvore recolhível em `RN-ORGANOGRAMA-038`) com "+ Novo
+    membro" no cabeçalho — essa lista **é** a "breve visualização" pedida pelo usuário (mostra o
+    Cargo/Função na SSP em destaque, por cartão selecionado; não é um diagrama visual com conectores
+    como a árvore pública/preview dos cartões, decisão confirmada com o usuário em favor da opção
+    mais simples). Sem cartão selecionado, a área
     de detalhe mostra um estado vazio convidando a escolher um cartão na lista; reabrir a tela sempre
     volta a esse estado vazio (escolha nova a cada entrada, sem seleção perdida de sessão anterior
     "grudando" sem contexto). Só o pop-up de **cadastro/edição de um membro** (formulário curto)
@@ -1322,18 +1324,26 @@ Administrador do Site.
     sua própria árvore de membros, começando do zero.
   - **Seletor "Membro superior"** (campo opcional, seção "Hierarquia" do pop-up de cadastro/edição,
     logo depois de "E-mail corporativo"): mesmo padrão de busca por digitação do "Cartão superior"
-    (`input`+`datalist`, texto `"ID — Cargo/Função na SSP (Nome)"`, mapa texto-exato→id recriado a
-    cada abertura), listando só membros do cartão atualmente selecionado na tela, **excluindo** o
-    próprio membro (edição) e todos os seus descendentes — impede tanto vincular um membro a si
-    mesmo quanto fechar um laço (ex.: A é superior de B, não é possível tornar A subordinado de B).
-    Validado também no backend (`organogramaMembroWouldCycle`, mesmo mecanismo de
-    `organogramaWouldCycle` dos cartões), como defesa em profundidade.
-  - **ID em cascata por cartão**: a lista de membros de um cartão ganha uma coluna "ID" com
-    numeração em cascata (`1`, `1.1`, `1.1.1`, `2`...) calculada a partir de `membro_pai_id`, mesmo
-    princípio do ID em cascata dos cartões (`organogramaCodeMap`) — só que reiniciada em cada cartão.
-    Linhas são ordenadas em profundidade (pai sempre antes dos próprios subordinados) e a célula do
-    cargo recebe um recuo (`padding-left`) proporcional à profundidade, para a hierarquia ficar visível
-    de relance na tabela.
+    (`input`+`datalist`, mapa texto-exato→id recriado a cada abertura), listando só membros do cartão
+    atualmente selecionado na tela, **excluindo** o próprio membro (edição) e todos os seus
+    descendentes — impede tanto vincular um membro a si mesmo quanto fechar um laço (ex.: A é
+    superior de B, não é possível tornar A subordinado de B). Validado também no backend
+    (`organogramaMembroWouldCycle`, mesmo mecanismo de `organogramaWouldCycle` dos cartões), como
+    defesa em profundidade. O texto de cada opção mostra só `"Cargo/Função na SSP — Nome"` — **sem o
+    ID em cascata** (ajuste de 15/12/2026, a pedido do usuário: "nos membros cadastrados, não exibir
+    o id"); o ID continua existindo e sendo usado só internamente, para ordenar a lista de opções e
+    calcular a profundidade de cada membro, nunca aparece em texto visível.
+  - **Lista de membros de um cartão em árvore recolhível, não tabela** (ajuste de 15/12/2026, a
+    pedido do usuário: "exibir os membros vinculados, em forma de cascata, ao clicar expandi[r]"):
+    reaproveita exatamente o mesmo padrão visual e de interação do cadastro de cartões do organograma
+    (`.organograma-group`/`.organograma-node`/`.organograma-row`/`.organograma-toggle`/
+    `.organograma-children`, função `organogramaMembroNodeHtml`) — todo membro que tem outros
+    vinculados a ele **nasce recolhido** (um botão ▸/▾ aparece só quando há vinculados; clicar
+    expande ou recolhe só os filhos diretos daquele membro, escondendo os netos juntos ao recolher,
+    mesmo comportamento já estabelecido para os cartões). Reabrir a tela ou trocar de cartão
+    selecionado sempre reinicia o estado de expandir/recolher (nada fica "lembrado" de uma visita
+    anterior); um membro recém-vinculado nasce **expandido** na mesma sessão (mesma convenção já
+    usada pelos cartões: o que acabou de ser criado fica visível, sem precisar clicar para achar).
   - **Exclusão em cascata entre membros**: excluir um membro que tem outros membros vinculados a ele
     exclui também esses vinculados (e os vinculados deles, recursivamente) — mesmo mecanismo das
     exclusões de cartão. O texto de confirmação passa a informar quantos membros serão excluídos
@@ -1342,9 +1352,12 @@ Administrador do Site.
     todos os seus membros, independentemente da hierarquia entre eles).
   - `assets/js/mock-backend.js` (`membro_pai_id` em `organograma_membros`, `SEED_VERSION` 38,
     `organogramaMembroWouldCycle`, `organogramaMembroDescendantIds`), `painel.html` (campo
-    `organograma-membro-pai`), `assets/js/painel.js` (`organogramaMembroCodeMap`,
-    `organogramaMembroChildren`, `organogramaMembroDescendantIds`, `organogramaMembroRowsOrdered`),
-    `assets/css/styles.css` (`.organograma-membro-code`).
+    `organograma-membro-pai`, `#organograma-membros-table` deixou de ser uma `<table>`),
+    `assets/js/painel.js` (`organogramaMembroCodeMap`, `organogramaMembroChildren`,
+    `organogramaMembroDescendantIds`, `organogramaMembroNodeHtml`,
+    `organogramaMembrosEnsureCollapsedInit`), `assets/css/styles.css` (reaproveita `.organograma-
+    list`/`.organograma-group`/`.organograma-node`/`.organograma-row`/`.organograma-toggle`/
+    `.organograma-children` já existentes, sem CSS novo).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1524,6 +1537,22 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: dois ajustes de usabilidade pedidos pelo usuário logo após a entrega do vínculo em
+  cascata entre membros ("nos membros cadastrados, não exibir o id" + "exibir os membros vinculados,
+  em forma de cascata, aoi clicar expandi[r]"), ajustam `RN-ORGANOGRAMA-038`: (1) o seletor "Membro
+  superior" deixa de mostrar o ID em cascata no texto de cada opção (mostra só `"Cargo/Função na SSP
+  — Nome"`; o ID continua existindo só para ordenar internamente); (2) a lista de membros de um
+  cartão deixa de ser uma tabela plana com coluna de ID e recuo fixo, e passa a ser uma **árvore
+  recolhível de verdade** — mesmo padrão visual e de interação já usado pelo cadastro de cartões do
+  organograma (`.organograma-group`/`.organograma-node`/`.organograma-toggle`/
+  `.organograma-children`): todo membro com vinculados nasce recolhido, um botão ▸/▾ expande ou
+  recolhe só os filhos diretos. `#organograma-membros-table` deixou de ser uma `<table>` e passou a
+  ser um contêiner da árvore. Testado via Playwright: texto da opção do seletor sem número inicial;
+  texto da árvore sem nenhum ID em cascata visível; vincular um membro a outro o torna visível de
+  imediato (convenção de "recém-criado nasce expandido", igual aos cartões); clicar no botão ▸/▾
+  alterna corretamente entre mostrar e esconder o vinculado; sair da tela e reabrir o mesmo cartão
+  reinicia o estado para recolhido. Zero erros de console. `painel.html`, `assets/js/painel.js`,
+  `assets/css/styles.css`.
 - 15/12/2026: a pedido do usuário ("ao cadastrar um membro, deve possibilitar vinvular ele (cascata)
   a outro membro (usando o padrão do organograma"), membros do organograma passam a poder ser
   vinculados em cascata a **outro membro** (nova `RN-ORGANOGRAMA-038`), no mesmo padrão já usado

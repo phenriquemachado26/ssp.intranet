@@ -2815,3 +2815,54 @@ Arquivos alterados: `assets/js/mock-backend.js`, `painel.html`, `assets/js/paine
   confirmada via chamadas diretas à API no teste acima). Exclusão em cascata usa o mesmo padrão
   `Set`+pilha já auditado para cartões, sem risco de recursão infinita (ciclos já são impedidos na
   escrita). Sem achados.
+
+## 15/12/2026 — Membros do Organograma: sem ID visível + lista em árvore recolhível de verdade
+
+Dois ajustes de usabilidade pedidos pelo usuário logo depois da entrega do vínculo em cascata entre
+membros: (1) "nos membros cadastrados, não exibir o id"; (2) "exibir os membros vinculados, em forma
+de cascata, aoi clicar expandi[r]".
+
+Para o item 1, o texto de cada opção do seletor "Membro superior" deixou de incluir o ID em cascata
+(`"ID — Cargo (Nome)"`) e passou a mostrar só `"Cargo — Nome"` (`organogramaMembroOptionText`
+simplificado). O ID continua calculado via `organogramaMembroCodeMap` só para ordenar internamente as
+opções — nunca mais aparece em texto visível em lugar nenhum da tela de Membros.
+
+Para o item 2, a lista de membros de um cartão deixou de ser uma tabela plana com coluna de ID e
+recuo fixo (`padding-left` por linha) e passou a ser uma **árvore recolhível de verdade**,
+reaproveitando ponto a ponto o mesmo padrão já usado e já auditado no cadastro de cartões do
+organograma: `.organograma-group`/`.organograma-node`/`.organograma-row`/`.organograma-toggle`/
+`.organograma-children`, com uma função geradora recursiva análoga a `organogramaNodeHtml`
+(`organogramaMembroNodeHtml`). Todo membro que tem outros vinculados a ele nasce recolhido; um botão
+▸/▾ aparece só quando há vinculados; clicar expande ou recolhe só os filhos diretos daquele membro. O
+container `#organograma-membros-table` deixou de ser uma `<table>` e virou um `<div>` simples — não
+foi criado CSS novo, tudo reaproveitado do que já existia para os cartões.
+
+Ajusta `RN-ORGANOGRAMA-038` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova) e
+`docs/DESIGN-SYSTEM.md` (os dois padrões ligados a "Membros do Organograma" foram reescritos para
+descrever o comportamento atual, substituindo a descrição da versão em tabela).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` sem erros. Testado via Playwright, login
+  como Master: texto da opção do seletor "Membro superior" sem número inicial (confirmado sem padrão
+  `/^\d/`); texto completo da árvore de membros sem nenhum ID em cascata visível (`1.1` não aparece
+  em lugar nenhum); vincular um segundo membro ao primeiro o deixa visível de imediato (convenção de
+  "recém-criado nasce expandido", igual aos cartões); clicar no botão ▸/▾ esconde o vinculado;
+  clicar de novo mostra de volta; voltar para Organograma, reabrir "Membros do Organograma" e
+  reselecionar o mesmo cartão confirma que o vinculado volta a nascer recolhido (estado reiniciado a
+  cada nova seleção, não "lembra" da visita anterior). Zero erros de console em todos os passos.
+  Script de teste temporário removido ao final, nenhum arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — a árvore recolhível reaproveita 100% das classes CSS e da convenção
+  de comportamento já auditadas no cadastro de cartões (nenhum componente novo foi inventado),
+  reduzindo risco de inconsistência visual ou de interação entre as duas telas; a remoção do ID
+  visível não afeta a ordenação nem a profundidade calculada internamente, só a apresentação; nenhuma
+  regra `confirmada` foi contrariada — ajuste refina a apresentação de `RN-ORGANOGRAMA-038` sem
+  alterar campos, permissões, validações ou o comportamento de exclusão em cascata.
+  `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança
+  sem gatilho (ver tabela de sincronização na resposta final).
+- **Security Specialist**: mudança de apresentação e de interação client-side (texto exibido, troca
+  de `<table>` por `<div>`, toggle de expandir/recolher); nenhum endpoint, payload, permissão ou
+  validação de servidor foi alterado — as validações de ciclo e de escopo por cartão
+  (`organogramaMembroWouldCycle`, checagem de `organograma_item_id`) continuam exatamente como
+  estavam, auditadas na entrega anterior. Sem achados.

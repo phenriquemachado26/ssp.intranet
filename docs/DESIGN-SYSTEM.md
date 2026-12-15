@@ -325,13 +325,28 @@ correspondente, não ao final da lista.
   Organograma", `RN-ORGANOGRAMA-038`): quando os registros de uma lista também podem se referenciar
   entre si (não só ao item-pai), reaproveitar exatamente o mesmo padrão de "Cartão superior" num
   segundo campo, dentro de uma seção `<p class="dialog-section-label">Hierarquia</p>` própria no
-  formulário — `input`+`datalist`, texto `"ID — identificador (detalhe)"`, mapa texto-exato→id
-  recriado a cada abertura do pop-up, **excluindo** o próprio registro (ao editar) e todos os seus
-  descendentes da lista de opções (impede laço já na interface, antes mesmo da validação do
-  servidor). A tabela que lista esses registros ganha uma coluna de ID em cascata e a célula do
-  identificador recebe `padding-left` proporcional à profundidade (`depth*18px`) — forma mais simples
-  de sugerir hierarquia numa tabela plana, sem precisar de um componente de árvore completo (setas,
-  recolher/expandir) para uma lista tipicamente curta.
+  formulário — `input`+`datalist`, mapa texto-exato→id recriado a cada abertura do pop-up,
+  **excluindo** o próprio registro (ao editar) e todos os seus descendentes da lista de opções
+  (impede laço já na interface, antes mesmo da validação do servidor). O texto de cada opção mostra
+  só o identificador visível do registro (ex.: `"Cargo — Nome"`) — **nunca um ID interno em cascata**
+  (ajuste de 15/12/2026, a pedido do usuário: "não exibir o id"); o ID continua existindo só para
+  ordenar as opções e calcular profundidade, nunca aparece em texto visível.
+- Lista de registros com hierarquia própria, em **árvore recolhível de verdade** (Organograma,
+  "Membros do Organograma", `RN-ORGANOGRAMA-038`, ajustado 15/12/2026 a pedido do usuário — "exibir
+  os membros vinculados, em forma de cascata, ao clicar expandir"): quando a lista de um sub-cadastro
+  tem a hierarquia acima, **não** simular profundidade com indentação numa tabela plana sempre
+  expandida — reaproveitar o mesmo padrão já usado pelo cadastro de cartões do organograma
+  (`.organograma-list`/`.organograma-group`/`.organograma-node`/`.organograma-row`/
+  `.organograma-toggle`/`.organograma-toggle-spacer`/`.organograma-children`, função geradora
+  análoga a `organogramaNodeHtml`): todo registro que tem outros vinculados a ele nasce **recolhido**,
+  um botão ▸/▾ aparece só quando há vinculados, clicar expande ou recolhe **só os filhos diretos**
+  daquele registro (recolher esconde os netos junto, sem "lembrar" quais deles estavam abertos). O
+  estado de expandir/recolher reinicia sempre que a lista muda de contexto (aqui: ao trocar de item-
+  pai selecionado, ou reabrir a tela do zero) — nunca persiste entre contextos diferentes. Um registro
+  **recém-vinculado como pai** nasce expandido na mesma sessão (mesma convenção dos cartões: o que o
+  usuário acabou de criar fica visível sem precisar clicar). Não cria CSS novo — reaproveita por
+  completo o já existente para o cadastro de cartões, inclusive quando o container deixa de ser uma
+  `<table>` e passa a ser um `<div>` simples.
 
 - Para texto explicativo que não precisa ficar sempre visível (ex.: subtítulo de uma página),
   prefira um ícone de informação (círculo com "i", `stroke:currentColor;fill:none`) ao lado do
