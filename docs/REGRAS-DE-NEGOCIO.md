@@ -1425,6 +1425,16 @@ Administrador do Site.
     `.org-node:hover`/`.org-node:focus-within` ganham `z-index:20` (acima da busca flutuante,
     `.organograma-search-row`, `z-index:15`), para o cartão ativo e seu balão sempre vencerem
     qualquer outro conteúdo da página em caso de proximidade futura, por segurança.
+  - **Mesmo problema nos quadros complementares** (reportado separadamente pelo usuário — "os
+    cartões autarquia, fundos e grupos, estao aparecendo atras do cartão"): os cartões-raiz de
+    "Autarquia", "Fundos" e "Grupos" (`.organograma-quadro-tree`, cada um dentro do próprio grid
+    `.organograma-quadros`) tinham só `16px` de `padding-top`, e o contêiner usa `overflow-x:auto`
+    (que por especificação força `overflow-y` também a `auto`, em vez de `visible`) — o balão, ao
+    extrapolar esse padding por cima, era **recortado** pela própria área de rolagem do contêiner,
+    em vez de só perder a disputa de `z-index` (diferente do caso do cartão-raiz da árvore
+    principal, que era sobreposição, não corte). Corrigido aumentando `padding-top` de
+    `.organograma-quadro-tree` para `58px` (folga de ~11px testada, mesmo princípio da correção
+    acima).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1649,7 +1659,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   cartões do mesmo lado continua ~104px, pares da mesma posição confirmados na mesma altura
   (`grid-row`), conectores SVG desenhando sem erros nas duas superfícies, fallback de tela estreita
   intacto. Captura de tela confirma visualmente uma única linha vertical central, com setas para os
-  dois lados em cada par. Zero erros de console.
+  dois lados em cada par. Zero erros de console. Correção adicional no mesmo dia: o usuário reportou
+  que os cartões "Autarquia", "Fundos" e "Grupos" (quadros complementares) tinham o mesmo problema de
+  tooltip, só que **recortado** (corte pela área de rolagem do contêiner), não sobreposto por outro
+  elemento — causa raiz diferente da correção anterior, mesma categoria de sintoma. Corrigido
+  aumentando o `padding-top` de `.organograma-quadro-tree` de `16px` para `58px`. Verificado via
+  Playwright nos três cartões: balão de cada um (`Autarquia`/`Fundos`/`Grupos`) com ~11px de folga
+  acima do contêiner e `visibility:visible` ao posicionar o mouse; conectores SVG de cada quadro
+  seguem desenhando sem erros. Zero erros de console.
 - 15/12/2026: dois ajustes de usabilidade pedidos pelo usuário logo após a entrega do vínculo em
   cascata entre membros ("nos membros cadastrados, não exibir o id" + "exibir os membros vinculados,
   em forma de cascata, aoi clicar expandi[r]"), ajustam `RN-ORGANOGRAMA-038`: (1) o seletor "Membro

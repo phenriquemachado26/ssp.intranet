@@ -2982,3 +2982,31 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `docs/REG
   `docs/DESIGN-SYSTEM.md`, que descreve o componente, não o algoritmo interno do SVG).
 - **Security Specialist**: mudança puramente visual/client-side (desenho de linhas SVG); nenhum
   dado, endpoint, permissão ou autenticação envolvido. Sem achados.
+
+## 15/12/2026 — Corrige tooltip recortado nos cartões Autarquia/Fundos/Grupos
+
+Usuário reportou: "os cartões autarquia, fundos e grupos, estao aparecendo atras do cartão" —
+mesma categoria de sintoma já corrigida para o cartão-raiz da árvore principal (tooltip sem espaço
+vertical suficiente), mas causa raiz diferente: o contêiner de cada quadro complementar
+(`.organograma-quadro-tree`) usa `overflow-x:auto`, que por especificação do CSS força
+`overflow-y` também para `auto` — o balão, com só `16px` de `padding-top` disponível, era
+**recortado** pela área de rolagem do próprio contêiner (não apenas perdia a disputa de `z-index`,
+como no caso do cartão-raiz). Corrigido aumentando `padding-top` de `.organograma-quadro-tree` para
+`58px`.
+
+Ajusta `RN-ORGANOGRAMA-040` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova).
+
+Arquivos alterados: `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): testado via Playwright nos três cartões ("Autarquia", "Fundos", "Grupos"):
+  folga entre o topo do contêiner e o topo do balão subiu de ~-31px (recortado, fora da área visível)
+  para ~11px (balão totalmente visível); `visibility:visible` confirmado ao posicionar o mouse sobre
+  cada um; conectores SVG de cada quadro seguem desenhando sem erros. Captura de tela confirma
+  visualmente o balão "Autarquia" totalmente legível, sem corte. Zero erros de console. Script e
+  capturas de tela temporários removidos ao final.
+- **Validator**: autovalidação — mudança de uma linha de CSS (`padding-top`), mesmo princípio já
+  aplicado e auditado na correção anterior do cartão-raiz; não altera nenhum outro comportamento dos
+  quadros complementares (drag-and-drop admin, cadastro, categorias). `docs/REGRAS-DE-NEGOCIO.md`
+  atualizado; demais documentos sem gatilho.
+- **Security Specialist**: mudança puramente visual/CSS (espaçamento de um contêiner); nenhum dado,
+  endpoint, permissão ou autenticação envolvido. Sem achados.

@@ -212,7 +212,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 }
 .organograma-quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1100px;margin:36px auto 0;padding:0 24px}
 .organograma-quadro{min-width:0;padding:10px 4px;background:white;border:1px solid var(--line);border-radius:12px}
-.organograma-quadro-tree{position:relative;overflow-x:auto;padding:16px 4px 36px}
+.organograma-quadro-tree{position:relative;overflow-x:auto;padding:58px 4px 36px}
 .organograma-quadro-tree .org-tree-canvas{min-width:100%;justify-content:center}
 .organograma-quadro-tree .org-children{flex-direction:column;gap:20px;padding:40px 0 0 30px}
 .organograma-quadro-tree .org-children>.org-branch{align-items:flex-start;padding:0}
