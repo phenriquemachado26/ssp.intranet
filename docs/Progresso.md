@@ -3093,3 +3093,32 @@ Arquivos alterados: `assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`.
   sensível adicional (sem CPF, sem senha, sem e-mail/telefone pessoal — campos de contato deixados
   vazios no seed); mesmo padrão de exposição já aceito para os demais dados de demonstração do
   protótipo. Sem achados.
+
+## 15/12/2026 — Ramal e e-mail fictícios para os membros do CGI
+
+A pedido do usuário ("crie um ramal e um email fictício"), os 5 membros de demonstração do cartão
+CGI (entrega anterior, mesma data) ganharam ramal (`4521`–`4525`, sequencial) e e-mail fictício no
+mesmo padrão `nome.sobrenome@ssp.gov.br` já usado pelas contas de demonstração (`DEMO_ACCOUNTS`).
+`DEMO_ORGANOGRAMA_MEMBROS_SEED` ganhou os campos `ramal`/`email` por item; `buildDemoOrganogramaMembros`
+passou a usá-los em vez de string vazia fixa. `SEED_VERSION` 39→40: upgrade em `reconcileSeed` casa
+os registros já existentes por **nome** (não por id) e só preenche quando o campo ainda está vazio,
+para nunca sobrescrever um contato real que o visitante já tenha editado manualmente.
+
+Ajusta `RN-ORGANOGRAMA-042` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova).
+
+Arquivos alterados: `assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/mock-backend.js`. Testado via
+  Playwright (login Master, "Membros do Organograma" → busca "CGI", expandir todos os níveis): os 5
+  cartões mostram o ícone de e-mail e o de ramal corretos (`paulo.ricca@ssp.gov.br`/`4521`,
+  `marcelo.tamashiro@ssp.gov.br`/`4522`, `mara.pires@ssp.gov.br`/`4523`,
+  `marcelo.azevedo@ssp.gov.br`/`4524`, `paulo.machado@ssp.gov.br`/`4525`); dado bruto conferido via
+  `organogramaMembros` no navegador batendo exatamente com o seed. Zero erros de console. Script
+  temporário removido ao final (`git status --short` confirmado limpo).
+- **Validator**: autovalidação — mudança aditiva e idempotente (preenche só campo vazio, mesmo
+  padrão já usado por outros upgrades deste arquivo), casada por nome para não depender de ordem de
+  inserção; `SEED_VERSION` incrementado corretamente (39→40). `docs/REGRAS-DE-NEGOCIO.md` atualizado
+  e conferido contra o diff.
+- **Security Specialist**: e-mail/ramal são fictícios, mesmo domínio (`@ssp.gov.br`) e mesmo padrão
+  de exposição já aceitos para as demais contas de demonstração do protótipo; nenhum dado real de
+  contato de pessoa física foi incluído. Sem achados.

@@ -633,13 +633,15 @@
   // Cargo/Função na SSP; `cargoExterno` é a patente/função na Polícia Militar ou Polícia Científica,
   // registrada no campo "Cargo/Função (em outra instituição)". `parentKey` monta o vínculo em
   // cascata (`membro_pai_id`) resolvido por `buildDemoOrganogramaMembros`, igual a `idByKey` em
-  // `buildDemoOrganogramaItems`.
+  // `buildDemoOrganogramaItems`. `ramal`/`email` são fictícios (a pedido do usuário, 15/12/2026 —
+  // "crie um ramal e um email fictício"), e-mail no mesmo padrão `nome.sobrenome@ssp.gov.br` já
+  // usado pelas demais contas de demonstração (`DEMO_ACCOUNTS`).
   const DEMO_ORGANOGRAMA_MEMBROS_SEED = [
-    { key: 'paulo_ricca', organogramaKey: 'coordenadoria_de_gestao8', parentKey: null, nome: 'Paulo Fernando Silva Ricca', cargoSsp: 'Coordenador', cargoExterno: 'Cel PM' },
-    { key: 'marcelo_tamashiro', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Marcelo Tamashiro', cargoSsp: 'Assessor Militar', cargoExterno: 'Major PM' },
-    { key: 'mara_pires', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Mara Pires', cargoSsp: 'Assessora', cargoExterno: 'Perito Criminal' },
-    { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: 'Tenente PM' },
-    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: 'Sargento PM' },
+    { key: 'paulo_ricca', organogramaKey: 'coordenadoria_de_gestao8', parentKey: null, nome: 'Paulo Fernando Silva Ricca', cargoSsp: 'Coordenador', cargoExterno: 'Cel PM', ramal: '4521', email: 'paulo.ricca@ssp.gov.br' },
+    { key: 'marcelo_tamashiro', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Marcelo Tamashiro', cargoSsp: 'Assessor Militar', cargoExterno: 'Major PM', ramal: '4522', email: 'marcelo.tamashiro@ssp.gov.br' },
+    { key: 'mara_pires', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Mara Pires', cargoSsp: 'Assessora', cargoExterno: 'Perito Criminal', ramal: '4523', email: 'mara.pires@ssp.gov.br' },
+    { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: 'Tenente PM', ramal: '4524', email: 'marcelo.azevedo@ssp.gov.br' },
+    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: 'Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
   ];
 
   // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
@@ -777,7 +779,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 39;
+  const SEED_VERSION = 40;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1236,6 +1238,18 @@
     // `organograma_quadros` acima; não roda de novo em banco que já tenha qualquer membro
     // (inclusive cadastrado manualmente pelo visitante), para nunca duplicar nem apagar edição.
     if (!db.organograma_membros.length) db.organograma_membros = buildDemoOrganogramaMembros();
+    // Upgrade: os 5 membros de demonstração do cartão CGI, cadastrados antes de ramal/e-mail
+    // fictícios existirem (RN-ORGANOGRAMA-041, `SEED_VERSION` 39→40), ganham os mesmos dados
+    // fictícios do seed atual — casado por nome (não por id, para não depender da ordem de
+    // inserção) e só quando o campo ainda está vazio, para nunca sobrescrever um contato real que o
+    // visitante já tenha preenchido manualmente.
+    const membroSeedByNome = new Map(DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node) => [node.nome, node]));
+    db.organograma_membros.forEach((m) => {
+      const seedNode = membroSeedByNome.get(m.nome);
+      if (!seedNode) return;
+      if (!m.ramal) m.ramal = seedNode.ramal || '';
+      if (!m.email) m.email = seedNode.email || '';
+    });
     db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     // Upgrade: membros cadastrados antes de existir o vínculo em cascata entre membros
     // (RN-ORGANOGRAMA-038, `SEED_VERSION` 37→38) ganham `membro_pai_id: null` — continuam no topo da
@@ -1306,7 +1320,7 @@
       id: index + 1, organograma_item_id: itemIdByKey.get(node.organogramaKey),
       membro_pai_id: node.parentKey ? membroIdByKey.get(node.parentKey) : null,
       nome: node.nome, cargo_ssp: node.cargoSsp, cargo_externo: node.cargoExterno || '',
-      ramal: '', email: '', created_at: nowStamp(),
+      ramal: node.ramal || '', email: node.email || '', created_at: nowStamp(),
     }));
   }
 

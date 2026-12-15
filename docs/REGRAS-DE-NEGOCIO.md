@@ -1470,6 +1470,13 @@ Administrador do Site.
   (`SEED_VERSION` 38→39), aplicado tanto a bancos novos quanto a bancos já existentes (upgrade em
   `reconcileSeed`, só quando `organograma_membros` ainda está vazio — nunca sobrescreve membros já
   cadastrados manualmente pelo visitante).
+  - **Ramal e e-mail fictícios** (ajuste no mesmo dia, a pedido do usuário — "crie um ramal e um
+    email fictício"): os 5 membros acima ganharam ramal (`4521`–`4525`, sequencial por ordem de
+    cadastro) e e-mail fictício no mesmo padrão `nome.sobrenome@ssp.gov.br` já usado pelas contas de
+    demonstração (`DEMO_ACCOUNTS`) — ex.: `paulo.ricca@ssp.gov.br`. `SEED_VERSION` 39→40; upgrade em
+    `reconcileSeed` casa por **nome** (não por id, independente da ordem de inserção) e só preenche
+    quando o campo ainda está vazio, para não sobrescrever um contato real que o visitante já tenha
+    preenchido manualmente num membro já existente.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1649,6 +1656,9 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: adicionados ramal e e-mail fictícios aos 5 membros do cartão CGI (ajuste de
+  `RN-ORGANOGRAMA-042`, não regra nova), a pedido do usuário. `SEED_VERSION` 39→40; upgrade casa por
+  nome e só preenche campo vazio, preservando qualquer contato real já editado manualmente.
 - 15/12/2026: cadastrados os primeiros membros reais do diretório de pessoas do Organograma
   (`RN-ORGANOGRAMA-042`), a pedido do usuário, vinculados ao cartão "CGI — Coordenadoria de Gestão
   da Informação", com hierarquia em cascata de dois níveis (Paulo Fernando Silva Ricca no topo;
