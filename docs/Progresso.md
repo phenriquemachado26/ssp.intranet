@@ -2948,3 +2948,37 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/css/styles.css`,
 - **Security Specialist**: mudança puramente visual/client-side (espaçamento CSS, `z-index`, troca
   de `title` por tooltip próprio em mais dois tipos de cartão); nenhum dado novo exposto — mesmo
   texto que o `title` já mostrava antes. Sem achados.
+
+## 15/12/2026 — Organograma: tronco único (não mais dois trilhos) para os cartões laterais
+
+Usuário viu em tela o resultado da reestruturação em "duas colunas independentes" (entrega
+anterior, `RN-ORGANOGRAMA-039`) e apontou que o desenho de **dois trilhos paralelos** parecia "3
+linhas" em vez de um tronco só — pediu "todos devem estar ligados a mesma linha e não 3 linhas",
+mantendo a mesma divisão de cartões por lado (6 de um lado e 5 do outro, no exemplo de 11 cartões
+usado pelo usuário). Reescrito só o desenhador de conectores SVG (`drawOrganogramaLines`/
+`organogramaPreviewDrawLines`): em vez de dois trilhos independentes, o tronco agora é único e se
+bifurca para os dois lados ao mesmo tempo a cada par de cartões (esquerda e direita da mesma
+posição, que já caem na mesma `grid-row` desde a entrega anterior). A divisão de cartões por lado e
+o espaçamento reduzido entre cartões do mesmo lado — o ajuste original de `RN-ORGANOGRAMA-039` —
+não mudaram; só a forma de desenhar a linha.
+
+Ajusta `RN-ORGANOGRAMA-039` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros nos dois arquivos. Testado via Playwright na
+  página pública: distribuição 6 esquerda/5 direita preservada; espaçamento entre cartões do mesmo
+  lado continua ~104px (sem regressão do ajuste anterior); pares da mesma posição confirmados à
+  mesma altura; conectores SVG desenhando sem erros; fallback de tela estreita (coluna única)
+  intacto. Testado via Playwright no painel (login Master): conectores da pré-visualização também
+  sem erros. Captura de tela em tela cheia confirma visualmente: uma única linha vertical central,
+  com setas para os dois lados em cada par — sem nenhuma linha paralela. Zero erros de console em
+  ambos os testes. Scripts e captura de tela temporários removidos ao final.
+- **Validator**: autovalidação — a correção é só no desenhador de conectores (função isolada),
+  reaproveitando a mesma estrutura de dados já criada na entrega anterior (pares por `grid-row`);
+  não altera a divisão de cartões por lado, o espaçamento ou qualquer outro comportamento já
+  `confirmado`. `docs/REGRAS-DE-NEGOCIO.md` atualizado (ajuste de `RN-ORGANOGRAMA-039`, não regra
+  nova); demais documentos sem gatilho (mudança já coberta pela entrada anterior em
+  `docs/DESIGN-SYSTEM.md`, que descreve o componente, não o algoritmo interno do SVG).
+- **Security Specialist**: mudança puramente visual/client-side (desenho de linhas SVG); nenhum
+  dado, endpoint, permissão ou autenticação envolvido. Sem achados.

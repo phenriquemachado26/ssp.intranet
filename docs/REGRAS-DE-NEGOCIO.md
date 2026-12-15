@@ -1377,14 +1377,20 @@ Administrador do Site.
     pelo `row-gap` (antes, pela soma da altura do cartão do lado oposto mais dois `gap`s). A ordem de
     exibição (esquerda/direita alternado) continua a mesma de `RN-ORGANOGRAMA-019`; só a posição
     vertical final deixou de ser compartilhada entre os lados.
-  - **Tronco bifurcado em dois trilhos independentes**: o desenhador de conectores em SVG
-    (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) não podia mais usar um único tronco
-    zigue-zague (que exige ordem de Y crescente no DOM, premissa que deixou de valer com os lados
-    empilhando de forma independente). Passa a desenhar: um traço horizontal curto bifurcando o
-    tronco do cartão-pai em dois, um ramo reto por lado (alinhado à borda do cartão mais próxima do
-    centro), com uma curva + seta por cartão lateral daquele lado; ao final dos dois lados, o tronco
-    central fecha até a posição mais baixa entre os dois antes de prosseguir para a fileira seguinte
-    (`.org-children-row` ou coluna empilhada).
+  - **Tronco único, bifurcando para os dois lados a cada linha** (ajuste no mesmo dia, a pedido do
+    usuário, depois de ver o resultado da primeira versão — "todos devem estar ligados a mesma
+    linha e não 3 linhas"; a primeira versão desenhava dois trilhos paralelos lado a lado, o que
+    visualmente parecia "3 linhas" em vez de um tronco só): o desenhador de conectores em SVG
+    (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) percorre os cartões laterais em pares
+    (esquerda, direita) — como a ordem no DOM alterna `side-left`/`side-right` e cada par de mesma
+    posição cai na mesma `grid-row` (ver item anterior), o par sempre está à mesma altura. A cada
+    par, o tronco desce reto pelo mesmo eixo `x` do cartão-pai e se bifurca **ao mesmo tempo** para
+    os dois lados (curva + seta para a esquerda e curva + seta para a direita, a partir do mesmo
+    ponto), depois volta a descer reto até o próximo par. O último par pode ter só o lado esquerdo
+    (cartão sem par, quando o total de laterais é ímpar). Nunca há mais de uma linha vertical
+    visível ao mesmo tempo — resultado visual equivalente ao tronco único de antes de
+    `RN-ORGANOGRAMA-027`, só que agora bifurcando os dois lados por linha em vez de alternar um
+    lado por linha.
   - Em telas estreitas (`max-width:720px`), a página pública mantém a degradação de
     `RN-ORGANOGRAMA-027` — a lista lateral some do modo grid (`display:block`) e os cartões empilham
     em coluna única, na ordem original de exibição.
@@ -1630,7 +1636,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   `.org-node-tooltip`. Também removido um `title` nativo residual que sobrava na descrição truncada
   dentro do cartão (`.org-desc`/`.org-lei`), redundante com o tooltip do cartão inteiro. Verificado
   via Playwright: nenhum `.org-node` ou `.org-desc` da página pública mantém atributo `title`; cartão
-  "Autarquia" mostra o balão com o texto esperado. Zero erros de console.
+  "Autarquia" mostra o balão com o texto esperado. Zero erros de console. Correção adicional no
+  mesmo dia, depois que o usuário viu o resultado em tela: a primeira versão de `RN-ORGANOGRAMA-039`
+  desenhava **dois trilhos paralelos** (um por lado), o que visualmente parecia "3 linhas" em vez de
+  um tronco único — o usuário pediu "todos devem estar ligados a mesma linha e não 3 linhas", com a
+  mesma distribuição de cartões por lado (6 de um lado e 5 do outro, no exemplo de 11 cartões).
+  Reescrito o desenhador de conectores para um **tronco único que se bifurca para os dois lados a
+  cada par** (esquerda e direita da mesma posição, que já caem na mesma `grid-row`), em vez de dois
+  trilhos independentes — a divisão de cartões por lado e o espaçamento reduzido entre cartões do
+  mesmo lado (ajuste original desta regra) não mudaram, só a forma de desenhar o conector. Aplicado
+  às duas superfícies. Verificado via Playwright: distribuição 6/5 preservada, espaçamento entre
+  cartões do mesmo lado continua ~104px, pares da mesma posição confirmados na mesma altura
+  (`grid-row`), conectores SVG desenhando sem erros nas duas superfícies, fallback de tela estreita
+  intacto. Captura de tela confirma visualmente uma única linha vertical central, com setas para os
+  dois lados em cada par. Zero erros de console.
 - 15/12/2026: dois ajustes de usabilidade pedidos pelo usuário logo após a entrega do vínculo em
   cascata entre membros ("nos membros cadastrados, não exibir o id" + "exibir os membros vinculados,
   em forma de cascata, aoi clicar expandi[r]"), ajustam `RN-ORGANOGRAMA-038`: (1) o seletor "Membro

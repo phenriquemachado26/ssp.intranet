@@ -99,47 +99,44 @@ function drawOrganogramaLines(wrap){
     const lateralWrap=group.querySelector(':scope>.org-lateral-public');
     const afterLateral=!!lateralWrap;
     if(lateralWrap){
-      // RN-ORGANOGRAMA-039: cada lado (esquerdo/direito) empilha de forma independente (CSS grid,
-      // `grid-row` próprio por lado, via style inline no HTML), então um único tronco zigue-zague
-      // não serve mais — a ordem no DOM deixou de refletir a ordem visual (Y) combinada dos dois
-      // lados. O tronco central se bifurca logo abaixo do cartão-pai em dois trilhos independentes,
-      // um por lado, cada um descendo reto ao longo da própria coluna e curvando até cada cartão.
+      // RN-ORGANOGRAMA-039: cada par esquerda/direita (mesma posição `grid-row`, via contador
+      // próprio de cada lado no HTML) compartilha uma única linha do tronco central — o tronco
+      // nunca se divide em dois trilhos paralelos; a cada linha, ele se bifurca para os dois lados
+      // ao mesmo tempo (seta para a esquerda e para a direita a partir do mesmo ponto), depois
+      // continua reto até a próxima linha. A ordem no DOM alterna esquerda/direita em pares
+      // (`side-left` sempre antes do `side-right` da mesma linha); o último par pode ter só o lado
+      // esquerdo, quando o total de cartões laterais é ímpar.
       const startY=y;
       const rows=Array.from(lateralWrap.children);
-      const drawSide=isLeft=>{
-        const sideRows=rows.filter(rowEl=>rowEl.classList.contains(isLeft?'side-left':'side-right'));
-        if(!sideRows.length) return null;
-        const firstNode=sideRows[0].querySelector(':scope>.org-branch>.org-node');
-        if(!firstNode) return null;
-        const firstBox=firstNode.getBoundingClientRect();
-        const railX=isLeft?firstBox.right-origin.left+16:firstBox.left-origin.left-16;
-        line(`M${x} ${startY} H${railX}`);
-        let cursorY=startY,bottom=null;
-        sideRows.forEach(rowEl=>{
-          const targetNode=rowEl.querySelector(':scope>.org-branch>.org-node');
-          if(!targetNode) return;
-          const box=targetNode.getBoundingClientRect();
-          const cy=box.top-origin.top+box.height/2;
-          const tip=isLeft?box.right-origin.left+16:box.left-origin.left-16;
-          line(`M${railX} ${cursorY} V${cy-10}`);
-          if(isLeft) line(`M${railX} ${cy-10} q0 10 -10 10 H${tip+5}`);
-          else line(`M${railX} ${cy-10} q0 10 10 10 H${tip-5}`);
-          arrow(tip,cy,isLeft?90:-90);
-          cursorY=cy-10;
-          bottom=box.bottom-origin.top+10;
-        });
-        return bottom;
-      };
-      const leftBottom=drawSide(true);
-      const rightBottom=drawSide(false);
-      const bottoms=[leftBottom,rightBottom].filter(b=>b!=null);
-      if(bottoms.length){
-        // Fecha o tronco central até depois do mais alto dos dois lados, pela coluna do meio (o
-        // mesmo eixo `x` do cartão-pai, que corresponde à coluna de espaçamento entre os lados) —
-        // sem isto, a seção seguinte (fileira em árvore ou coluna empilhada) recomeçaria sem
-        // nenhum traço ligando as duas, criando um vão visível.
-        const lastBottom=Math.max(...bottoms);
-        line(`M${x} ${startY} V${lastBottom}`);
+      let cursorY=startY,lastBottom=null;
+      for(let idx=0;idx<rows.length;idx+=2){
+        const leftNode=rows[idx].querySelector(':scope>.org-branch>.org-node');
+        const rightNode=rows[idx+1]?.querySelector(':scope>.org-branch>.org-node');
+        const leftBox=leftNode?leftNode.getBoundingClientRect():null;
+        const rightBox=rightNode?rightNode.getBoundingClientRect():null;
+        const refBox=leftBox||rightBox;
+        if(!refBox) continue;
+        const cy=refBox.top-origin.top+refBox.height/2;
+        const branchY=cy-10;
+        line(`M${x} ${cursorY} V${branchY}`);
+        if(leftBox){
+          const tip=leftBox.right-origin.left+16;
+          line(`M${x} ${branchY} q0 10 -10 10 H${tip+5}`);
+          arrow(tip,cy,90);
+        }
+        if(rightBox){
+          const tip=rightBox.left-origin.left-16;
+          line(`M${x} ${branchY} q0 10 10 10 H${tip-5}`);
+          arrow(tip,cy,-90);
+        }
+        cursorY=branchY;
+        lastBottom=Math.max(leftBox?leftBox.bottom-origin.top+10:0,rightBox?rightBox.bottom-origin.top+10:0);
+      }
+      if(lastBottom!=null){
+        // Fecha o tronco até a borda inferior do último par antes de prosseguir — sem este trecho,
+        // a seção seguinte (fileira em árvore ou coluna empilhada) recomeçaria sem nenhum traço
+        // ligando as duas, criando um vão visível.
+        line(`M${x} ${cursorY} V${lastBottom}`);
         y=lastBottom;
       }
     }
