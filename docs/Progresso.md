@@ -3183,3 +3183,59 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
   campos de texto do usuário renderizados na tabela e no CSV (nome, cargos, setor, e-mail, ramal);
   exportação CSV é só-leitura do lado do cliente (não expõe nada que a tela já não mostrasse) e não
   envia dado a nenhum serviço externo. Sem achados.
+
+## 15/12/2026 — Verificação independente da tela "Lista" (RN-ORGANOGRAMA-043) e correção de regressão
+
+A implementação da tarefa anterior (tela "Lista" de membros do Organograma e tooltip da lista de
+"locais") foi entregue por um agente em segundo plano. Antes de aceitar o resultado como concluído,
+foi feita uma verificação independente (script Playwright próprio, não reaproveitando o do agente):
+`git log`/`git show --stat`/`git fetch` confirmaram o commit `030bfbf` publicado em `origin/main` com
+os arquivos esperados; `node --check` sem erros; 10 checagens cobrindo ordenação, busca por nome,
+busca por setor (sem acento), filtros em cascata, criação/edição/exclusão pela Lista, exportação CSV
+e regressão na tela mestre-detalhe.
+
+A primeira rodada do script de verificação falhou por um bug do próprio script (não da aplicação):
+não fechava o diálogo de aviso (`#notice-dialog`) aberto após salvar um membro, o que bloqueava os
+cliques seguintes — mesma armadilha de "diálogo aberto intercepta clique" já conhecida neste projeto.
+Corrigido o script (fechar `#notice-ok` após cada ação que dispara `notice()`).
+
+Com o script corrigido, a verificação **achou uma regressão real**: ao editar um membro pela tela
+"Lista" e, na mesma sessão do navegador, editar um membro pela tela mestre-detalhe "Membros do
+Organograma", o campo "Cartão/Setor" (que deveria aparecer só na Lista) permanecia visível
+indevidamente na tela mestre-detalhe — a flag `organogramaMembroDialogFromList` só era zerada pelo
+botão "+ Novo membro" dela, não pelo botão "Editar". O teste de regressão do agente em segundo plano
+não pegou isso porque não teste essa sequência específica (editar pela Lista antes de editar pelo
+mestre-detalhe na mesma sessão).
+
+Corrigido zerando a flag também no clique de "Editar" da tela mestre-detalhe
+(`bindOrganogramaMembrosActions`, `assets/js/painel.js`). Reexecutado o script de verificação completo
+após a correção: todas as 10 checagens passaram, incluindo a sequência exata que reproduzia o bug,
+zero erros de console. Scripts e capturas de tela temporários removidos ao final (`git status --short`
+conferido sem sobra de arquivo de teste).
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado          | Motivo                                                      |
+| ------------------------ | --------------- | ------------------------------------------------------------ |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado   | Correção documentada como complemento de `RN-ORGANOGRAMA-043` + linha no Histórico |
+| `docs/ARQUITETURA.md`    | sem alteração   | Nenhuma mudança de camada/módulo/fluxo de dados             |
+| `docs/Organograma.md`    | sem alteração   | Nenhuma mudança de arquitetura/fluxo deste próprio documento |
+| `docs/Infraestrutura.md` | n/a             | Projeto sem Docker/deploy                                    |
+| `docs/API.md`            | sem alteração   | Nenhuma mudança de rota/contrato                              |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração   | Nenhum novo padrão visual; correção é de estado JS, não de UI |
+| `docs/Auth.md`           | n/a             | Nenhuma mudança de autenticação/autorização                   |
+| `docs/RAG.md`            | n/a             | Não aplicável a este projeto                                  |
+| `docs/Progresso.md`      | atualizado      | Esta entrada                                                  |
+| `docs/Memoria.md`        | sem alteração   | Nenhum aprendizado novo de ambiente (bug já documentado como padrão de teste conhecido) |
+| `docs/Harness.md`        | n/a             | Não aplicável a este projeto                                  |
+
+- **Tester** (eu mesmo): script Playwright independente (login Master, 10 checagens numeradas) — ver
+  acima. Antes da correção: achado real (campo "Cartão/Setor" vazava entre telas). Depois da
+  correção: 10/10 checagens passaram, zero erros de console.
+- **Validator**: autovalidação — a correção é mínima (uma atribuição de variável antes de uma chamada
+  já existente), não introduz efeito colateral nas outras 3 entradas que já zeravam/setavam a mesma
+  flag corretamente; não contradiz nenhuma regra `confirmada` (reforça o texto já existente de
+  `RN-ORGANOGRAMA-043`, que dizia que o campo "continua oculto" na tela mestre-detalhe — agora isso é
+  verdadeiro em todas as sequências de uso, não só na testada originalmente).
+- **Security Specialist**: mudança não envolve API, permissão, dado sensível ou autenticação — é
+  estado de UI do lado do cliente. Sem achados.

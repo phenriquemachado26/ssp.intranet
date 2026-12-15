@@ -1519,6 +1519,15 @@ Administrador do Site.
     `membros-organograma-<AAAA-MM-DD>.csv`.
   - Arquivos: `painel.html`, `assets/js/painel.js`. Nenhuma alteração em `assets/js/mock-backend.js`
     nem em `docs/API.md` (endpoints reaproveitados sem mudança de contrato).
+  - **Correção (mesmo dia, verificação independente pós-implementação)**: a flag
+    `organogramaMembroDialogFromList` só era zerada ao abrir o diálogo pelo botão "+ Novo membro" da
+    tela mestre-detalhe, não pelo botão "Editar" dela (`bindOrganogramaMembrosActions`). Resultado: ao
+    editar um membro pela Lista e, na mesma sessão do navegador, editar um membro pela tela
+    mestre-detalhe, o campo "Cartão/Setor" permanecia visível indevidamente nessa segunda tela,
+    contrariando o comportamento `confirmada` que diz que ele "continua oculto" ali. Corrigido
+    zerando a flag também no clique de "Editar" da tela mestre-detalhe. Confirmado por teste de
+    regressão dedicado reproduzindo exatamente essa sequência (editar pela Lista → editar pelo
+    mestre-detalhe → campo oculto).
 
 Complemento de `RN-ORGANOGRAMA-040` (mesmo dia, sem criar regra nova): a lista de "locais" (cartões)
 à esquerda da tela mestre-detalhe "Membros do Organograma" ganhou o mesmo balão `.org-node-tooltip`
@@ -1708,6 +1717,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: corrigida regressão em `RN-ORGANOGRAMA-043`, achada em verificação independente da
+  implementação anterior (fork em segundo plano): o botão "Editar" da tela mestre-detalhe "Membros do
+  Organograma" não zerava a flag `organogramaMembroDialogFromList`, deixando o campo "Cartão/Setor"
+  visível ali depois de o usuário ter editado/criado um membro pela tela "Lista" na mesma sessão.
+  Corrigido em `bindOrganogramaMembrosActions` (`assets/js/painel.js`). Reproduzido e confirmado via
+  Playwright antes e depois da correção.
 - 15/12/2026: nova tela "Lista" de membros do Organograma (`RN-ORGANOGRAMA-043`), a pedido do
   usuário — tabela única com todos os membros de todos os cartões, ordem alfabética, busca por
   nome/setor, 3 filtros em cascata (Setor, Cargo/Função na SSP, Cargo/Função externo), incluir/
