@@ -2579,3 +2579,21 @@ Arquivos alterados: `assets/js/organograma.js`, `docs/REGRAS-DE-NEGOCIO.md`, `do
   desatualizado com a mudança); demais documentos de governança não precisaram de atualização.
 - **Security Specialist**: sem achados. Mudança client-side pura (texto do botão e conjunto de IDs
   abertos em memória), sem novo endpoint, sem novo dado enviado ao mock-backend.
+
+## 15/12/2026 — Painel: remove subtítulo descritivo do cabeçalho de Organograma
+
+A pedido do usuário, removido o parágrafo de apoio abaixo do título "Organograma" na área
+administrativa ("Monte o organograma vinculando cartões em cascata. Publicado na página pública,
+com os cartões recolhidos por padrão."). Mudança puramente textual/cosmética — o texto não
+descrevia nenhuma regra de negócio própria (comportamento já documentado em
+`RN-ORGANOGRAMA-006`/`023`, independente desse parágrafo), então não houve impacto em
+`docs/REGRAS-DE-NEGOCIO.md`.
+
+Arquivo alterado: `painel.html`.
+
+- **Tester** (eu mesmo): testado via Playwright, login como Master — view-heading de Organograma
+  confirmado sem o parágrafo antigo, título e botão "+ Novo cartão" preservados, sem erro de
+  console. Script de teste temporário removido ao final.
+- **Validator**: autovalidação — remoção de texto estático, sem lógica envolvida; nenhum documento
+  de governança precisou de atualização (texto não correspondia a nenhuma regra registrada).
+- **Security Specialist**: sem achados. Remoção de texto estático, sem superfície de ataque.
