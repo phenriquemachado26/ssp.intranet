@@ -23,6 +23,15 @@ Decisões técnicas, convenções e armadilhas não óbvias.
 
 ## Armadilhas / pontos não óbvios
 
+- **Existe uma pasta irmã parecida, mas é outro projeto.** `Particular/Projetos/` tem
+  `Protótipo Intranet_SSP_V2` (com "Protótipo" no nome e acento) **e** este projeto,
+  `Intranet_SSP_V2` (sem "Protótipo", sem CLAUDE.md/docs locais nenhum em comum com o outro) — são
+  repositórios Git distintos e não relacionados. O primeiro é um protótipo HTML estático antigo e
+  bem mais simples (sem `painel.html`/`organograma.html`/`docs/`); **este** é o projeto publicado em
+  `phenriquemachado26/ssp.intranet` no GitHub Pages, com toda a governança (`CLAUDE.md`, `docs/*`).
+  Se uma sessão começar na pasta errada (ex.: aberta por engano no VS Code a partir de um atalho
+  antigo), nenhum arquivo relevante é encontrado por busca de texto — confirmar sempre o caminho
+  completo do diretório de trabalho antes de concluir que algo "não existe no projeto".
 - **Testar o `mock-backend.js` de verdade (não só stubar `fetch`) com jsdom.** Este jsdom não
   implementa `crypto.subtle` nem o construtor `Response` — necessários para login real (hash de
   senha) e para as respostas que `window.fetch` monta dentro do mock. Antes de `window.eval` do

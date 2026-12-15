@@ -2472,3 +2472,44 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/js/resolucoes.js`,
 - **Security Specialist**: sem achados críticos ou altos. Novos campos (`interessado`, `conjunta`)
   passam pelo mesmo escape (`escapeResolucoes`) já usado nos demais campos; PDFs novos são os
   mesmos arquivos sintéticos de demonstração do protótipo-fonte, sem dado real.
+
+## 15/12/2026 — Organograma: reversão de 1.15.1/1.15.2 para "árvore" e correção do espaçamento entre cartões-raiz
+
+Duas mudanças pontuais no Organograma (`T-12`/`T-13`), a pedido do usuário.
+
+1. Os cartões `1.15.1` ("Assessoria Adjunta da Subsecretaria de Políticas e Planejamento
+   Estratégico") e `1.15.2` ("Divisão de Apoio Administrativo") voltam a nascer com modo de
+   exibição `arvore` em vez de `lateral` (tinham entrado em `lateral` no `SEED_VERSION` 31→32,
+   11/12/2026). Removidos de `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` e adicionados a um novo conjunto
+   `ORGANOGRAMA_ARVORE_FORCED_DESCRICOES`, com upgrade que força `arvore` nesses dois cartões em
+   bancos já semeados. Os 11 primeiros filhos diretos da Secretaria (1.1-1.11) continuam `lateral`,
+   sem alteração. `SEED_VERSION` 35→36.
+2. Bug reportado pelo usuário: um novo cartão-raiz (ex.: `2.0`) ficava colado ao cartão-raiz
+   anterior (`1.0`) na página pública quando ambos recolhidos. Reproduzido via Playwright
+   (`chromium` headless, servidor estático local servindo o próprio diretório do projeto): injetado
+   um segundo cartão-raiz direto no banco simulado e medida a distância entre as duas caixas
+   `.org-node` de topo — `0px`. Causa: `.org-tree-canvas` não tinha padding/gap entre seus filhos
+   diretos (`.org-branch`), diferente de `.org-children>.org-branch`, que já tinha. Corrigido com
+   `.org-tree-canvas>.org-branch{padding:0 10px}`.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` sem erros. Reprodução e reteste do
+  bug de espaçamento via Playwright: servidor HTTP estático local servindo o diretório do projeto,
+  `organograma.html` carregado normalmente (seed executado), segundo cartão-raiz injetado em
+  `localStorage['sspIntranetDb']` e página recarregada — gap horizontal entre os dois cartões-raiz
+  mudou de `0px` (antes) para `20px` (depois da correção), sem erro de console. Não foi executado
+  teste end-to-end do fluxo de criação de cartão pelo painel (`POST /api/organograma`, que exige
+  sessão autenticada) — a injeção direta no banco simulado reproduz o mesmo estado de dados
+  (cartão-raiz novo, `parent_id: null`) que esse endpoint produziria, então cobre o problema relatado
+  sem precisar montar a sessão de login no script de teste. Scripts de teste e capturas de tela
+  temporários removidos ao final, nenhum arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — mudança 1 é só dado de seed, seguindo exatamente o padrão já
+  estabelecido (`ORGANOGRAMA_LATERAL_SEED_DESCRICOES`/upgrade de reaplicação incondicional) para o
+  mesmo tipo de alteração anterior; mudança 2 é uma regra CSS de uma linha, consistente com a
+  convenção de espaçamento já usada em `.org-children>.org-branch`. Nenhum componente novo de UI;
+  `docs/ARQUITETURA.md`/`docs/DESIGN-SYSTEM.md`/`docs/Infraestrutura.md`/`docs/API.md`/`docs/Auth.md`
+  não precisaram de atualização (sem mudança de contrato, arquitetura, autenticação ou
+  infraestrutura).
+- **Security Specialist**: sem achados. Mudança 1 é só dado estático de seed (nenhum HTML dinâmico
+  novo); mudança 2 é CSS puro, sem superfície de ataque.

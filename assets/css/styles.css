@@ -153,6 +153,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-hint{max-width:640px;margin:10px auto 0;padding:0 24px;text-align:center;color:var(--muted);font-size:13px}
 .organograma-tree-wrap{overflow-x:auto;padding:28px 12px 48px}
 .org-tree-canvas{position:relative;display:inline-flex;min-width:100%;justify-content:center}
+.org-tree-canvas>.org-branch{padding:0 10px}
 #organograma-lines,#organograma-preview-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke-width:2.2}
 .org-branch{position:relative;display:flex;flex-direction:column;align-items:center}
 .org-children,.org-children-row{display:flex;padding-top:60px;position:relative}

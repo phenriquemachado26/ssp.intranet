@@ -483,10 +483,12 @@
     return ORGANOGRAMA_DEFAULT_COLOR;
   }
   // A pedido do usuário, estes cartões (todos sem filhos) nascem no seed com modo de exibição
-  // "lista lateral" em vez de "árvore": os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11)
-  // e os 2 primeiros filhos da Subsecretaria de Políticas e Planejamento Estratégico (1.15.1 e
-  // 1.15.2). Igual à cor, é só a aparência inicial do seed; o usuário pode trocar para "árvore" a
-  // qualquer momento no painel.
+  // "lista lateral" em vez de "árvore": os 11 primeiros filhos diretos da Secretaria (1.1 a 1.11).
+  // Igual à cor, é só a aparência inicial do seed; o usuário pode trocar para "árvore" a qualquer
+  // momento no painel. Os cartões 1.15.1 e 1.15.2 (filhos de "Subsecretaria de Políticas e
+  // Planejamento Estratégico") chegaram a entrar neste conjunto (`SEED_VERSION` 31→32) e foram
+  // retirados dele a pedido do usuário (15/12/2026, `SEED_VERSION` 35→36) — ver
+  // `ORGANOGRAMA_ARVORE_FORCED_DESCRICOES` abaixo para o upgrade que reverte bancos já semeados.
   const ORGANOGRAMA_LATERAL_SEED_DESCRICOES = new Set([
     // 1.1 a 1.11 (os 11 primeiros filhos diretos da Secretaria, em ordem de cascata) — a pedido do
     // usuário (12/12/2026), todos marcados "lateral". Strings copiadas literalmente de
@@ -503,7 +505,13 @@
     'Assessoria de Relações Internacionais',
     'Centro Integrado de Comando e Controle',
     'Centro Integrado de Inteligência de Segurança Pública do Estado de São Paulo',
-    // 1.15.1 e 1.15.2 (filhos de "Subsecretaria de Políticas e Planejamento Estratégico")
+  ]);
+  // A pedido do usuário (15/12/2026), os cartões 1.15.1 e 1.15.2 voltam ao modo "arvore" — tinham
+  // entrado em `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` no `SEED_VERSION` 31→32 e foram retirados de lá
+  // acima; este conjunto força o valor em bancos já semeados que ainda tiverem `layout: 'lateral'`
+  // guardado desde antes dessa mudança (troca de conteúdo explícita, não preenchimento de campo
+  // vazio — por isso não basta o upgrade de "ganha `arvore` quando `layout` está vazio").
+  const ORGANOGRAMA_ARVORE_FORCED_DESCRICOES = new Set([
     'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico',
     'Divisão de Apoio Administrativo',
   ]);
@@ -754,7 +762,7 @@
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 35;
+  const SEED_VERSION = 36;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1161,6 +1169,14 @@
     // conteúdo explicitamente pedida pelo usuário, não um preenchimento de campo vazio.
     db.organograma_items.forEach((i) => {
       if (ORGANOGRAMA_LATERAL_SEED_DESCRICOES.has(i.descricao)) i.layout = 'lateral';
+    });
+    // Upgrade: a pedido do usuário (15/12/2026), os cartões em
+    // `ORGANOGRAMA_ARVORE_FORCED_DESCRICOES` (1.15.1 e 1.15.2) voltam a usar "arvore" — reverte o
+    // upgrade anterior (`SEED_VERSION` 31→32) que os tinha colocado em `ORGANOGRAMA_LATERAL_SEED_
+    // DESCRICOES`. Valor sempre reaplicado, mesmo que o cartão já tenha `layout: 'lateral'` salvo,
+    // pelo mesmo motivo do bloco acima (troca de conteúdo explícita, não campo vazio).
+    db.organograma_items.forEach((i) => {
+      if (ORGANOGRAMA_ARVORE_FORCED_DESCRICOES.has(i.descricao)) i.layout = 'arvore';
     });
     // Upgrade: a pedido do usuário, "Diretoria de Gestão de Informações e Projetos" ganha a sigla
     // "DGIP" e "Coordenadoria de Gestão da Informação" ganha a sigla "CGI", mantendo a descrição

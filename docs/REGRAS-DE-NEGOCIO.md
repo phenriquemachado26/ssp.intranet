@@ -956,7 +956,12 @@ Administrador do Site.
   Texto digitado que não corresponda exatamente a nenhuma sugestão é rejeitado no envio do
   formulário (mensagem "Cartão superior não encontrado...", pedindo para escolher um item da lista
   ou deixar vazio) — o servidor valida o mesmo laço de novo, não confiando só na lista filtrada do
-  cliente.
+  cliente. Visualmente, cartões-raiz irmãos (ex.: `1.0` e `2.0`) nunca ficam colados um no outro, nem
+  recolhidos nem expandidos — `.org-tree-canvas>.org-branch` tem a mesma folga lateral (`10px`) que
+  já existia entre irmãos dentro de um mesmo grupo de filhos (`.org-children>.org-branch`). Corrigido
+  em 15/12/2026 (bug pré-existente: cartões-raiz nasciam sem nenhuma folga entre si, ficando colados
+  quando recolhidos — reproduzido via Playwright injetando um segundo cartão-raiz e medindo `0px` de
+  distância antes da correção, `20px` depois). `assets/css/styles.css`.
 - **RN-ORGANOGRAMA-007** `confirmada`: A ordem entre cartões **irmãos** (mesmo pai) é controlada
   por arrastar-e-soltar na lista do painel, por grupo de irmãos — mesmo padrão visual/`drag-handle`
   do Cadastro de Menu/Avisos, mas aplicado independentemente a cada nível da árvore (arrastar só
@@ -1169,7 +1174,12 @@ Administrador do Site.
   cartão `1.15.4` (sigla `DGIP`) foi **renomeado** de "Diretoria de Gestão de Informações
   Policiais" para "Diretoria de Gestão de Informações Projetos" — a sigla continua válida para o
   novo nome —, com upgrade que renomeia bancos já semeados com o texto antigo (mesmo
-  `SEED_VERSION` 32).
+  `SEED_VERSION` 32). Depois, a pedido do usuário (15/12/2026), os cartões 1.15.1 e 1.15.2 **voltam
+  ao modo `arvore`** — revogando, só para esses dois cartões, o tratamento `lateral` aplicado acima —,
+  mantendo os 11 primeiros filhos da Secretaria (1.1-1.11) em `lateral`; `SEED_VERSION` 35→36, com
+  upgrade que força `arvore` nesses dois cartões em bancos já semeados (mesma técnica de reaplicação
+  incondicional usada para marcá-los `lateral`, já que é uma troca de conteúdo explícita, não
+  preenchimento de campo vazio).
 - **RN-ORGANOGRAMA-012** `confirmada`: Todo cartão tem um **ID em cascata** (ex.: `1.0`, `1.1`,
   `1.1.1`, `2.0`) calculado a partir da posição atual na árvore — nunca salvo no cartão, sempre
   recalculado a cada exibição a partir de `parent_id`/ordem entre irmãos, então reordenar ou mudar o
@@ -1393,6 +1403,28 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: usuário pediu um teste de que um novo cartão-raiz (ex.: `2.0`), na página pública,
+  não ficasse colado ao cartão-raiz anterior (`1.0`) quando ambos estão recolhidos — deveria haver
+  distância entre eles (ajusta `RN-ORGANOGRAMA-006`). Reproduzido via Playwright: injetado um
+  segundo cartão-raiz (`descricao: 'Teste Raiz Dois'`, `parent_id: null`) direto no banco simulado
+  (`localStorage['sspIntranetDb']`) e medida a distância horizontal entre as duas caixas `.org-node`
+  de topo em `organograma.html` — `0px` (coladas). Causa: `.org-tree-canvas` (contêiner que distribui
+  os cartões-raiz lado a lado) nunca teve padding/gap entre seus filhos diretos (`.org-branch`),
+  diferente de `.org-children>.org-branch{padding:0 10px}`, já existente para irmãos dentro de um
+  mesmo grupo de filhos. Corrigido com `.org-tree-canvas>.org-branch{padding:0 10px}` (mesma folga já
+  usada nos demais níveis da árvore) — reteste confirmou `20px` de distância entre os dois
+  cartões-raiz, sem erro de console e sem alterar o layout de um organograma com um único cartão-raiz
+  (caso real atual, só a SSP). `assets/css/styles.css`.
+- 15/12/2026: a pedido do usuário, os cartões `1.15.1` ("Assessoria Adjunta da Subsecretaria de
+  Políticas e Planejamento Estratégico") e `1.15.2` ("Divisão de Apoio Administrativo") voltam a
+  nascer com modo de exibição `arvore` em vez de `lateral` (ajusta a narrativa de
+  `RN-ORGANOGRAMA-011`) — esses dois cartões tinham entrado em `lateral` no `SEED_VERSION` 31→32
+  (11/12/2026) e o usuário pediu a reversão. Removidos de `ORGANOGRAMA_LATERAL_SEED_DESCRICOES` e
+  adicionados a um novo conjunto `ORGANOGRAMA_ARVORE_FORCED_DESCRICOES`, com upgrade que força
+  `layout: 'arvore'` nesses dois cartões em bancos já semeados (mesma técnica de reaplicação
+  incondicional já usada para marcá-los `lateral`, por ser troca de conteúdo explícita, não
+  preenchimento de campo vazio). Os 11 primeiros filhos diretos da Secretaria (1.1-1.11) continuam
+  `lateral`, sem alteração. `SEED_VERSION` 35→36. `assets/js/mock-backend.js`.
 - 12/12/2026: criada a página `resolucoes.html` (`T-14`, nova), a pedido do usuário, a partir de um
   protótipo fornecido ("prototipo-resolucoes", réplica do site institucional da SSP). Instrução
   explícita: sem gestão/CRUD no painel — resoluções e convênios são cadastrados em outro sistema, a
