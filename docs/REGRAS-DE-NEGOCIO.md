@@ -1271,9 +1271,16 @@ Administrador do Site.
     `showView`/sidebar das demais telas do painel, com um link "← Voltar para Organograma" no topo
     e o item "Organograma" do menu lateral mantido em destaque, por ser uma extensão dela), em vez
     de abrir um pop-up. Layout mestre-detalhe: à esquerda, **lista completa e sempre visível** de
-    todos os cartões (`organogramaCodeMap`, texto `"ID — sigla/nome"`), com um campo de busca que
-    filtra a lista **conforme o usuário digita** (sem acento/caixa) e uma contagem de membros já
-    cadastrados ao lado de cada cartão que já tem algum; clicar num cartão da lista o seleciona
+    todos os cartões, em ordem de cascata (`organogramaCodeMap` só define a ordem de exibição — o ID
+    em cascata **não aparece** no texto da lista, a pedido do usuário, 15/12/2026: mostra só
+    `sigla — descrição`, mesmo texto de `organogramaQuadroLabel`, já usado nos quadros
+    complementares), com um campo de busca que filtra a lista **conforme o usuário digita** (sem
+    acento/caixa, mesmo `normalizeOrgListSearch` da busca do organograma) e uma contagem de membros
+    já cadastrados ao lado de cada cartão que já tem algum. O campo de busca usa a mesma aparência
+    de campo de busca já padronizada no restante do site (`.organograma-list-search`: campo branco
+    com ícone de lupa à esquerda, borda e `border-radius` padrão — mesma classe do campo de busca da
+    lista de cartões do Organograma e da busca pública de Avisos/Organograma), em vez de um `<input
+    type="search">` sem estilo próprio. Clicar num cartão da lista o seleciona
     (`.is-selected`) e exibe, à direita, a lista de membros daquele cartão (Cargo/Função na SSP,
     Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações) com "+ Novo membro", "Editar" e
     "Excluir" por linha — essa lista **é** a "breve visualização" pedida pelo usuário (mostra só o
@@ -1484,6 +1491,17 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: dois ajustes de usabilidade na lista de escolha de "Membros do Organograma", a pedido
+  do usuário: (1) a lista deixa de mostrar o ID em cascata do cartão (ex.: "1.0 —"), mostrando só
+  `sigla — descrição` (mesmo texto já usado nos quadros complementares, `organogramaQuadroLabel`) —
+  o ID continua existindo e sendo usado internamente só para ordenar a lista, nunca aparece no texto
+  visível; (2) o campo de busca passa a usar a mesma aparência já padronizada no resto do site
+  (`.organograma-list-search`: campo branco com ícone de lupa, mesma classe da busca de cartões do
+  Organograma e da busca pública de Avisos/Organograma), em vez de um campo de busca sem estilo
+  próprio. Ajusta `RN-ORGANOGRAMA-037`. Testado via Playwright: primeiro item da lista exibe
+  "SSP — Secretaria da Segurança Pública" (sem ID), campo de busca tem o ícone de lupa via CSS e
+  está dentro de `.organograma-list-search`, buscar "ssp" filtra corretamente. Zero erros de
+  console. `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
 - 15/12/2026: a pedido do usuário ("ao clicar em membros do organograma, não exibir um pop up e sim
   uma tela, para escolha"), a etapa de **escolher o local** em "Membros do Organograma" deixou de ser
   um `<dialog>` e virou uma tela própria do painel (`#organograma-membros-view`, ajusta

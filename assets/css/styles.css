@@ -161,7 +161,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .view-back-link:hover{color:var(--blue-2)}
 .organograma-membros-layout{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:22px;align-items:start;margin-top:30px}
 .organograma-membros-locais{position:sticky;top:20px;padding:16px;background:white;border:1px solid var(--line);border-radius:var(--radius)}
-.organograma-membros-locais input{margin-bottom:12px}
+.organograma-membros-locais .organograma-membros-search{max-width:none;margin:0 0 12px}
 .organograma-membros-locais-list{display:flex;flex-direction:column;gap:3px;max-height:min(620px,70vh);overflow-y:auto}
 .organograma-membros-local-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;text-align:left;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;font-size:13px;line-height:1.3}
 .organograma-membros-local-item:hover{background:var(--paper)}

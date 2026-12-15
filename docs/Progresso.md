@@ -2711,3 +2711,47 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
   do item clicado (atributo `data-organograma-membro-local`), eliminando até o mapa texto→id usado
   antes para resolver o valor livre de um campo de busca — superfície de validação **menor** que a
   versão anterior, não maior. Sem achados.
+
+## 15/12/2026 — Membros do Organograma: lista sem ID em cascata + busca no padrão do site
+
+Dois ajustes de usabilidade pedidos pelo usuário na lista de escolha de cartão em "Membros do
+Organograma" (tela entregue na tarefa anterior): (1) a lista não deve mais mostrar o ID em cascata do
+cartão (ex.: "1.0 —"), só sigla e descrição; (2) o campo de busca deve seguir o padrão visual já
+usado no resto do site.
+
+Para o item 1, a lista passou a usar `organogramaQuadroLabel(item)` (função já existente, reaproveitada
+dos quadros complementares: junta sigla e descrição com " — ", ou "(sem descrição)" se o cartão não
+tiver nenhum dos dois) em vez de `organogramaParentOptionText` (que prefixava o ID em cascata). O ID
+continua calculado via `organogramaCodeMap()` só para **ordenar** a lista na mesma sequência da
+árvore — nunca aparece no texto visível.
+
+Para o item 2, o campo de busca passou a usar a classe `.organograma-list-search` (campo branco com
+ícone de lupa, borda e `border-radius` padrão), a mesma já usada na busca de cartões do Organograma
+(painel) e na busca pública de Avisos/Organograma — antes era um `<input type="search">` sem nenhum
+estilo próprio, destoando visualmente do restante do painel.
+
+Ajusta `RN-ORGANOGRAMA-037` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova — refina a
+apresentação da mesma tela, sem mudar campos, permissões ou exclusão em cascata) e
+`docs/DESIGN-SYSTEM.md` (padrão "tela mestre-detalhe para sub-cadastro vinculado" ganhou as duas
+observações).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` sem erros. Testado via Playwright, login
+  como Master: primeiro item da lista de "Membros do Organograma" exibe "SSP — Secretaria da
+  Segurança Pública" (sem o ID "1.0 —" antes do texto); campo de busca tem o ícone de lupa aplicado
+  via CSS (`background-image` com o SVG do padrão do site) e está envolvido pela classe
+  `.organograma-list-search`; buscar "ssp" filtra corretamente para o único resultado esperado. Zero
+  erros de console. Script de teste temporário removido ao final, nenhum arquivo de teste ficou no
+  repositório.
+- **Validator**: autovalidação — reaproveita uma função já existente (`organogramaQuadroLabel`) e uma
+  classe CSS já existente (`.organograma-list-search`) em vez de criar variações novas, mantendo o
+  princípio de não duplicar padrões já estabelecidos; a ordenação da lista continua seguindo a ordem
+  de cascata da árvore (via `organogramaCodeMap`), só a apresentação textual mudou; nenhuma regra
+  `confirmada` foi contrariada — ajuste refina `RN-ORGANOGRAMA-037` sem alterar comportamento de
+  dados. `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de
+  governança sem gatilho (ver tabela de sincronização na resposta final).
+- **Security Specialist**: mudança puramente de apresentação (texto exibido e estilo visual de um
+  campo de busca client-side); nenhum endpoint, payload, permissão ou validação foi alterado. Sem
+  achados.

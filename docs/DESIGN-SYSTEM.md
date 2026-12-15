@@ -300,8 +300,14 @@ correspondente, não ao final da lista.
   um pop-up — usar uma view própria do painel (`showView`, mesmo mecanismo de navegação das demais
   telas), com layout de duas colunas (`.organograma-membros-layout{display:grid;grid-template-
   columns:minmax(260px,320px) 1fr}`): à **esquerda**, a lista inteira e sempre visível dos itens-pai
-  possíveis (não uma sugestão de autocomplete escondida), com um campo de busca que filtra em tempo
-  real e uma contagem (badge) de quantos registros já existem para cada item; clicar num item da
+  possíveis (não uma sugestão de autocomplete escondida), mostrando só o **texto identificador**
+  (sigla/descrição — nunca o ID interno em cascata usado só para ordenar a lista, a pedido do
+  usuário, 15/12/2026), com um campo de busca que filtra em tempo real e uma contagem (badge) de
+  quantos registros já existem para cada item. O campo de busca reaproveita a classe
+  `.organograma-list-search` já padronizada no resto do site (campo branco, ícone de lupa à esquerda,
+  borda e `border-radius` padrão) em vez de um `<input type="search">` sem estilo — **toda busca do
+  site usa essa mesma aparência**, nunca o campo de busca nativo do navegador sem tratamento visual.
+  Clicar num item da
   lista o seleciona (`.is-selected`) e popula o painel de detalhe à **direita** com a lista/tabela
   simples dos registros vinculados àquele item (oculta num estado vazio enquanto nada estiver
   selecionado), "+ Novo" no cabeçalho do detalhe e Editar/Excluir por linha. Um link
