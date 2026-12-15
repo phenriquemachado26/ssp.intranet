@@ -131,7 +131,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 /* RN-ORGANOGRAMA-044: linhas posicionadas via JS (`layoutOrganogramaLateralRows`), não mais CSS Grid
    — o passo vertical depende da altura real de cada cartão (variável conforme o texto), o que uma
    trilha de grid de tamanho fixo não acompanha sem risco de sobreposição em cartões mais altos. */
-.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:60px auto 0}
 .organograma-preview-tree .org-lateral-preview-row{position:absolute;top:0;width:var(--org-lateral-col);display:flex}
 .organograma-preview-tree .org-lateral-preview-row.side-left{right:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-end}
 .organograma-preview-tree .org-lateral-preview-row.side-right{left:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-start}
@@ -209,7 +209,15 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-children .org-children .org-children,.org-children .org-children .org-children-row{flex-direction:column;gap:30px;padding:56px 0 0 34px}
 .org-children .org-children .org-children>.org-branch,.org-children .org-children .org-children-row>.org-branch{align-items:flex-start;padding:0}
 .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
-.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+/* RN-ORGANOGRAMA-044 (complemento, 15/12/2026, a pedido do usuário — primeiro cartão lateral "muito
+   colado" no cartão-pai): `margin-top`, não `padding-top` — para um elemento com filhos
+   `position:absolute`, o `top:0` deles é relativo à borda do próprio container (a "padding edge" dos
+   abspos ignora o padding do container), então `padding-top` não cria espaço nenhum aqui; `margin-top`
+   funciona porque o próprio `.org-lateral-public` (só `position:relative`) continua no fluxo normal.
+   Valor igual ao `padding-top:60px` padrão de `.org-children` acima, para o espaço antes do primeiro
+   cartão lateral ficar igual ao de uma fileira em árvore comum (antes era só 20px de padding-top,
+   que nunca chegou a funcionar depois que os cartões viraram `position:absolute`). */
+.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:60px auto 0}
 .org-lateral-public-row{position:absolute;top:0;width:var(--org-lateral-col);display:flex}
 .org-lateral-public-row.side-left{right:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-end}
 .org-lateral-public-row.side-right{left:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-start}

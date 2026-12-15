@@ -1433,6 +1433,18 @@ Administrador do Site.
   - Aplicado às duas superfícies (página pública e pré-visualização do painel), mesmo precedente de
     `RN-ORGANOGRAMA-028`/`039`.
   - Arquivos: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`.
+  - **Correção (mesmo dia, a pedido do usuário — "o primeiro item cadastrado em modo lateral, deve
+    ter um espaço maior do pai, pois ele esta muito colado")**: a troca para `position:absolute` nesta
+    mesma regra, logo acima, quebrou silenciosamente o `padding-top:20px` que até então dava um
+    respiro entre o cartão-pai e o primeiro cartão lateral — para um elemento com filhos
+    `position:absolute`, `top:0` é relativo à borda do próprio container (padding não entra nessa
+    conta), então o `padding-top` do container passou a não ter mais nenhum efeito, e o primeiro
+    cartão lateral ficou colado (`gap:0`) no cartão-pai. Trocado `padding-top` por `margin-top:60px`
+    (mesmo valor do `padding-top:60px` padrão de `.org-children`, para o respiro ficar igual ao de
+    uma fileira em árvore comum) — `margin` no próprio container (`position:relative`, não abspos)
+    funciona normalmente. Verificado via Playwright: gap de 60px na página pública e no fallback
+    mobile, 43px (60px×0.72, mesmo `zoom` do canvas) na pré-visualização do painel; distância entre
+    cartões do mesmo lado continua 104px (inalterada); zero erros de console.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -1773,6 +1785,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: corrigido espaçamento entre o cartão-pai e o primeiro cartão lateral
+  (`RN-ORGANOGRAMA-044`), a pedido do usuário ("muito colado") — efeito colateral não percebido da
+  mudança anterior no mesmo dia (`position:absolute` quebrou silenciosamente o `padding-top` que
+  antes criava esse respiro). Trocado por `margin-top:60px`, mesmo valor usado numa fileira em árvore
+  comum. Verificado via Playwright nas três superfícies (público, preview, mobile).
 - 15/12/2026: visual de "escada"/zigue-zague para os cartões em modo lateral, na página pública e na
   pré-visualização do painel (`RN-ORGANOGRAMA-044`), a pedido do usuário — cada cartão lateral ganha
   sua própria posição vertical (não mais dois cartões dividindo a mesma linha), calculada em JS para

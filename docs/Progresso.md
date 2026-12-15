@@ -3380,3 +3380,47 @@ removidos ao final.
   mesmo precedente de `RN-ORGANOGRAMA-028`/`039`.
 - **Security Specialist**: mudança puramente de apresentação (posicionamento visual via JS/CSS), sem
   novo dado exposto, sem mudança de API/autenticação. Sem achados.
+
+## 15/12/2026 — Organograma: corrige espaçamento entre o cartão-pai e o primeiro cartão lateral
+
+A pedido do usuário ("o primeiro item cadastrado em modo lateral, deve ter um espaço maior do pai,
+pois ele esta muito colado"): causa raiz foi um efeito colateral não percebido da mudança anterior no
+mesmo dia (`RN-ORGANOGRAMA-044`, visual de escada) — ao trocar os cartões laterais para
+`position:absolute`, o `padding-top:20px` que até então dava um respiro entre o cartão-pai e o
+primeiro cartão lateral parou de ter qualquer efeito, porque para um elemento com filhos abspos,
+`top:0` é relativo à própria borda do container (o padding não entra nessa conta) — silenciosamente,
+o espaço tinha virado zero.
+
+Corrigido trocando `padding-top` por `margin-top:60px` (mesmo valor do `padding-top:60px` padrão de
+uma fileira em árvore comum) nos dois containers (`.org-lateral-public`, página pública;
+`.org-lateral-preview`, pré-visualização do painel) — `margin` no próprio container, que continua
+`position:relative` (não absoluto), funciona normalmente.
+
+Verificado via Playwright: gap de 60px entre cartão-pai e primeiro cartão lateral na página pública e
+no fallback mobile; 43px na pré-visualização do painel (60px×0.72, mesmo `zoom` já aplicado ao
+canvas de preview — proporcional, não é bug); distância entre cartões do mesmo lado continua 104px
+(inalterada pela correção); zero erros de console nas três verificações. Script e capturas de tela
+temporários removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado          | Motivo                                                      |
+| ------------------------ | --------------- | ------------------------------------------------------------ |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado   | Complemento de `RN-ORGANOGRAMA-044` + linha no Histórico     |
+| `docs/ARQUITETURA.md`    | sem alteração   | Nenhuma mudança de camada/módulo/fluxo de dados             |
+| `docs/Organograma.md`    | sem alteração   | Nenhuma mudança de arquitetura/fluxo deste próprio documento |
+| `docs/Infraestrutura.md` | n/a             | Projeto sem Docker/deploy                                    |
+| `docs/API.md`            | sem alteração   | Nenhuma mudança de rota/contrato                              |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração   | Ajuste pontual de valor CSS, não um novo padrão visual        |
+| `docs/Auth.md`           | n/a             | Nenhuma mudança de autenticação/autorização                   |
+| `docs/RAG.md`            | n/a             | Não aplicável a este projeto                                  |
+| `docs/Progresso.md`      | atualizado      | Esta entrada                                                  |
+| `docs/Memoria.md`        | sem alteração   | Nenhum aprendizado novo de ambiente                           |
+| `docs/Harness.md`        | n/a             | Não aplicável a este projeto                                  |
+
+- **Tester** (eu mesmo): Playwright medindo o gap real em pixels nas três superfícies (página
+  pública, preview, mobile) antes e depois da correção. Zero erros de console.
+- **Validator**: autovalidação — correção escopada a um valor CSS (`padding-top`→`margin-top`), sem
+  tocar na lógica de posicionamento em degraus nem na distância entre cartões do mesmo lado
+  (confirmada inalterada, 104px). Não contradiz nenhuma regra `confirmada`.
+- **Security Specialist**: mudança puramente de apresentação (CSS). Sem achados.
