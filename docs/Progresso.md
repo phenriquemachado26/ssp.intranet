@@ -3122,3 +3122,64 @@ Arquivos alterados: `assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`.
 - **Security Specialist**: e-mail/ramal são fictícios, mesmo domínio (`@ssp.gov.br`) e mesmo padrão
   de exposição já aceitos para as demais contas de demonstração do protótipo; nenhum dado real de
   contato de pessoa física foi incluído. Sem achados.
+
+## 15/12/2026 — Nova tela "Lista" de Membros do Organograma: busca, filtros em cascata, CRUD e exportação CSV
+
+A pedido do usuário ("crie ao lado de membros do organograma, um botão com o nome lista, o qual deve
+listar todos os membros cadastrados, por ordem alfabetica; deve possibilitar realizar busca, por
+nome e setores; deve possuir filtros, em cascata [...]; possibilitando também incluir, excluir e
+editar; deve possibilitar exportar as informações"), criado um novo botão "Lista" ao lado de
+"Membros do Organograma", abrindo uma tela nova (`#organograma-membros-lista-view`) com todos os
+membros de todos os cartões numa única tabela — diferente da tela mestre-detalhe existente, que
+mostra só os membros do cartão selecionado à esquerda.
+
+Implementado: (1) ordenação alfabética por nome (`pt-BR`); (2) busca por nome **e** por
+setor/cartão; (3) três filtros em cascata (Setor, Cargo/Função na SSP, Cargo/Função externo,
+com opção "Sem cargo externo") — cada `<select>` só mostra valores ainda possíveis dado o restante
+da seleção (busca + demais filtros), nunca uma opção que se tornou impossível; filtro já escolhido
+que deixa de existir é limpo automaticamente; (4) incluir/editar reaproveitando o diálogo já
+existente (`#organograma-membro-dialog`), com um campo novo "Cartão/Setor" visível só quando o
+diálogo é aberto a partir da Lista (flag `organogramaMembroDialogFromList`) — na tela mestre-detalhe
+original o campo continua oculto e auto-preenchido, **sem nenhuma mudança de comportamento lá**
+(confirmado por teste de regressão dedicado); (5) excluir reaproveitando o mesmo fluxo de
+confirmação e exclusão em cascata já existente; (6) exportar CSV do resultado filtrado/buscado
+(separador `;`, BOM UTF-8, nome de arquivo com a data do dia) — primeiro uso desse padrão de
+exportação no projeto.
+
+Zero alteração de API/backend: `GET /api/organograma-membros` já retornava todos os membros de todos
+os cartões, e `PUT /api/organograma-membros/:id` já permitia trocar `organograma_item_id` livremente
+(com as mesmas validações de servidor de sempre). Como extra, a lista de "locais" (cartões) à
+esquerda da tela mestre-detalhe ganhou um tooltip próprio (mesmo padrão de `RN-ORGANOGRAMA-040`,
+posicionado via JS por essa lista rolar) para mostrar o rótulo completo quando truncado.
+
+Nova regra `RN-ORGANOGRAMA-043` em `docs/REGRAS-DE-NEGOCIO.md` (complementa `RN-ORGANOGRAMA-040`
+para o tooltip da lista de "locais"); novo padrão em `docs/DESIGN-SYSTEM.md`.
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/painel.js`. Testado via Playwright
+  (login Master): ordenação alfabética confirmada (`Mara Pires` → `Marcelo Peixoto Azevedo` →
+  `Marcelo Tamashiro` → `Paulo Fernando Silva Ricca` → `Paulo Henrique Machado`); busca por nome
+  ("marcelo") restringiu corretamente aos dois Marcelos; busca por setor ("CGI") casou os membros do
+  cartão CGI; filtro de Setor mostrou só os valores com membro existente, e selecioná-lo restringiu
+  corretamente as opções do filtro de Cargo/Função na SSP aos valores realmente presentes nesse
+  recorte; criação a partir da Lista (escolhendo um Cartão/Setor no novo campo) funcionou, contagem
+  foi de 5→6; edição a partir da Lista funcionou, com o campo Cartão/Setor pré-preenchido
+  corretamente; exclusão a partir da Lista (via diálogo de confirmação já existente) funcionou,
+  contagem voltou a 5; exportação CSV gerada com cabeçalho e linhas corretos, separador `;`, BOM UTF-8
+  presente, nome de arquivo com a data do dia. Zero erros de console em todos os testes. Teste de
+  regressão dedicado na tela mestre-detalhe "Membros do Organograma" confirmou: campo Cartão/Setor
+  continua oculto (`hidden:true`) e auto-preenchido lá, ciclo completo de criar/excluir membro
+  funciona exatamente como antes, zero erros de console. Scripts e capturas de tela temporários
+  removidos ao final (`git status --short` conferido sem sobra de arquivo de teste).
+- **Validator**: autovalidação — filtros em cascata e diálogo compartilhado implementados sem
+  duplicar formulário nem view; campo condicional isolado por flag de módulo, sem interferir no
+  fluxo já `confirmada` da tela mestre-detalhe (`RN-ORGANOGRAMA-037`/`038`); nenhuma duplicação de
+  lógica de exclusão em cascata (reaproveitada, não reescrita); `docs/REGRAS-DE-NEGOCIO.md` e
+  `docs/DESIGN-SYSTEM.md` atualizados e conferidos contra o diff.
+- **Security Specialist**: nenhuma mudança de API, permissão ou autenticação — a tela reaproveita os
+  mesmos endpoints e a mesma permissão (`organograma`) já auditados; `escapeHtml` mantido em todos os
+  campos de texto do usuário renderizados na tabela e no CSV (nome, cargos, setor, e-mail, ramal);
+  exportação CSV é só-leitura do lado do cliente (não expõe nada que a tela já não mostrasse) e não
+  envia dado a nenhum serviço externo. Sem achados.

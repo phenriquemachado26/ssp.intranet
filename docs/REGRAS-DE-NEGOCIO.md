@@ -1477,6 +1477,58 @@ Administrador do Site.
     `reconcileSeed` casa por **nome** (não por id, independente da ordem de inserção) e só preenche
     quando o campo ainda está vazio, para não sobrescrever um contato real que o visitante já tenha
     preenchido manualmente num membro já existente.
+- **RN-ORGANOGRAMA-043** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário — "em
+  organograma, crie ao lado de membros do organograma, um botão com o nome lista, o qual deve listar
+  todos os membros cadastrados, por ordem alfabetica, deve possibilitar realizar busca, por nome e
+  setores, deve possuir filtros, em cascata [...], possibilitando também incluir, excluir e editar,
+  deve possibilitar exportar as informações"): novo botão "Lista", ao lado de "Membros do
+  Organograma" no cabeçalho da tela Organograma, abrindo uma nova tela (`#organograma-membros-lista-view`)
+  que lista **todos** os membros cadastrados de **todos** os cartões numa única tabela, diferente da
+  tela mestre-detalhe existente (`RN-ORGANOGRAMA-037`/`038`), que mostra só os membros do cartão
+  selecionado.
+  - **Ordenação**: alfabética por nome (`localeCompare` com locale `pt-BR`), sempre, independente de
+    busca/filtro.
+  - **Busca**: um único campo, casa contra nome do membro **ou** rótulo do setor/cartão
+    (`organogramaQuadroLabel`), sem acento/maiúscula (mesma normalização já usada pela busca de
+    "locais" da tela mestre-detalhe).
+  - **Filtros em cascata**: três dimensões — Setor, Cargo/Função na SSP, Cargo/Função externo (com
+    opção "Sem cargo externo" para quem não tem o campo preenchido). Cada `<select>` é recalculado a
+    cada render a partir do dataset completo filtrado pela busca **e** pelos demais filtros já
+    ativos, exceto a própria dimensão (parâmetro `excludeKey`) — nunca oferece um valor que se tornou
+    impossível dado o restante da seleção. Se um filtro já escolhido deixar de existir entre as
+    opções recalculadas, é limpo automaticamente e a tela re-renderiza uma vez. Aplicação imediata
+    (`onchange`/`input`, sem botão "Aplicar"), com botão único "Limpar filtros".
+  - **Incluir/editar**: reaproveita o mesmo diálogo (`#organograma-membro-dialog`) da tela
+    mestre-detalhe, sem duplicar formulário. Como a Lista não tem cartão pré-selecionado, ganha um
+    campo novo, "Cartão/Setor" (`#organograma-membro-setor-row`), com `datalist` de todos os cartões
+    (mesmo padrão exato-por-texto já usado pelo campo "Membro superior") — visível só quando o
+    diálogo é aberto a partir da Lista (flag `organogramaMembroDialogFromList`); na tela
+    mestre-detalhe continua oculto e auto-preenchido pelo cartão já selecionado lá, **sem nenhuma
+    mudança de comportamento** nessa tela (verificado por teste de regressão dedicado). Trocar o
+    Cartão/Setor limpa e restringe de novo as opções de "Membro superior" ao novo cartão escolhido.
+    Nenhuma mudança de API/backend foi necessária: o endpoint `GET /api/organograma-membros` já
+    retornava todos os membros de todos os cartões, e `PUT /api/organograma-membros/:id` já permitia
+    trocar `organograma_item_id` livremente (validando no servidor que o cartão existe e que
+    "Membro superior", se houver, pertence ao mesmo cartão).
+  - **Excluir**: mesmo fluxo de confirmação e exclusão em cascata de descendentes já usado na tela
+    mestre-detalhe (`RN-ORGANOGRAMA-037`), reaproveitado sem alteração.
+  - **Exportar**: botão "Exportar CSV" gera um arquivo com o resultado **atualmente filtrado/buscado**
+    (não o total irrestrito), colunas Nome / Cargo-Função na SSP / Cargo-Função externo / Setor /
+    Ramal / E-mail, separador `;` (não `,`, para abrir corretamente no Excel em `pt-BR`, onde `,` é o
+    separador decimal), com BOM UTF-8 (`﻿`) para acentos exibirem corretamente, nome de arquivo
+    `membros-organograma-<AAAA-MM-DD>.csv`.
+  - Arquivos: `painel.html`, `assets/js/painel.js`. Nenhuma alteração em `assets/js/mock-backend.js`
+    nem em `docs/API.md` (endpoints reaproveitados sem mudança de contrato).
+
+Complemento de `RN-ORGANOGRAMA-040` (mesmo dia, sem criar regra nova): a lista de "locais" (cartões)
+à esquerda da tela mestre-detalhe "Membros do Organograma" ganhou o mesmo balão `.org-node-tooltip`
+ao passar o mouse/focar num item, mostrando o rótulo completo do cartão quando o texto é truncado por
+`text-overflow:ellipsis` (`.organograma-membros-local-text`). Como essa lista rola
+(`overflow-y:auto`), o balão não pode usar só `:hover`/CSS puro — ficaria recortado pela área de
+rolagem dependendo da posição do scroll. Posicionado via JS (`positionOrganogramaMembroLocalTooltip`,
+`position:fixed` em coordenadas de viewport, classe `.org-node-tooltip.is-fixed`), abrindo para cima
+por padrão e virando para baixo quando não há espaço acima do item. Arquivos: `assets/js/painel.js`,
+`assets/css/styles.css`.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1656,6 +1708,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: nova tela "Lista" de membros do Organograma (`RN-ORGANOGRAMA-043`), a pedido do
+  usuário — tabela única com todos os membros de todos os cartões, ordem alfabética, busca por
+  nome/setor, 3 filtros em cascata (Setor, Cargo/Função na SSP, Cargo/Função externo), incluir/
+  editar/excluir reaproveitando o diálogo existente (com um novo campo "Cartão/Setor", visível só
+  nessa tela) e exportação CSV (`;`, BOM UTF-8) do resultado filtrado. Zero mudança de API/backend.
+  Complementa também `RN-ORGANOGRAMA-040` (sem regra nova): tooltip próprio na lista de "locais" da
+  tela mestre-detalhe, posicionado via JS (`position:fixed`) por essa lista rolar.
 - 15/12/2026: adicionados ramal e e-mail fictícios aos 5 membros do cartão CGI (ajuste de
   `RN-ORGANOGRAMA-042`, não regra nova), a pedido do usuário. `SEED_VERSION` 39→40; upgrade casa por
   nome e só preenche campo vazio, preservando qualquer contato real já editado manualmente.

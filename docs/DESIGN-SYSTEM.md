@@ -431,6 +431,40 @@ correspondente, não ao final da lista.
   `#resolucoes-pdf-dialog`). Candidato a reaproveitar em qualquer futura tela pública de consulta
   a conteúdo só-leitura com filtros múltiplos e anexos.
 
+## Lista cross-cadastro com filtros em cascata e exportação CSV (Membros do Organograma)
+
+- Padrão novo (`#organograma-membros-lista-view`, `RN-ORGANOGRAMA-043`, 15/12/2026) para uma tela
+  que lista **todos** os registros de um sub-cadastro vinculado, independente do item-pai a que cada
+  um pertence — diferente da tela mestre-detalhe (`RN-ORGANOGRAMA-037`), que mostra só os registros
+  do item-pai selecionado. Reaproveita a mesma tabela/diálogo de edição do cadastro mestre-detalhe,
+  sem duplicar formulário.
+- **Busca**: um único campo texto, casa contra múltiplos campos do registro (não só o nome) —
+  diferente de `.resolucoes-search-bar`, que busca só um campo por aba.
+- **Filtros em cascata** (`.audit-filters` como base visual, aplicação imediata via
+  `onchange`/`input`, sem botão "Aplicar" — diferente do padrão de Logs de Auditoria, que exige
+  "Filtrar"/"Limpar" e opções estáticas): cada `<select>` de filtro é recalculado a cada render a
+  partir do dataset completo, filtrado pela busca **e** pelos demais filtros já ativos, **exceto a
+  própria dimensão** (parâmetro `excludeKey`) — nunca oferece um valor que o restante da seleção
+  tornou impossível. Mais restritivo que o padrão de `<datalist>` dinâmico de Resoluções/Convênios
+  (que recalcula a partir dos dados reais, mas não exclui a própria dimensão do filtro cruzado). Se
+  um filtro já escolhido deixar de existir entre as opções recalculadas, é limpo automaticamente e a
+  tela re-renderiza uma vez (no máximo uma vez por dimensão, já que um reset só pode encolher o
+  conjunto de filtros ativos). Um único botão "Limpar filtros" (não um por dimensão).
+- **Campo de escopo condicional no diálogo compartilhado**: quando o diálogo de edição não tem
+  contexto de item-pai pré-selecionado (aberto a partir da Lista, não da tela mestre-detalhe), ganha
+  um campo extra visível só nesse caso (`<div hidden>` alternado por uma flag de módulo, ex.
+  `organogramaMembroDialogFromList`), com `datalist` de todos os itens-pai possíveis (mesmo padrão
+  exato-por-texto dos demais seletores por texto do painel). Na tela mestre-detalhe original esse
+  campo continua oculto e auto-preenchido, sem nenhuma mudança de comportamento lá.
+- **Exportação CSV**: botão próprio, exporta o resultado **atualmente filtrado/buscado** (não o
+  total irrestrito). Separador `;` (não `,`, por causa do `,` decimal do Excel em `pt-BR`), BOM UTF-8
+  prefixado (`﻿`) para acentos abrirem corretamente, `Blob`+`URL.createObjectURL`+`<a download>`
+  temporário+`URL.revokeObjectURL`, nome de arquivo com a data do dia
+  (`<entidade>-<AAAA-MM-DD>.csv`). Primeiro uso desse padrão de exportação no projeto — candidato a
+  reaproveitar em qualquer tela futura de listagem tabular.
+- Candidato a reaproveitar em qualquer sub-cadastro futuro vinculado a um item-pai que também
+  precise de uma visão cross-item, com busca, filtros e exportação.
+
 ## Acessibilidade
 
 - Elementos interativos usam HTML semântico.

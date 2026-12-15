@@ -657,3 +657,21 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   de tema (`--gold`, `--blue`, `--detail-on-light`, etc.) neste projeto, sempre checar qual Perfil
   Visual está ativo naquele `localStorage` antes de supor erro no CSS — o valor "errado" pode ser só
   o tema customizado daquela sessão de teste específica, não um bug na regra.
+- **15/12/2026 — num teste Playwright, um segundo `<dialog>.showModal()` enquanto outro já está
+  aberto não lança erro nem fica visível, mas os `page.fill()` seguintes travam em "element is not
+  visible".** Testando a nova tela "Lista" de Membros do Organograma, um `<dialog>` de sucesso
+  (ex.: "Membro incluído.") ficava aberto quando o teste tentava abrir, em seguida, o diálogo de
+  edição — o preenchimento via JS funcionava (`page.inputValue()` lia o valor certo), mas o diálogo
+  de edição não estava de fato visível, e um `page.fill()` posterior (que exige visibilidade) dava
+  timeout. `<dialog>` nativo não suporta dois modais abertos e visíveis ao mesmo tempo. Lição: em
+  scripts de teste deste projeto, fechar todo `dialog[open]` explicitamente
+  (`document.querySelectorAll('dialog[open]').forEach(d=>d.close())`) antes de qualquer ação que
+  abra um novo diálogo, não só confiar que o diálogo anterior "deve" ter sido fechado pelo fluxo.
+- **15/12/2026 — um `<input list="...">` + `<datalist>` neste projeto exige o texto **completo e
+  exato** de uma `<option>`, não um prefixo/substring; o navegador não autocompleta.** Testando o
+  novo campo "Cartão/Setor" (texto exibido, ex., "CGI — Coordenadoria de Gestão da Informação"),
+  preencher só "CGI" não casava com nenhuma entrada do mapa texto→id interno, e o submit retornava
+  "Selecione um cartão/setor válido da lista de sugestões." — não é bug da tela, é o mesmo
+  comportamento já usado de propósito pelos demais seletores por texto do painel (ex.: "Membro
+  superior"). Lição: ao escrever um teste que preenche um campo desses, ler o valor real da opção no
+  DOM (`page.$eval('#id-options option', el=>el.value)`) em vez de adivinhar/abreviar o texto.
