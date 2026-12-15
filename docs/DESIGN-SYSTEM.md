@@ -370,8 +370,17 @@ correspondente, não ao final da lista.
   navegador, `title`), mas sem o botão próprio: ancorado direto no elemento truncado
   (`position:relative`), aparece com `:hover`/`:focus-within` (sem necessidade de `:focus-visible`
   dedicado nem de alternância por clique, pois o elemento não é um botão isolado — o cartão inteiro
-  já tem alvos focáveis próprios, como o botão de expandir/recolher). Ver `.org-node`/`.org-node-tooltip`
-  em `assets/css/styles.css` e `organogramaNodeHtml`/`organogramaPreviewNodeHtml`.
+  já tem alvos focáveis próprios, como o botão de expandir/recolher). Padrão **único para todo
+  cartão** da página pública — árvore principal, quadros complementares (Autarquia/Fundos/Grupos,
+  `organogramaQuadroNodeHtml`) e pré-visualização do painel; nenhuma variante mantém `title` nativo,
+  nem no cartão inteiro nem nos campos internos truncados (`.org-desc`/`.org-lei`), para não haver
+  dois padrões de tooltip coexistindo na mesma página. Elemento com `position:relative` próximo ao
+  topo da árvore ganha folga vertical extra (`.organograma-tree-wrap` com mais `padding-top`) e o
+  cartão em hover/foco sobe acima de qualquer outro elemento da página (`z-index:20`, maior que a
+  busca flutuante) — sem isso, o balão de um cartão muito perto do topo pode ficar visualmente
+  espremido ou sobreposto por conteúdo acima dele. Ver `.org-node`/`.org-node-tooltip` em
+  `assets/css/styles.css` e `organogramaNodeHtml`/`organogramaQuadroNodeHtml`/
+  `organogramaPreviewNodeHtml`.
 
 ## Busca flutuante (página pública do Organograma)
 

@@ -38,7 +38,7 @@ function organogramaNodeHtml(item,isOpen){
   const icon=item.parent_id==null?'building':'office';
   const label=[item.sigla,item.descricao].filter(Boolean).join(' — ');
   const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
-  const descricao=(item.sigla&&item.descricao)?`<span class="org-desc" title="${escapeOrg(item.descricao)}">${escapeOrg(item.descricao)}</span>`:'';
+  const descricao=(item.sigla&&item.descricao)?`<span class="org-desc">${escapeOrg(item.descricao)}</span>`:'';
   const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao].filter(Boolean).join(' ')));
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
@@ -315,14 +315,16 @@ function organogramaQuadroNodeHtml(item,isOpen){
   const icon=item.parent_id===null?'building':'office';
   const label=[item.sigla,item.descricao].filter(Boolean).join(' — ');
   const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
-  const descricaoHtml=(item.sigla&&item.descricao)?`<span class="org-desc" title="${escapeOrg(item.descricao)}">${escapeOrg(item.descricao)}</span>`:'';
-  const leiHtml=item.lei?`<span class="org-desc org-lei" title="${escapeOrg(item.lei)}">${escapeOrg(item.lei)}</span>`:'';
+  const descricaoHtml=(item.sigla&&item.descricao)?`<span class="org-desc">${escapeOrg(item.descricao)}</span>`:'';
+  const leiHtml=item.lei?`<span class="org-desc org-lei">${escapeOrg(item.lei)}</span>`:'';
   const hasChildren=organogramaQuadrosChildren(item.id).length>0;
   const toggle=hasChildren?`<button type="button" class="org-toggle" data-organograma-quadro-toggle="${item.id}" aria-expanded="${isOpen}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao].filter(Boolean).join(' ')));
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
-  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}" title="${escapeOrg(label)}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}</div>`;
+  // RN-ORGANOGRAMA-040: mesmo balão de tooltip dos demais cartões (não mais `title` nativo), para que
+  // os quadros complementares (Autarquia/Fundos/Grupos) sigam o mesmo padrão visual da árvore principal.
+  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 function organogramaQuadroBranchHtml(item,forceOpen){

@@ -148,7 +148,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-collapse-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white)}
 @media(max-width:620px){.organograma-search-row{top:82px;left:10px}.organograma-heading{padding-top:86px}}
 .organograma-hint{max-width:640px;margin:10px auto 0;padding:0 24px;text-align:center;color:var(--muted);font-size:13px}
-.organograma-tree-wrap{overflow-x:auto;padding:28px 12px 48px}
+.organograma-tree-wrap{overflow-x:auto;padding:48px 12px 48px}
 .org-tree-canvas{position:relative;display:inline-flex;min-width:100%;justify-content:center}
 .org-tree-canvas>.org-branch{padding:0 10px}
 .view-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -198,8 +198,12 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-node-tooltip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);width:max-content;max-width:min(260px,calc(100vw - 48px));padding:9px 13px;color:#fff;background:#1a2733;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;text-align:left;box-shadow:0 10px 24px rgba(11,45,72,.28),0 2px 6px rgba(11,45,72,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:6}
 .org-node-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1a2733}
 .org-node:hover .org-node-tooltip,.org-node:focus-within .org-node-tooltip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+/* RN-ORGANOGRAMA-040: cartão ativo sobe acima de qualquer outro elemento da página (inclusive a
+   busca flutuante, `.organograma-search-row`, `z-index:15`) enquanto o tooltip está visível, para o
+   balão nunca ficar atrás de conteúdo mais acima na árvore (ex.: cartão-raiz perto do título). */
+.org-node:hover,.org-node:focus-within{z-index:20}
 @media(max-width:720px){
-  .organograma-tree-wrap{padding:20px 6px 36px}
+  .organograma-tree-wrap{padding:36px 6px 36px}
   .org-children,.org-children-row{flex-direction:column;gap:42px;padding:48px 0 0 22px}
   .org-children>.org-branch,.org-children-row>.org-branch{align-items:flex-start;padding:0}
   .org-node{width:min(270px,calc(100vw - 72px))}

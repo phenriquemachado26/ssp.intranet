@@ -2910,3 +2910,41 @@ Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/c
   SVG, apresentação de um tooltip); nenhum endpoint, payload, permissão, autenticação ou dado sensível
   envolvido. O texto exibido no tooltip é o mesmo que já era exposto antes via `title` (nenhuma
   informação nova revelada). Sem achados.
+
+## 15/12/2026 — Tooltip do organograma: corrige sobreposição e unifica em todos os cartões
+
+Dois ajustes, no mesmo dia, logo após a entrega anterior. (1) O usuário reportou que o tooltip do
+cartão-raiz ("SSP") aparecia atrás do título "Organograma". Investigado: o balão tinha só ~9px de
+folga vertical entre o fim do título e o seu próprio topo — insuficiente, já que a descida de
+caracteres do título (fonte decorativa) ocupa mais espaço visual do que a caixa de layout do texto
+sozinha. Corrigido aumentando o `padding-top` de `.organograma-tree-wrap` (28px→48px desktop,
+20px→36px em telas estreitas) e, como segurança adicional, elevando `.org-node` para `z-index:20`
+em `:hover`/`:focus-within` (acima de qualquer outro elemento da página, inclusive a busca
+flutuante). (2) O usuário pediu que a forma de exibir ao passar o mouse fosse padrão em **todo**
+cartão da página pública, incluindo os quadros complementares "Autarquia", "Fundos" e "Grupos" —
+esses ainda usavam o tooltip nativo do navegador (`title`), não o balão novo. Migrados para
+`.org-node-tooltip`, e removido um `title` nativo residual que sobrava na descrição truncada dentro
+do cartão (`.org-desc`/`.org-lei`, redundante com o tooltip do cartão inteiro).
+
+Ajusta `RN-ORGANOGRAMA-040` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova) e
+`docs/DESIGN-SYSTEM.md` (padrão de tooltip documentado como único para todo cartão da página
+pública).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/organograma.js` sem erros. Testado via Playwright:
+  folga entre o título "Organograma" e o topo do balão do cartão-raiz subiu de ~9px para ~29px;
+  captura de tela confirma texto do balão totalmente legível, sem glifo do título cruzando por cima;
+  cartões "Autarquia"/"Fundos"/"Grupos" não têm mais `title` nativo, mostram `.org-node-tooltip` com
+  o texto correto ("Autarquia" confirmado); nenhum `.org-desc` da página pública mantém `title`;
+  colunas laterais independentes e conectores SVG (entrega anterior) seguem funcionando sem
+  regressão. Zero erros de console. Scripts e capturas de tela temporários removidos ao final.
+- **Validator**: autovalidação — a correção de sobreposição ataca a causa raiz (falta de espaço
+  vertical) em vez de só mascarar o sintoma; a unificação do tooltip remove a única exceção que
+  restava ao padrão novo (quadros complementares), sem deixar nenhum cartão público em modo misto.
+  `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança
+  sem gatilho.
+- **Security Specialist**: mudança puramente visual/client-side (espaçamento CSS, `z-index`, troca
+  de `title` por tooltip próprio em mais dois tipos de cartão); nenhum dado novo exposto — mesmo
+  texto que o `title` já mostrava antes. Sem achados.

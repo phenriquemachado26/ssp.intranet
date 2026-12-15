@@ -1404,6 +1404,21 @@ Administrador do Site.
   `organogramaLabel` já retornava na pré-visualização do painel) — só a apresentação visual mudou.
   Aplicado às duas superfícies (`assets/js/organograma.js`, `assets/js/painel.js`,
   `assets/css/styles.css`), mesmo precedente de manter as duas em sincronia.
+  - **Padrão único para todo cartão da página pública** (ajuste no mesmo dia, a pedido do usuário —
+    "deve ser padrão a forma de exibir ao passar o mouse, incluindo nos cartões da autarquia fundos
+    e grupos"): os cartões dos quadros complementares (`organogramaQuadroNodeHtml` — "Autarquia",
+    "Fundos", "Grupos") usavam `title` nativo antes deste ajuste; passam a usar o mesmo
+    `.org-node-tooltip`. Removido também o `title` nativo residual que ainda existia na descrição
+    truncada dentro do cartão (`.org-desc`/`.org-lei`, nas duas superfícies) — texto redundante com o
+    que o tooltip do cartão inteiro já mostra, e que quebrava a consistência do padrão novo.
+  - **Correção de sobreposição visual**: o balão do cartão-raiz (próximo ao título "Organograma")
+    chegava a sobrepor o próprio título da página, por falta de espaço vertical entre o fim do título
+    e o topo do balão (~9px, insuficiente para a altura do balão mais a distância de 12px do cartão).
+    Corrigido de duas formas: (1) `.organograma-tree-wrap` ganhou mais `padding-top` (28px→48px no
+    desktop, 20px→36px em `max-width:720px`), dando folga vertical ao cartão-raiz; (2)
+    `.org-node:hover`/`.org-node:focus-within` ganham `z-index:20` (acima da busca flutuante,
+    `.organograma-search-row`, `z-index:15`), para o cartão ativo e seu balão sempre vencerem
+    qualquer outro conteúdo da página em caso de proximidade futura, por segurança.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1602,7 +1617,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   arredondados, seta, transição suave). Aplicado às duas superfícies. Verificado via Playwright:
   atributo `title` removido de `.org-node`; balão escondido por padrão (`visibility:hidden`);
   aparece ao posicionar o mouse sobre o cartão; texto exibido idêntico ao que o `title` mostrava
-  antes. Zero erros de console em ambos os testes.
+  antes. Zero erros de console em ambos os testes. Dois ajustes no mesmo dia, logo em seguida: (a) o
+  usuário notou que o balão do cartão-raiz ("SSP") aparecia sobreposto ao título "Organograma" —
+  investigado e confirmado como falta de espaço vertical entre o fim do título e o topo do balão
+  (~9px de folga, insuficiente); corrigido aumentando o `padding-top` de `.organograma-tree-wrap`
+  (28px→48px desktop, 20px→36px em telas estreitas) e, por segurança, elevando o `z-index` do
+  cartão em `:hover`/`:focus-within` para acima de qualquer outro elemento da página. Reverificado
+  via Playwright: folga entre o título e o balão subiu de ~9px para ~29px, captura de tela confirma
+  texto do balão totalmente legível, sem sobreposição. (b) o usuário pediu que a forma de exibir ao
+  passar o mouse fosse "padrão", incluindo nos cartões de "Autarquia", "Fundos" e "Grupos" (os
+  quadros complementares) — esses cartões ainda usavam `title` nativo; migrados para o mesmo
+  `.org-node-tooltip`. Também removido um `title` nativo residual que sobrava na descrição truncada
+  dentro do cartão (`.org-desc`/`.org-lei`), redundante com o tooltip do cartão inteiro. Verificado
+  via Playwright: nenhum `.org-node` ou `.org-desc` da página pública mantém atributo `title`; cartão
+  "Autarquia" mostra o balão com o texto esperado. Zero erros de console.
 - 15/12/2026: dois ajustes de usabilidade pedidos pelo usuário logo após a entrega do vínculo em
   cascata entre membros ("nos membros cadastrados, não exibir o id" + "exibir os membros vinculados,
   em forma de cascata, aoi clicar expandi[r]"), ajustam `RN-ORGANOGRAMA-038`: (1) o seletor "Membro
