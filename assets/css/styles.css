@@ -128,9 +128,13 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-preview-tree .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
 .organograma-preview-tree .org-children-row{display:flex;padding-top:60px;position:relative}
 .organograma-preview-tree .org-children-row>.org-branch{padding:0 10px}
-.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);column-gap:0;row-gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
-.organograma-preview-tree .org-lateral-preview-row.side-left{grid-column:1;justify-self:end}
-.organograma-preview-tree .org-lateral-preview-row.side-right{grid-column:3;justify-self:start}
+/* RN-ORGANOGRAMA-044: linhas posicionadas via JS (`layoutOrganogramaLateralRows`), não mais CSS Grid
+   — o passo vertical depende da altura real de cada cartão (variável conforme o texto), o que uma
+   trilha de grid de tamanho fixo não acompanha sem risco de sobreposição em cartões mais altos. */
+.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+.organograma-preview-tree .org-lateral-preview-row{position:absolute;top:0;width:var(--org-lateral-col);display:flex}
+.organograma-preview-tree .org-lateral-preview-row.side-left{right:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-end}
+.organograma-preview-tree .org-lateral-preview-row.side-right{left:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-start}
 .organograma-page{min-height:65vh;padding:48px 0 70px;overflow-x:hidden}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{position:relative;margin-bottom:6px}
@@ -205,9 +209,10 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-children .org-children .org-children,.org-children .org-children .org-children-row{flex-direction:column;gap:30px;padding:56px 0 0 34px}
 .org-children .org-children .org-children>.org-branch,.org-children .org-children .org-children-row>.org-branch{align-items:flex-start;padding:0}
 .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
-.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);column-gap:0;row-gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
-.org-lateral-public-row.side-left{grid-column:1;justify-self:end}
-.org-lateral-public-row.side-right{grid-column:3;justify-self:start}
+.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+.org-lateral-public-row{position:absolute;top:0;width:var(--org-lateral-col);display:flex}
+.org-lateral-public-row.side-left{right:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-end}
+.org-lateral-public-row.side-right{left:calc(50% + var(--org-lateral-gap)/2);justify-content:flex-start}
 .org-node{position:relative;display:flex;align-items:center;gap:10px;width:min(270px,84vw);height:88px;padding:0 50px 0 12px;color:#1a1a1a;text-align:left;background:white;border-radius:70px;box-shadow:0 8px 18px rgba(11,45,72,.1),0 2px 4px rgba(11,45,72,.07),inset 0 0 0 1px rgba(0,0,0,.07);box-sizing:border-box;transition:box-shadow .15s,opacity .15s;z-index:1}
 .org-node::before{content:'';position:absolute;inset:-5px;border:6px solid var(--org-accent);border-radius:inherit;clip-path:inset(0 calc(100% - 44px) 0 0);pointer-events:none}
 .org-badge{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--org-light);color:var(--org-ink);flex:none}
@@ -236,8 +241,11 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
   .org-children,.org-children-row{flex-direction:column;gap:42px;padding:48px 0 0 22px}
   .org-children>.org-branch,.org-children-row>.org-branch{align-items:flex-start;padding:0}
   .org-node{width:min(270px,calc(100vw - 72px))}
-  .org-lateral-public{width:auto;display:block}
-  .org-lateral-public-row.side-left,.org-lateral-public-row.side-right{justify-self:auto}
+  /* Volta ao empilhamento simples de sempre (uma coluna só, ordem do DOM) — a posição `absolute` e a
+     altura calculadas via JS para o visual de escada em telas largas não fazem sentido numa única
+     coluna estreita; `!important` neutraliza o `top`/`height` que o JS define via `style` inline. */
+  .org-lateral-public{width:auto;height:auto!important;position:static}
+  .org-lateral-public-row{position:static!important;top:auto!important;width:auto;display:block}
 }
 .organograma-quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1100px;margin:36px auto 0;padding:0 24px}
 .organograma-quadro{min-width:0;padding:10px 4px;background:white;border:1px solid var(--line);border-radius:12px}

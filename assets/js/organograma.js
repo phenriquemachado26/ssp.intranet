@@ -62,8 +62,11 @@ function organogramaBranchHtml(item,forceOpen){
   const lateralChildren=children.filter(c=>c.layout==='lateral'&&!organogramaChildren(c.id).length);
   const treeChildren=children.filter(c=>!lateralChildren.includes(c));
   const treeHtml=treeChildren.length?`<div class="org-children-row">${treeChildren.map(child=>`<div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div>`).join('')}</div>`:'';
-  let lateralLeftRow=0,lateralRightRow=0;
-  const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>{const isLeft=i%2===0;const row=isLeft?++lateralLeftRow:++lateralRightRow;return `<div class="org-lateral-public-row ${isLeft?'side-left':'side-right'}" style="grid-row:${row}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`}).join('')}</div>`:'';
+  // RN-ORGANOGRAMA-044 (15/12/2026, a pedido do usuário — "precisava que o visual fosse de zig zag,
+  // uma escada"): o lado ainda alterna a cada item (`i%2===0`), mas a posição vertical de cada um não
+  // vem mais do HTML/CSS — é calculada em JS por `layoutOrganogramaLateralRows` (ver
+  // `drawOrganogramaLines`), um degrau por cartão em vez de um patamar para cada par.
+  const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>{const isLeft=i%2===0;return `<div class="org-lateral-public-row ${isLeft?'side-left':'side-right'}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`}).join('')}</div>`:'';
   const childrenHtml=`<div class="org-children${lateralChildren.length?' has-lateral':''}" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${lateralHtml}${treeHtml}</div>`;
   return node+childrenHtml;
 }
@@ -73,6 +76,26 @@ function organogramaIconElement(){
   svg.id='organograma-lines';
   svg.setAttribute('aria-hidden','true');
   return svg;
+}
+
+// RN-ORGANOGRAMA-044 (15/12/2026, a pedido do usuário — visual de "escada"/zigue-zague, mantendo a
+// mesma distância de hoje entre cartões do mesmo lado): posiciona cada linha de `.org-lateral-public`
+// via JS (`position:absolute` no CSS), em vez de uma trilha de grid de altura fixa — o passo de cada
+// cartão para o próximo é metade da própria altura (variável conforme o texto) mais metade do
+// espaçamento padrão (`GAP`), então dois cartões do MESMO lado (2 passos) ficam separados por
+// ~altura+GAP, igual ao espaçamento de antes desta mudança; cartões de lados opostos (1 passo) ficam
+// mais próximos, sobrepondo-se parcialmente na vertical — inofensivo, já que estão em colunas
+// diferentes — criando o efeito de degraus.
+function layoutOrganogramaLateralRows(wrap){
+  if(!wrap) return;
+  const GAP=16;
+  let top=0;
+  Array.from(wrap.children).forEach(row=>{
+    row.style.top=`${top}px`;
+    top+=row.offsetHeight/2+GAP/2;
+  });
+  const last=wrap.lastElementChild;
+  wrap.style.height=last?`${parseFloat(last.style.top)+last.offsetHeight}px`:'0px';
 }
 
 function drawOrganogramaLines(wrap){
@@ -99,43 +122,33 @@ function drawOrganogramaLines(wrap){
     const lateralWrap=group.querySelector(':scope>.org-lateral-public');
     const afterLateral=!!lateralWrap;
     if(lateralWrap){
-      // RN-ORGANOGRAMA-039: cada par esquerda/direita (mesma posição `grid-row`, via contador
-      // próprio de cada lado no HTML) compartilha uma única linha do tronco central — o tronco
-      // nunca se divide em dois trilhos paralelos; a cada linha, ele se bifurca para os dois lados
-      // ao mesmo tempo (seta para a esquerda e para a direita a partir do mesmo ponto), depois
-      // continua reto até a próxima linha. A ordem no DOM alterna esquerda/direita em pares
-      // (`side-left` sempre antes do `side-right` da mesma linha); o último par pode ter só o lado
-      // esquerdo, quando o total de cartões laterais é ímpar.
+      // RN-ORGANOGRAMA-044: cada cartão lateral tem sua própria posição vertical (um item por
+      // "degrau", não mais um par esquerda/direita na mesma altura) — o tronco central desce em
+      // degraus, bifurcando para um único lado a cada cartão (visual de escada/zigue-zague), não
+      // mais para os dois lados ao mesmo tempo num mesmo ponto.
+      layoutOrganogramaLateralRows(lateralWrap);
       const startY=y;
       const rows=Array.from(lateralWrap.children);
       let cursorY=startY,lastBottom=null;
-      for(let idx=0;idx<rows.length;idx+=2){
-        const leftNode=rows[idx].querySelector(':scope>.org-branch>.org-node');
-        const rightNode=rows[idx+1]?.querySelector(':scope>.org-branch>.org-node');
-        const leftBox=leftNode?leftNode.getBoundingClientRect():null;
-        const rightBox=rightNode?rightNode.getBoundingClientRect():null;
-        const refBox=leftBox||rightBox;
-        if(!refBox) continue;
-        const cy=refBox.top-origin.top+refBox.height/2;
+      rows.forEach(rowEl=>{
+        const node=rowEl.querySelector(':scope>.org-branch>.org-node');
+        if(!node) return;
+        const box=node.getBoundingClientRect();
+        const isLeft=rowEl.classList.contains('side-left');
+        const cy=box.top-origin.top+box.height/2;
         const branchY=cy-10;
         line(`M${x} ${cursorY} V${branchY}`);
-        if(leftBox){
-          const tip=leftBox.right-origin.left+16;
-          line(`M${x} ${branchY} q0 10 -10 10 H${tip+5}`);
-          arrow(tip,cy,90);
-        }
-        if(rightBox){
-          const tip=rightBox.left-origin.left-16;
-          line(`M${x} ${branchY} q0 10 10 10 H${tip-5}`);
-          arrow(tip,cy,-90);
-        }
+        const bend=isLeft?-10:10;
+        const tip=isLeft?box.right-origin.left+16:box.left-origin.left-16;
+        line(`M${x} ${branchY} q0 10 ${bend} 10 H${isLeft?tip+5:tip-5}`);
+        arrow(tip,cy,isLeft?90:-90);
         cursorY=branchY;
-        lastBottom=Math.max(leftBox?leftBox.bottom-origin.top+10:0,rightBox?rightBox.bottom-origin.top+10:0);
-      }
+        lastBottom=box.bottom-origin.top+10;
+      });
       if(lastBottom!=null){
-        // Fecha o tronco até a borda inferior do último par antes de prosseguir — sem este trecho,
-        // a seção seguinte (fileira em árvore ou coluna empilhada) recomeçaria sem nenhum traço
-        // ligando as duas, criando um vão visível.
+        // Fecha o tronco até a borda inferior do último degrau antes de prosseguir — sem este
+        // trecho, a seção seguinte (fileira em árvore ou coluna empilhada) recomeçaria sem nenhum
+        // traço ligando as duas, criando um vão visível.
         line(`M${x} ${cursorY} V${lastBottom}`);
         y=lastBottom;
       }

@@ -1398,6 +1398,41 @@ Administrador do Site.
     precedente de `RN-ORGANOGRAMA-028` de manter as duas em sincronia, embora o pedido do usuário
     tenha mencionado só a página pública.
   - Arquivos: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`.
+- **RN-ORGANOGRAMA-044** `confirmada` (15/12/2026, a pedido do usuário — "precisava que o visual
+  fosse de zig zag, hoje quando visualizo, vejo que Secretaria executiva, esta na mesma linha que
+  ouvidoria da secretaria segurança pública, precisava que o visual fosse de zig zag... uma escada"):
+  substitui, só na forma de exibir a posição vertical, a parte de `RN-ORGANOGRAMA-039` em que pares
+  esquerda/direita compartilhavam a mesma `grid-row` (mesma altura) — o usuário via isso como "dois
+  cartões na mesma linha", não como um zigue-zague. Antes de implementar, como a mudança pedida
+  contrariava o texto já `confirmada` de `RN-ORGANOGRAMA-039`, a conversa foi pausada e confirmada
+  com o usuário (`AskUserQuestion`, três opções: "escada aceitando afastamento maior entre cartões do
+  mesmo lado", "escada com passo menor" ou "manter como hoje") — escolhida a segunda.
+  - **Cada cartão lateral ganha sua própria posição vertical** (um "degrau" por cartão, alternando
+    lado a cada um), em vez de dois cartões (um de cada lado) dividindo a mesma linha. O lado ainda
+    alterna na mesma ordem de exibição de `RN-ORGANOGRAMA-019`.
+  - **Posição calculada em JS, não mais CSS Grid** (`layoutOrganogramaLateralRows`, nova função,
+    duplicada em `assets/js/organograma.js`/`assets/js/painel.js` seguindo o mesmo padrão de
+    duplicação já usado pelo resto do desenho de conectores): o passo entre um cartão e o próximo é
+    metade da altura real do cartão anterior (lida via `offsetHeight`, variável conforme o texto)
+    mais metade do espaçamento padrão de 16px. Resultado: dois cartões do **mesmo lado** (2 degraus)
+    ficam ~altura+16px um do outro — **a mesma distância de antes desta regra**, satisfazendo o
+    pedido de "passo menor"; cartões de **lados opostos** (1 degrau) ficam a metade dessa distância,
+    sobrepondo-se parcialmente na vertical — inofensivo, pois estão em colunas diferentes
+    (esquerda/direita), e é exatamente esse entrelaçamento que cria o efeito de escada/zigue-zague.
+    Trocado porque uma trilha de CSS Grid de altura fixa não acompanha cartões de altura variável
+    (texto mais longo) sem risco de sobrepor cartões do mesmo lado.
+  - **Conector em SVG**: o tronco central desce em degraus, bifurcando para **um único lado** a cada
+    cartão (antes bifurcava para os dois lados ao mesmo tempo, a cada par).
+  - Em telas estreitas (`max-width:720px`), a degradação de `RN-ORGANOGRAMA-027`/`039` é preservada:
+    volta ao empilhamento simples em coluna única, sem zigue-zague — `!important` no CSS neutraliza a
+    posição/altura calculadas em JS para a tela larga.
+  - Verificado via Playwright (1600×1400, página pública e pré-visualização do painel): distância
+    entre cartões do mesmo lado medida em 104px antes e depois da mudança (idêntica); zero
+    sobreposição entre cartões do mesmo lado; fallback mobile (390px) confirmado sem zigue-zague,
+    empilhamento simples; zero erros de console nas três verificações.
+  - Aplicado às duas superfícies (página pública e pré-visualização do painel), mesmo precedente de
+    `RN-ORGANOGRAMA-028`/`039`.
+  - Arquivos: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -1738,6 +1773,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: visual de "escada"/zigue-zague para os cartões em modo lateral, na página pública e na
+  pré-visualização do painel (`RN-ORGANOGRAMA-044`), a pedido do usuário — cada cartão lateral ganha
+  sua própria posição vertical (não mais dois cartões dividindo a mesma linha), calculada em JS para
+  manter a distância entre cartões do mesmo lado igual à de antes (escolha confirmada com o usuário
+  entre três opções, via `AskUserQuestion`, por contrariar o texto já `confirmada` de
+  `RN-ORGANOGRAMA-039`). Verificado via Playwright nas duas superfícies e no fallback mobile.
 - 15/12/2026: na tabela da Lista de membros do Organograma (`RN-ORGANOGRAMA-043`), a pedido do
   usuário ("na coluna contato, manter em duas linhas, email em uma e ramal em outra, na coluna
   Setor, manter em duas, sigla em uma e descrição em outra"): coluna Setor em duas linhas (sigla em

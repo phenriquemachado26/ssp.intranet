@@ -3328,3 +3328,55 @@ console. Script e captura de tela temporários removidos ao final.
   contradiz nenhuma regra `confirmada`.
 - **Security Specialist**: mudança puramente de apresentação (HTML/CSS), `escapeHtml` mantido em
   sigla/descrição/e-mail/ramal. Sem achados.
+
+## 15/12/2026 — Organograma: visual de "escada"/zigue-zague para cartões em modo lateral
+
+A pedido do usuário ("precisava que o visual fosse de zig zag... uma escada"), na página pública e na
+pré-visualização do painel: antes, dois cartões em modo lateral (um de cada lado) dividiam a mesma
+linha/altura — o usuário via isso como "dois cartões na mesma linha", não como zigue-zague.
+
+Essa mudança contrariava o texto já `confirmada` de `RN-ORGANOGRAMA-039` (que tinha, horas antes,
+feito exatamente o oposto — aproximado cartões do mesmo lado para eles não ficarem "tão distantes
+entre eles"). Antes de implementar, a conversa foi pausada e confirmada com o usuário via
+`AskUserQuestion` — três opções: aceitar o afastamento maior entre cartões do mesmo lado, usar um
+passo menor para manter a mesma distância de hoje, ou manter como está. Escolhida a segunda.
+
+Implementado (`RN-ORGANOGRAMA-044`): cada cartão lateral ganha sua própria posição vertical (um
+degrau por cartão), calculada em JS (`layoutOrganogramaLateralRows`, nova função, duplicada em
+`organograma.js`/`painel.js`) em vez de CSS Grid — o passo é metade da altura real do cartão anterior
+mais metade do espaçamento padrão, de forma que dois cartões do mesmo lado (2 degraus) fiquem na
+mesma distância de antes, e cartões de lados opostos (1 degrau) fiquem mais próximos, sobrepondo-se
+parcialmente na vertical (inofensivo, colunas diferentes) — criando o efeito de escada. O conector em
+SVG foi ajustado para bifurcar para um único lado a cada cartão, em vez dos dois ao mesmo tempo.
+
+Verificado via Playwright (1600×1400, página pública e pré-visualização do painel, mais fallback
+mobile 390px): distância entre cartões do mesmo lado medida em 104px antes e depois (idêntica), zero
+sobreposição entre cartões do mesmo lado, fallback mobile sem zigue-zague (empilhamento simples,
+preservado), zero erros de console nas três verificações. Scripts e capturas de tela temporários
+removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado          | Motivo                                                      |
+| ------------------------ | --------------- | ------------------------------------------------------------ |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado   | Nova regra `RN-ORGANOGRAMA-044` + linha no Histórico         |
+| `docs/ARQUITETURA.md`    | sem alteração   | Nenhuma mudança de camada/módulo/fluxo de dados             |
+| `docs/Organograma.md`    | sem alteração   | Nenhuma mudança de arquitetura/fluxo deste próprio documento |
+| `docs/Infraestrutura.md` | n/a             | Projeto sem Docker/deploy                                    |
+| `docs/API.md`            | sem alteração   | Nenhuma mudança de rota/contrato                              |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração   | Mudança é de mecânica de posicionamento (JS em vez de CSS Grid), não um novo padrão visual de componente |
+| `docs/Auth.md`           | n/a             | Nenhuma mudança de autenticação/autorização                   |
+| `docs/RAG.md`            | n/a             | Não aplicável a este projeto                                  |
+| `docs/Progresso.md`      | atualizado      | Esta entrada                                                  |
+| `docs/Memoria.md`        | sem alteração   | Nenhum aprendizado novo de ambiente                           |
+| `docs/Harness.md`        | n/a             | Não aplicável a este projeto                                  |
+
+- **Tester** (eu mesmo): `node --check` sem erros; Playwright nas duas superfícies + fallback mobile,
+  medindo distâncias reais em pixels (não só inspeção visual) para confirmar numericamente que a
+  distância entre cartões do mesmo lado não mudou. Zero erros de console.
+- **Validator**: autovalidação — mudança pausada e confirmada com o usuário antes de implementar, por
+  contrariar `RN-ORGANOGRAMA-039`; opção escolhida foi a que preserva a distância já `confirmada`
+  entre cartões do mesmo lado; aplicado consistentemente às duas superfícies (público e preview),
+  mesmo precedente de `RN-ORGANOGRAMA-028`/`039`.
+- **Security Specialist**: mudança puramente de apresentação (posicionamento visual via JS/CSS), sem
+  novo dado exposto, sem mudança de API/autenticação. Sem achados.
