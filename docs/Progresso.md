@@ -2866,3 +2866,47 @@ Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css
   validação de servidor foi alterado — as validações de ciclo e de escopo por cartão
   (`organogramaMembroWouldCycle`, checagem de `organograma_item_id`) continuam exatamente como
   estavam, auditadas na entrega anterior. Sem achados.
+
+## 15/12/2026 — Organograma público: colunas independentes para cartões laterais + tooltip próprio
+
+Dois ajustes visuais pedidos em sequência. (1) Cartões em modo `lateral` do mesmo lado
+(esquerdo/esquerdo ou direito/direito) ficavam distantes demais entre si, porque formavam uma única
+fila vertical alternando lado a lado (`RN-ORGANOGRAMA-027`). Como essa restrição fazia parte de uma
+regra já `confirmada`, a mudança foi parada e confirmada com o usuário via `AskUserQuestion` antes de
+implementar — escolhida a reestruturação em duas colunas independentes (em vez de só reduzir o
+espaçamento). Nova regra: `RN-ORGANOGRAMA-039`. (2) O tooltip nativo do navegador (`title`) ao passar
+o mouse sobre um cartão foi trocado por um balão próprio (`.org-node-tooltip`), reaproveitando o
+padrão visual já existente do tooltip do ícone de informação (`.organograma-info-tooltip`). Nova
+regra: `RN-ORGANOGRAMA-040`. Ambos aplicados à página pública **e** à pré-visualização do painel,
+seguindo o precedente de `RN-ORGANOGRAMA-028` de manter as duas superfícies em sincronia (o pedido do
+usuário mencionou só a página pública para o primeiro ajuste).
+
+Arquivos alterados: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/organograma.js` e
+  `assets/js/painel.js`. Testado via Playwright na página pública (sem login): distância entre dois
+  cartões laterais do mesmo lado caiu de ~192px (2×altura do cartão + 2×gap) para 104px (altura do
+  cartão + 1×gap) — medido via `getBoundingClientRect()`; conectores SVG continuam desenhando sem
+  erros (markup não vazio); fallback de tela estreita (`max-width:720px`) continua empilhando em
+  coluna única; atributo `title` removido de `.org-node`; balão `.org-node-tooltip` presente, oculto
+  por padrão (`visibility:hidden`) e visível ao posicionar o mouse sobre o cartão, com o texto
+  completo esperado. Testado via Playwright no painel (login Master): mesma distância reduzida entre
+  cartões laterais do mesmo lado na pré-visualização; conectores SVG da pré-visualização sem erros;
+  tooltip sem `title`, com balão próprio. Capturas de tela confirmaram visualmente duas colunas
+  limpas com tronco bifurcado e o balão de tooltip no mesmo estilo do ícone de informação. Zero erros
+  de console em todos os testes. Scripts e capturas de tela temporários removidos ao final, nenhum
+  arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — o tooltip reaproveita 100% do padrão visual já auditado
+  (`.organograma-info-tooltip`), sem CSS novo além do necessário para o próprio componente; a
+  reestruturação do tronco em dois trilhos independentes foi conferida visualmente (captura de tela)
+  e não introduziu sobreposição ou segmentos desconectados; a mudança estrutural que contrariava
+  `RN-ORGANOGRAMA-027` foi parada e confirmada com o usuário antes da implementação, como exige o
+  protocolo; `RN-ORGANOGRAMA-027` foi atualizada para não descrever mais o tronco único, e
+  `RN-ORGANOGRAMA-015` foi atualizada para não descrever mais o tooltip nativo.
+  `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança
+  sem gatilho (ver tabela de sincronização na resposta final).
+- **Security Specialist**: mudança puramente visual/client-side (layout CSS, desenho de conectores
+  SVG, apresentação de um tooltip); nenhum endpoint, payload, permissão, autenticação ou dado sensível
+  envolvido. O texto exibido no tooltip é o mesmo que já era exposto antes via `title` (nenhuma
+  informação nova revelada). Sem achados.

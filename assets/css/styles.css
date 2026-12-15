@@ -128,12 +128,9 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-preview-tree .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
 .organograma-preview-tree .org-children-row{display:flex;padding-top:60px;position:relative}
 .organograma-preview-tree .org-children-row>.org-branch{padding:0 10px}
-.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:flex;flex-direction:column;gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
-.organograma-preview-tree .org-lateral-preview-row{position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);grid-template-rows:1fr;align-items:center}
-.organograma-preview-tree .org-lateral-preview-row.side-left{grid-row:1}
-.organograma-preview-tree .org-lateral-preview-row.side-left>.org-branch{grid-row:1;grid-column:1;justify-self:end}
-.organograma-preview-tree .org-lateral-preview-row.side-right{grid-row:1}
-.organograma-preview-tree .org-lateral-preview-row.side-right>.org-branch{grid-row:1;grid-column:3;justify-self:start}
+.organograma-preview-tree .org-lateral-preview{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);column-gap:0;row-gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+.organograma-preview-tree .org-lateral-preview-row.side-left{grid-column:1;justify-self:end}
+.organograma-preview-tree .org-lateral-preview-row.side-right{grid-column:3;justify-self:start}
 .organograma-page{min-height:65vh;padding:48px 0 70px;overflow-x:hidden}
 .organograma-heading{max-width:900px;margin:0 auto 28px;padding:0 24px;text-align:center}
 .organograma-heading h1{position:relative;margin-bottom:6px}
@@ -179,12 +176,9 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-children .org-children .org-children,.org-children .org-children .org-children-row{flex-direction:column;gap:30px;padding:56px 0 0 34px}
 .org-children .org-children .org-children>.org-branch,.org-children .org-children .org-children-row>.org-branch{align-items:flex-start;padding:0}
 .org-children.has-lateral{flex-direction:column;align-items:center;padding-top:0;gap:0}
-.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:flex;flex-direction:column;gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
-.org-lateral-public-row{position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);grid-template-rows:1fr;align-items:center}
-.org-lateral-public-row.side-left{grid-row:1}
-.org-lateral-public-row.side-left>.org-branch{grid-row:1;grid-column:1;justify-self:end}
-.org-lateral-public-row.side-right{grid-row:1}
-.org-lateral-public-row.side-right>.org-branch{grid-row:1;grid-column:3;justify-self:start}
+.org-lateral-public{--org-lateral-col:300px;--org-lateral-gap:72px;position:relative;display:grid;grid-template-columns:var(--org-lateral-col) var(--org-lateral-gap) var(--org-lateral-col);column-gap:0;row-gap:16px;width:calc(var(--org-lateral-col)*2 + var(--org-lateral-gap));margin:0 auto;padding-top:20px}
+.org-lateral-public-row.side-left{grid-column:1;justify-self:end}
+.org-lateral-public-row.side-right{grid-column:3;justify-self:start}
 .org-node{position:relative;display:flex;align-items:center;gap:10px;width:min(270px,84vw);height:88px;padding:0 50px 0 12px;color:#1a1a1a;text-align:left;background:white;border-radius:70px;box-shadow:0 8px 18px rgba(11,45,72,.1),0 2px 4px rgba(11,45,72,.07),inset 0 0 0 1px rgba(0,0,0,.07);box-sizing:border-box;transition:box-shadow .15s,opacity .15s;z-index:1}
 .org-node::before{content:'';position:absolute;inset:-5px;border:6px solid var(--org-accent);border-radius:inherit;clip-path:inset(0 calc(100% - 44px) 0 0);pointer-events:none}
 .org-badge{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--org-light);color:var(--org-ink);flex:none}
@@ -201,14 +195,16 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-node:has(.org-toggle:hover){box-shadow:0 8px 24px rgba(11,45,72,.2),inset 0 0 0 1px var(--org-accent)}
 .org-node.is-match{outline:3px solid var(--detail-on-light);outline-offset:2px}
 .organograma-tree-wrap.is-searching .org-node:not(.is-match){opacity:.35}
+.org-node-tooltip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);width:max-content;max-width:min(260px,calc(100vw - 48px));padding:9px 13px;color:#fff;background:#1a2733;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;text-align:left;box-shadow:0 10px 24px rgba(11,45,72,.28),0 2px 6px rgba(11,45,72,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:6}
+.org-node-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1a2733}
+.org-node:hover .org-node-tooltip,.org-node:focus-within .org-node-tooltip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
 @media(max-width:720px){
   .organograma-tree-wrap{padding:20px 6px 36px}
   .org-children,.org-children-row{flex-direction:column;gap:42px;padding:48px 0 0 22px}
   .org-children>.org-branch,.org-children-row>.org-branch{align-items:flex-start;padding:0}
   .org-node{width:min(270px,calc(100vw - 72px))}
-  .org-lateral-public{width:auto}
-  .org-lateral-public-row,.org-lateral-public-row.side-left,.org-lateral-public-row.side-right{display:block}
-  .org-lateral-public-row>.org-branch{justify-self:auto}
+  .org-lateral-public{width:auto;display:block}
+  .org-lateral-public-row.side-left,.org-lateral-public-row.side-right{justify-self:auto}
 }
 .organograma-quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1100px;margin:36px auto 0;padding:0 24px}
 .organograma-quadro{min-width:0;padding:10px 4px;background:white;border:1px solid var(--line);border-radius:12px}

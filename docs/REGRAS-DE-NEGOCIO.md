@@ -250,9 +250,9 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   tamanho do texto, e mostra **sigla e descrição juntos** (quando ambas existirem) — diferente da
   pré-visualização do painel, que mostra só o ID em cascata (`RN-ORGANOGRAMA-009`). Texto que não
   couber no espaço fixo é cortado visualmente (reticências), mas o texto completo continua
-  disponível via tooltip nativo do navegador (`title`), mesmo padrão já usado na pré-visualização do
-  painel. Cada cartão também mostra um **selo circular com ícone** à esquerda (ver
-  `RN-ORGANOGRAMA-023`).
+  disponível ao passar o mouse — desde `RN-ORGANOGRAMA-040`, num tooltip próprio (`.org-node-tooltip`),
+  não mais no tooltip nativo do navegador (`title`). Cada cartão também mostra um **selo circular com
+  ícone** à esquerda (ver `RN-ORGANOGRAMA-023`).
 - **RN-ORGANOGRAMA-016** `confirmada`: Cartão com `link` preenchido mostra um **botão circular
   separado** ("ir", ícone de globo com cursor, a pedido do usuário em 12/12/2026 — antes um ícone de
   seta saindo de caixa) que abre a URL numa **nova aba**
@@ -431,10 +431,11 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   a mesma regra de `RN-ORGANOGRAMA-019`**: dentro de um grupo de irmãos, cartões `lateral` sem
   filhos próprios saem da fileira/empilhado padrão (`.org-children-row`) e formam uma lista vertical
   alternando lado esquerdo/direito (`.org-lateral-public`/`.org-lateral-public-row`), ligada a um
-  tronco central em CSS puro, que continua a partir do mesmo eixo do cartão-pai — mesma técnica já
-  usada na pré-visualização (`.org-lateral-preview`, `RN-ORGANOGRAMA-025`), com classes próprias
-  para a página pública. O desenhador de conectores em SVG (`drawOrganogramaLines`) só mira os
-  ramos dentro de `.org-children-row`; a lista lateral nunca usa SVG, só o tronco CSS. Em telas
+  tronco central que continua a partir do mesmo eixo do cartão-pai — mesma técnica já usada na
+  pré-visualização (`.org-lateral-preview`, `RN-ORGANOGRAMA-025`), com classes próprias para a
+  página pública. O desenhador de conectores em SVG (`drawOrganogramaLines`) só mira os ramos
+  dentro de `.org-children-row`, mais a lista lateral (desde `RN-ORGANOGRAMA-028`, que deu seta ao
+  tronco da lista lateral, e `RN-ORGANOGRAMA-039`, que reestruturou esse tronco em dois). Em telas
   estreitas (`max-width:720px`), a lista lateral deixa de alternar lado e empilha em coluna única,
   mesmo comportamento de degradação já aplicado à fileira `arvore`. Os 7 cartões do seed real já
   marcados `lateral` (filhos diretos da SSP: "Secretaria Executiva", "Unidade de Gestão da
@@ -1358,6 +1359,51 @@ Administrador do Site.
     `organogramaMembrosEnsureCollapsedInit`), `assets/css/styles.css` (reaproveita `.organograma-
     list`/`.organograma-group`/`.organograma-node`/`.organograma-row`/`.organograma-toggle`/
     `.organograma-children` já existentes, sem CSS novo).
+- **RN-ORGANOGRAMA-039** `confirmada` (15/12/2026, a pedido do usuário — "na pagina publica do
+  organograma, aqueles que estão cadastrado com o modo de visão lateral, não precisam ficar tão
+  distante entre eles (os que estão do mesmo lado)"): ajusta `RN-ORGANOGRAMA-027`. Antes, os
+  cartões `lateral` formavam **uma única sequência vertical** alternando lado esquerdo/direito — ou
+  seja, dois cartões do mesmo lado sempre tinham um cartão do lado oposto entre eles no fluxo
+  vertical, ficando mais distantes entre si do que o necessário. Como essa restrição estrutural
+  fazia parte do texto já `confirmada` de `RN-ORGANOGRAMA-027`, a mudança foi parada e confirmada
+  com o usuário antes de implementar (`AskUserQuestion`, duas opções: "duas colunas independentes"
+  vs. "só reduzir o espaçamento atual") — escolhida a primeira.
+  - **Cada lado agora empilha de forma independente**: `.org-lateral-public`/`.org-lateral-preview`
+    passam a ser um grid CSS de 3 colunas (esquerda / vão central / direita) com `row-gap:16px`;
+    cada `.org-lateral-public-row`/`.org-lateral-preview-row` recebe um `grid-row` explícito via
+    `style` inline, calculado em JS por um contador **próprio de cada lado** (`lateralLeftRow`/
+    `lateralRightRow` em `organogramaBranchHtml`/`organogramaPreviewBranchHtml`) — não mais um único
+    índice compartilhado (`i`). Resultado: dois cartões consecutivos do mesmo lado ficam separados só
+    pelo `row-gap` (antes, pela soma da altura do cartão do lado oposto mais dois `gap`s). A ordem de
+    exibição (esquerda/direita alternado) continua a mesma de `RN-ORGANOGRAMA-019`; só a posição
+    vertical final deixou de ser compartilhada entre os lados.
+  - **Tronco bifurcado em dois trilhos independentes**: o desenhador de conectores em SVG
+    (`drawOrganogramaLines`/`organogramaPreviewDrawLines`) não podia mais usar um único tronco
+    zigue-zague (que exige ordem de Y crescente no DOM, premissa que deixou de valer com os lados
+    empilhando de forma independente). Passa a desenhar: um traço horizontal curto bifurcando o
+    tronco do cartão-pai em dois, um ramo reto por lado (alinhado à borda do cartão mais próxima do
+    centro), com uma curva + seta por cartão lateral daquele lado; ao final dos dois lados, o tronco
+    central fecha até a posição mais baixa entre os dois antes de prosseguir para a fileira seguinte
+    (`.org-children-row` ou coluna empilhada).
+  - Em telas estreitas (`max-width:720px`), a página pública mantém a degradação de
+    `RN-ORGANOGRAMA-027` — a lista lateral some do modo grid (`display:block`) e os cartões empilham
+    em coluna única, na ordem original de exibição.
+  - Aplicado às duas superfícies (página pública e pré-visualização do painel), seguindo o mesmo
+    precedente de `RN-ORGANOGRAMA-028` de manter as duas em sincronia, embora o pedido do usuário
+    tenha mencionado só a página pública.
+  - Arquivos: `assets/js/organograma.js`, `assets/js/painel.js`, `assets/css/styles.css`.
+- **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
+  o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
+  mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
+  `RN-ORGANOGRAMA-015`) de cada cartão (`.org-node`) por um balão próprio (`.org-node-tooltip`), no
+  mesmo padrão visual já usado pelo tooltip do ícone de informação do topo da página
+  (`.organograma-info-tooltip`): fundo escuro (`#1a2733`), texto branco, cantos arredondados,
+  sombra, seta apontando para o cartão, aparece com transição suave ao passar o mouse
+  (`:hover`) ou focar via teclado (`:focus-within`, acessível) num elemento dentro do cartão. O
+  conteúdo mostrado é exatamente o mesmo de antes (sigla + descrição na página pública; o que
+  `organogramaLabel` já retornava na pré-visualização do painel) — só a apresentação visual mudou.
+  Aplicado às duas superfícies (`assets/js/organograma.js`, `assets/js/painel.js`,
+  `assets/css/styles.css`), mesmo precedente de manter as duas em sincronia.
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1537,6 +1583,26 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: dois ajustes no organograma público, pedidos em sequência depois da entrega de
+  `RN-ORGANOGRAMA-038`. (1) `RN-ORGANOGRAMA-039`: cartões `lateral` do mesmo lado ficavam distantes
+  demais entre si, porque formavam uma única fila vertical alternando lado a lado (regra já
+  `confirmada` em `RN-ORGANOGRAMA-027`) — mudança estrutural, então parada via `AskUserQuestion`
+  antes de implementar; o usuário escolheu reestruturar cada lado em coluna independente (em vez de
+  só reduzir o espaçamento), o que por sua vez exigiu reescrever o desenhador do tronco SVG em dois
+  trilhos independentes (um por lado), já que o algoritmo anterior assumia posição Y sempre
+  crescente na ordem do DOM. Aplicado também à pré-visualização do painel, por consistência (mesmo
+  precedente de `RN-ORGANOGRAMA-028`), embora o pedido tenha mencionado só a página pública.
+  Verificado via Playwright: distância entre dois cartões do mesmo lado caiu de ~2×altura+2×gap para
+  altura+gap (104px medidos, batendo com `88px` de cartão + `16px` de gap); conectores SVG seguem
+  desenhando sem erros; fallback de tela estreita (coluna única) continua funcionando; preview do
+  painel replica o mesmo comportamento. (2) `RN-ORGANOGRAMA-040`: tooltip nativo do navegador
+  (`title`) ao passar o mouse sobre um cartão, pedido para ficar "mais moderno, mais bonito",
+  trocado por um balão próprio (`.org-node-tooltip`), reaproveitando o padrão visual já existente do
+  tooltip do ícone de informação (`.organograma-info-tooltip`: fundo escuro, texto branco, cantos
+  arredondados, seta, transição suave). Aplicado às duas superfícies. Verificado via Playwright:
+  atributo `title` removido de `.org-node`; balão escondido por padrão (`visibility:hidden`);
+  aparece ao posicionar o mouse sobre o cartão; texto exibido idêntico ao que o `title` mostrava
+  antes. Zero erros de console em ambos os testes.
 - 15/12/2026: dois ajustes de usabilidade pedidos pelo usuário logo após a entrega do vínculo em
   cascata entre membros ("nos membros cadastrados, não exibir o id" + "exibir os membros vinculados,
   em forma de cascata, aoi clicar expandi[r]"), ajustam `RN-ORGANOGRAMA-038`: (1) o seletor "Membro

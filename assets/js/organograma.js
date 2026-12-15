@@ -43,7 +43,9 @@ function organogramaNodeHtml(item,isOpen){
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
-  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}" title="${escapeOrg(label)}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}</div>`;
+  // RN-ORGANOGRAMA-040: tooltip nativo do navegador (`title`) trocado por um balão próprio, no mesmo
+  // padrão visual já usado pelo tooltip do ícone de informação (`.organograma-info-tooltip`).
+  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 // RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
@@ -60,7 +62,8 @@ function organogramaBranchHtml(item,forceOpen){
   const lateralChildren=children.filter(c=>c.layout==='lateral'&&!organogramaChildren(c.id).length);
   const treeChildren=children.filter(c=>!lateralChildren.includes(c));
   const treeHtml=treeChildren.length?`<div class="org-children-row">${treeChildren.map(child=>`<div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div>`).join('')}</div>`:'';
-  const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>`<div class="org-lateral-public-row ${i%2===0?'side-left':'side-right'}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`).join('')}</div>`:'';
+  let lateralLeftRow=0,lateralRightRow=0;
+  const lateralHtml=lateralChildren.length?`<div class="org-lateral-public">${lateralChildren.map((child,i)=>{const isLeft=i%2===0;const row=isLeft?++lateralLeftRow:++lateralRightRow;return `<div class="org-lateral-public-row ${isLeft?'side-left':'side-right'}" style="grid-row:${row}"><div class="org-branch">${organogramaBranchHtml(child,forceOpen)}</div></div>`}).join('')}</div>`:'';
   const childrenHtml=`<div class="org-children${lateralChildren.length?' has-lateral':''}" id="organograma-children-${item.id}" data-organograma-group="${item.id}"${isOpen?'':' hidden'}>${lateralHtml}${treeHtml}</div>`;
   return node+childrenHtml;
 }
@@ -96,31 +99,47 @@ function drawOrganogramaLines(wrap){
     const lateralWrap=group.querySelector(':scope>.org-lateral-public');
     const afterLateral=!!lateralWrap;
     if(lateralWrap){
-      let lastBottom=null;
-      Array.from(lateralWrap.children).forEach(rowEl=>{
-        const targetBranch=rowEl.querySelector(':scope>.org-branch');
-        if(!targetBranch) return;
-        const box=targetBranch.querySelector(':scope>.org-node').getBoundingClientRect();
-        const cy=box.top-origin.top+box.height/2;
-        const isLeft=rowEl.classList.contains('side-left');
-        const tip=isLeft?box.right-origin.left+16:box.left-origin.left-16;
-        line(`M${x} ${y} V${cy-10}`);
-        if(isLeft) line(`M${x} ${cy-10} q0 10 -10 10 H${tip+5}`);
-        else line(`M${x} ${cy-10} q0 10 10 10 H${tip-5}`);
-        arrow(tip,cy,isLeft?90:-90);
-        // Tronco continua direto do ponto de ramificação (cy-10) até o próximo cartão lateral,
-        // sem levantar a "caneta" — a coluna central nunca fica atrás de um cartão (cartões
-        // laterais alternam de lado), então um tronco contínuo nunca fica escondido; o salto
-        // anterior para `box.bottom+10` deixava um trecho visivelmente em branco entre cartões.
-        y=cy-10;
-        lastBottom=box.bottom-origin.top+10;
-      });
-      if(lastBottom!=null){
-        // Fecha o tronco até a borda inferior do último cartão lateral antes de prosseguir —
-        // sem este trecho, o trono ficava "cortado" no ponto de ramificação do último lateral
-        // (`cy-10`) e a seção seguinte (fileira em árvore ou coluna empilhada) recomeçava mais
-        // abaixo (`lastBottom`) sem nenhum traço ligando as duas, criando um vão visível.
-        line(`M${x} ${y} V${lastBottom}`);
+      // RN-ORGANOGRAMA-039: cada lado (esquerdo/direito) empilha de forma independente (CSS grid,
+      // `grid-row` próprio por lado, via style inline no HTML), então um único tronco zigue-zague
+      // não serve mais — a ordem no DOM deixou de refletir a ordem visual (Y) combinada dos dois
+      // lados. O tronco central se bifurca logo abaixo do cartão-pai em dois trilhos independentes,
+      // um por lado, cada um descendo reto ao longo da própria coluna e curvando até cada cartão.
+      const startY=y;
+      const rows=Array.from(lateralWrap.children);
+      const drawSide=isLeft=>{
+        const sideRows=rows.filter(rowEl=>rowEl.classList.contains(isLeft?'side-left':'side-right'));
+        if(!sideRows.length) return null;
+        const firstNode=sideRows[0].querySelector(':scope>.org-branch>.org-node');
+        if(!firstNode) return null;
+        const firstBox=firstNode.getBoundingClientRect();
+        const railX=isLeft?firstBox.right-origin.left+16:firstBox.left-origin.left-16;
+        line(`M${x} ${startY} H${railX}`);
+        let cursorY=startY,bottom=null;
+        sideRows.forEach(rowEl=>{
+          const targetNode=rowEl.querySelector(':scope>.org-branch>.org-node');
+          if(!targetNode) return;
+          const box=targetNode.getBoundingClientRect();
+          const cy=box.top-origin.top+box.height/2;
+          const tip=isLeft?box.right-origin.left+16:box.left-origin.left-16;
+          line(`M${railX} ${cursorY} V${cy-10}`);
+          if(isLeft) line(`M${railX} ${cy-10} q0 10 -10 10 H${tip+5}`);
+          else line(`M${railX} ${cy-10} q0 10 10 10 H${tip-5}`);
+          arrow(tip,cy,isLeft?90:-90);
+          cursorY=cy-10;
+          bottom=box.bottom-origin.top+10;
+        });
+        return bottom;
+      };
+      const leftBottom=drawSide(true);
+      const rightBottom=drawSide(false);
+      const bottoms=[leftBottom,rightBottom].filter(b=>b!=null);
+      if(bottoms.length){
+        // Fecha o tronco central até depois do mais alto dos dois lados, pela coluna do meio (o
+        // mesmo eixo `x` do cartão-pai, que corresponde à coluna de espaçamento entre os lados) —
+        // sem isto, a seção seguinte (fileira em árvore ou coluna empilhada) recomeçaria sem
+        // nenhum traço ligando as duas, criando um vão visível.
+        const lastBottom=Math.max(...bottoms);
+        line(`M${x} ${startY} V${lastBottom}`);
         y=lastBottom;
       }
     }

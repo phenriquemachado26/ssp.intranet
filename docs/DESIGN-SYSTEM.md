@@ -131,7 +131,9 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 - Árvore pública em cartões-pílula recolhidos por padrão (Organograma, `organograma.html`,
   12/12/2026, a partir de modelo de referência do usuário): cada cartão (`.org-node`, dentro de um
   `.org-branch`) é uma pílula branca de **tamanho padronizado** (largura/altura fixas, texto
-  truncado com `-webkit-line-clamp` + tooltip nativo `title` para o texto completo), com borda de
+  truncado com `-webkit-line-clamp` + tooltip próprio (`.org-node-tooltip`, desde 15/12/2026 —
+  `RN-ORGANOGRAMA-040`, reaproveitando o mesmo padrão de balão escuro descrito abaixo para
+  `.organograma-info-tooltip`) para o texto completo), com borda de
   acento colorida à esquerda (`::before` + `clip-path`) e um **selo circular de ícone**
   (`.org-badge`, prédio no cartão-raiz, escritório nos demais). As três cores do cartão (acento,
   selo, texto do selo: `--org-accent`/`--org-light`/`--org-ink`) são derivadas por `color-mix()` a
@@ -361,6 +363,15 @@ correspondente, não ao final da lista.
   centralizado sob um ícone pequeno perto da borda da tela em mobile — centralizar o tooltip relativo
   a um contêiner mais largo e já contido com segurança (ex.: o título inteiro, não o ícone) evita o
   problema sem abrir mão da transição suave.
+
+- Para texto completo escondido por truncamento visual (ex.: sigla/descrição cortada num cartão de
+  tamanho fixo), mesmo balão escuro acima (`.org-node-tooltip`, `RN-ORGANOGRAMA-040`, 15/12/2026, a
+  pedido do usuário — "deixe mais moderno, mais bonito" — substituindo o tooltip nativo do
+  navegador, `title`), mas sem o botão próprio: ancorado direto no elemento truncado
+  (`position:relative`), aparece com `:hover`/`:focus-within` (sem necessidade de `:focus-visible`
+  dedicado nem de alternância por clique, pois o elemento não é um botão isolado — o cartão inteiro
+  já tem alvos focáveis próprios, como o botão de expandir/recolher). Ver `.org-node`/`.org-node-tooltip`
+  em `assets/css/styles.css` e `organogramaNodeHtml`/`organogramaPreviewNodeHtml`.
 
 ## Busca flutuante (página pública do Organograma)
 
