@@ -3239,3 +3239,47 @@ conferido sem sobra de arquivo de teste).
   verdadeiro em todas as sequências de uso, não só na testada originalmente).
 - **Security Specialist**: mudança não envolve API, permissão, dado sensível ou autenticação — é
   estado de UI do lado do cliente. Sem achados.
+
+## 15/12/2026 — Reestruturação do diálogo "Novo/Editar membro" do Organograma, sem barra de rolagem
+
+A pedido do usuário ("o pop up que exibe ao clicar em novo membro, estruture melhor, para não exibir
+barra de rolagem"): os 6 campos do formulário (Nome, Cargo/Função na SSP, Cargo/Função externo,
+Ramal, E-mail, Membro superior — mais Cartão/Setor quando aberto pela Lista) estavam todos
+empilhados um por linha, ultrapassando `max-height:90vh` do `<dialog>` padrão do site e forçando
+rolagem interna.
+
+Reagrupados em pares lado a lado com a classe `.two-fields` (grade de duas colunas já usada no
+diálogo de Comunicados, `#notice-form-dialog` — nenhum padrão novo criado): "Cargo/Função na SSP" +
+"Cargo/Função externo" numa linha, "Ramal" + "E-mail corporativo" noutra. Campos com texto de apoio
+longo ("Nome completo", "Cartão/Setor", "Membro superior") continuam em linha cheia. Nenhuma mudança
+de validação, de campo ou de comportamento de salvamento — só de layout.
+
+Verificado via Playwright (viewport 1366×768, login Master): altura do conteúdo do diálogo caiu para
+588px no modo mestre-detalhe e 675px no modo Lista (com "Cartão/Setor" visível) — ambos sem rolagem
+(`scrollHeight === clientHeight`), confirmado por captura de tela nos dois casos, zero erros de
+console. Script e capturas de tela temporários removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado          | Motivo                                                      |
+| ------------------------ | --------------- | ------------------------------------------------------------ |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado   | Complemento de `RN-ORGANOGRAMA-043` + linha no Histórico     |
+| `docs/ARQUITETURA.md`    | sem alteração   | Nenhuma mudança de camada/módulo/fluxo de dados             |
+| `docs/Organograma.md`    | sem alteração   | Nenhuma mudança de arquitetura/fluxo deste próprio documento |
+| `docs/Infraestrutura.md` | n/a             | Projeto sem Docker/deploy                                    |
+| `docs/API.md`            | sem alteração   | Nenhuma mudança de rota/contrato                              |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração   | Reaproveita padrão `.two-fields` já documentado, nenhum novo padrão |
+| `docs/Auth.md`           | n/a             | Nenhuma mudança de autenticação/autorização                   |
+| `docs/RAG.md`            | n/a             | Não aplicável a este projeto                                  |
+| `docs/Progresso.md`      | atualizado      | Esta entrada                                                  |
+| `docs/Memoria.md`        | sem alteração   | Nenhum aprendizado novo de ambiente                           |
+| `docs/Harness.md`        | n/a             | Não aplicável a este projeto                                  |
+
+- **Tester** (eu mesmo): script Playwright (login Master) medindo `scrollHeight`/`clientHeight` do
+  diálogo nos dois modos de abertura (mestre-detalhe e Lista), com captura de tela de cada um para
+  conferência visual. Sem rolagem em nenhum dos dois, zero erros de console.
+- **Validator**: autovalidação — mudança é só de marcação HTML (agrupamento em `.two-fields`),
+  reaproveitando classe CSS já existente; nenhum `id`, `name`, validação ou handler de JS alterado;
+  não contradiz nenhuma regra `confirmada`.
+- **Security Specialist**: mudança é puramente de estrutura visual (HTML/CSS), sem alteração de
+  dado, API ou permissão. Sem achados.

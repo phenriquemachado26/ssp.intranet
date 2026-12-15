@@ -1528,6 +1528,17 @@ Administrador do Site.
     zerando a flag também no clique de "Editar" da tela mestre-detalhe. Confirmado por teste de
     regressão dedicado reproduzindo exatamente essa sequência (editar pela Lista → editar pelo
     mestre-detalhe → campo oculto).
+  - **Reestruturação do diálogo (mesmo dia, a pedido do usuário — "o pop up que exibe ao clicar em
+    novo membro, estruture melhor, para não exibir barra de rolagem")**: campos empilhados um por
+    linha excediam `max-height:90vh` do `<dialog>` padrão do site, forçando rolagem interna. Campos
+    relacionados agrupados em pares lado a lado com `.two-fields` (mesmo padrão em grade de duas
+    colunas já usado em `#notice-form-dialog`): "Cargo/Função na SSP" + "Cargo/Função externo" numa
+    linha, "Ramal" + "E-mail corporativo" noutra. "Nome completo", "Cartão/Setor" (quando visível) e
+    "Membro superior" continuam em linha cheia (textos de apoio/placeholder longos demais para meia
+    largura). Nenhuma mudança de campo, validação ou comportamento de salvamento — só de layout.
+    Verificado via Playwright (viewport 1366×768): altura do diálogo caiu de acima de 90vh (com
+    rolagem) para 588px (tela mestre-detalhe) / 675px (Lista, com "Cartão/Setor" visível), sem
+    rolagem em nenhum dos dois casos, zero erros de console.
 
 Complemento de `RN-ORGANOGRAMA-040` (mesmo dia, sem criar regra nova): a lista de "locais" (cartões)
 à esquerda da tela mestre-detalhe "Membros do Organograma" ganhou o mesmo balão `.org-node-tooltip`
@@ -1717,6 +1728,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: reestruturado o diálogo "Novo/Editar membro" do Organograma (`RN-ORGANOGRAMA-043`), a
+  pedido do usuário ("estruture melhor, para não exibir barra de rolagem"), agrupando os campos
+  Cargo/Função na SSP + Cargo/Função externo, e Ramal + E-mail, em pares lado a lado (`.two-fields`,
+  mesmo padrão já usado em `#notice-form-dialog`). Sem mudança de campo/validação/comportamento, só
+  de layout. Verificado via Playwright: sem rolagem em 1366×768, nos dois modos (mestre-detalhe e
+  Lista).
 - 15/12/2026: corrigida regressão em `RN-ORGANOGRAMA-043`, achada em verificação independente da
   implementação anterior (fork em segundo plano): o botão "Editar" da tela mestre-detalhe "Membros do
   Organograma" não zerava a flag `organogramaMembroDialogFromList`, deixando o campo "Cartão/Setor"
