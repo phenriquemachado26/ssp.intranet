@@ -288,6 +288,21 @@ correspondente, não ao final da lista.
 - Botão circular de link do cartão (`.org-go`): ícone de globo com cursor (não um ícone de link
   genérico), reaproveitando o mesmo sistema de `<path>` com `stroke:currentColor;fill:none` dos
   demais ícones do Organograma (`ORGANOGRAMA_ICONS`).
+- Dois botões no cabeçalho da view (Organograma, "Membros do Organograma" + "+ Novo cartão",
+  `RN-ORGANOGRAMA-037`): quando o `.view-heading` precisa de mais de um botão de ação, agrupá-los
+  num `.view-heading-actions{display:flex;gap:10px;flex-wrap:wrap}` como segundo filho do
+  `.view-heading`, em vez de soltos lado a lado — mantém o comportamento `align-items:end` existente
+  do `.view-heading` sem precisar de CSS extra por página.
+- Workspace de sub-cadastro vinculado a um item já existente (Organograma, "Membros do Organograma",
+  `RN-ORGANOGRAMA-037`): um pop-up "workspace" (com "×", sem `<form>` — evita fechar com Enter num
+  campo de busca dentro dele) pede primeiro o item-pai pelo mesmo padrão de busca por digitação do
+  campo "Cartão superior" (`<input list>`+`<datalist>`, mapa texto-exato→id); escolhido o item, uma
+  lista/tabela simples dos registros vinculados aparece abaixo (`#organograma-membros-body`, oculto
+  até haver um item escolhido), com "+ Novo" e Editar/Excluir por linha abrindo um segundo pop-up
+  empilhado por cima, este sim um `<form method="dialog">` convencional (mesmo padrão de
+  `organograma-quadro-dialog`: sem "×", só Cancelar/Salvar, `cancel` bloqueado). Título da seção
+  (`.organograma-membros-local-heading{display:flex;justify-content:space-between}`) repete o texto
+  exato do item escolhido, para deixar claro qual "local" está sendo editado.
 
 ## Ícone de informação com tooltip ao lado de um título
 

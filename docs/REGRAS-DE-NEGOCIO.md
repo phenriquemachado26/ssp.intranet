@@ -51,6 +51,7 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 | `E-PENDENCIA`    | Alteração pendente            | `pending_changes`                            |
 | `E-LOG`          | Registro de auditoria (somente leitura) | `audit_logs`                       |
 | `E-ORGANOGRAMA`  | Cartão do organograma (árvore via `parent_id`) | `organograma_items`              |
+| `E-ORGANOGRAMA-MEMBRO` | Pessoa vinculada a um cartão do organograma | `organograma_membros`      |
 
 ## Perfis administrativos
 
@@ -1255,6 +1256,41 @@ Administrador do Site.
   nem força a cor escolhida pelo usuário. Desde `RN-ORGANOGRAMA-030`, tanto a lista de cores quanto
   a legenda deixam de expandir **inline** dentro do próprio pop-up de cadastro/edição e passam a
   abrir como um **pop-up próprio**, empilhado por cima.
+- **RN-ORGANOGRAMA-037** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário): Nova
+  tela "Membros do Organograma" (botão `#organograma-membros-open`, ao lado de "+ Novo cartão" no
+  cabeçalho da view, `.view-heading-actions`), para cadastrar pessoas vinculadas a um cartão do
+  organograma — diretório interno independente do próprio cartão (sigla/descrição continuam sendo a
+  unidade/órgão; o membro é quem ocupa um cargo dentro dela).
+  - **Campos**: Nome completo (obrigatório), Cargo/Função na SSP (obrigatório), Cargo/Função em
+    outra instituição (opcional — ex.: "Major PM"), Ramal (opcional), E-mail corporativo (opcional,
+    mesmo formato de `EMAIL_FORMAT` já usado nos demais e-mails do sistema). Cadastro exige **ao
+    menos** nome + Cargo/Função na SSP, igual ao pedido original do usuário.
+  - **Local no organograma**: o pop-up abre pedindo primeiro o cartão (`#organograma-membro-local`),
+    com o mesmo padrão de busca por digitação do campo "Cartão superior" do cadastro de cartão
+    (`input`+`datalist`, texto `"ID — sigla/nome"`, mapa texto-exato→id recriado a cada abertura);
+    escolhido o local, aparece a lista de membros já cadastrados para aquele cartão (Cargo/Função na
+    SSP, Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações) com "+ Novo membro",
+    "Editar" e "Excluir" por linha — essa lista **é** a "breve visualização" pedida pelo usuário
+    (mostra só o Cargo/Função na SSP em destaque, por cartão selecionado; não é uma árvore visual
+    completa, decisão confirmada com o usuário em favor da opção mais simples).
+  - **Exclusão em cascata**: excluir um cartão do organograma (o próprio ou qualquer descendente,
+    `RN-ORGANOGRAMA-006`) também exclui os membros vinculados a ele — nunca fica um membro órfão
+    apontando para um cartão inexistente. O texto de confirmação de exclusão de cartão
+    (`bindOrganogramaActions`) passa a informar também quantos membros serão excluídos junto, quando
+    houver algum.
+  - **Permissão**: usa a mesma permissão `organograma` dos demais recursos desta tela (não existe
+    uma permissão própria para "Membros") e, como todo o módulo Organograma (`RN-ORGANOGRAMA-003`),
+    **não participa da fila de validação do Master** — alterações se aplicam de imediato.
+  - **Exibição pública: pendente.** O usuário confirmou que a lista de membros **também será exibida
+    na página pública do organograma**, mas ainda está avaliando o formato (16/12/2026 em diante,
+    verificar se já há decisão antes de implementar a parte pública). Até lá, `GET
+    /api/organograma-membros` exige a permissão `organograma` mesmo para leitura (dado pessoal —
+    nome, e-mail, ramal — sem formato de exibição pública definido), diferente de `GET
+    /api/organograma`, que é público.
+  - `assets/js/mock-backend.js` (entidade `organograma_membros`, `SEED_VERSION` 37, sem dado de seed
+    — não há pessoa real informada pelo usuário para inventar), `painel.html`
+    (`organograma-membros-dialog`, `organograma-membro-dialog`), `assets/js/painel.js`,
+    `assets/css/styles.css` (`.view-heading-actions`, `.organograma-membros-local-heading`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1434,6 +1470,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: nova tela "Membros do Organograma" no painel administrativo (nova `RN-ORGANOGRAMA-037`,
+  nova entidade `E-ORGANOGRAMA-MEMBRO`/`organograma_membros`, `SEED_VERSION` 37) — CRUD de pessoas
+  (Nome completo, Cargo/Função na SSP, Cargo/Função em outra instituição, Ramal, E-mail corporativo)
+  vinculadas a um cartão do organograma, com busca do "local" por digitação (mesmo padrão do campo
+  "Cartão superior"), lista/pré-visualização simples por cartão selecionado (opção confirmada pelo
+  usuário entre as alternativas apresentadas) e exclusão em cascata ao excluir o cartão vinculado (ou
+  qualquer ascendente dele). Exibição na página pública fica **pendente de decisão do usuário sobre o
+  formato** — por enquanto a tela é só administrativa, com `GET /api/organograma-membros` exigindo a
+  permissão `organograma` mesmo para leitura (dado pessoal). Testado via Playwright, login como
+  Master: abrir a tela, localizar cartão, validação client-side de nome+Cargo/Função na SSP (campos
+  `required` bloqueiam o submit nativamente), criar, editar, excluir, e exclusão em cascata ao excluir
+  um cartão de teste com um membro vinculado (confirmação menciona o membro que será excluído junto;
+  nenhum órfão restou depois). Zero erros de console. `assets/js/mock-backend.js`, `painel.html`,
+  `assets/js/painel.js`, `assets/css/styles.css`.
 - 15/12/2026: a pedido do usuário, reintroduzido um botão global de expandir no Organograma
   público, ao lado do campo de busca (nova `RN-ORGANOGRAMA-036`, revoga **só essa parte** de
   `RN-ORGANOGRAMA-023`, que tinha removido o botão global em 12/12/2026 por a árvore ter 87 cartões

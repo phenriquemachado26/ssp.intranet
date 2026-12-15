@@ -2597,3 +2597,65 @@ Arquivo alterado: `painel.html`.
 - **Validator**: autovalidação — remoção de texto estático, sem lógica envolvida; nenhum documento
   de governança precisou de atualização (texto não correspondia a nenhuma regra registrada).
 - **Security Specialist**: sem achados. Remoção de texto estático, sem superfície de ataque.
+
+## 15/12/2026 — Organograma: nova tela "Membros do Organograma" no painel administrativo
+
+Nova funcionalidade pedida pelo usuário: cadastro de pessoas (nome completo, Cargo/Função na SSP,
+Cargo/Função em outra instituição, ramal, e-mail corporativo) vinculadas a um cartão do organograma
+("local"), com inclusão/edição/exclusão e uma pré-visualização simples por cartão selecionado. Antes
+de implementar, duas perguntas foram feitas ao usuário (sem regra `confirmada` contrariada desta
+vez, mas com decisões de design em aberto): (1) se a lista também apareceria na página pública — o
+usuário respondeu que sim, mas que ainda está avaliando o formato, então **a parte pública fica
+pendente, só o CRUD administrativo foi implementado**; (2) qual estilo de pré-visualização — o
+usuário escolheu "Lista simples do cartão selecionado".
+
+Nova entidade `E-ORGANOGRAMA-MEMBRO`/`organograma_membros` (`SEED_VERSION` 36→37, sem dado de seed:
+não há pessoa real fornecida pelo usuário para inventar). Backend: `GET`/`POST`/`PUT`/`DELETE
+/api/organograma-membros[/:id]`, todos exigindo a permissão `organograma` (inclusive leitura, por
+guardar dado pessoal e ainda não ter formato público definido); validação de nome + Cargo/Função na
+SSP obrigatórios, e-mail validado pelo `EMAIL_FORMAT` já existente quando preenchido. Exclusão em
+cascata: excluir um cartão do organograma (ou qualquer descendente) exclui também os membros
+vinculados a ele, sem deixar órfão. Front-end: botão "Membros do Organograma" ao lado de "+ Novo
+cartão" no cabeçalho da view; pop-up de workspace com busca do "local" por digitação (mesmo padrão
+do campo "Cartão superior" do cadastro de cartão) e lista de membros do cartão escolhido; pop-up
+de cadastro/edição empilhado por cima, no mesmo padrão dos demais formulários do Organograma. O texto
+de confirmação de exclusão de um cartão passou a avisar também quantos membros serão excluídos
+junto, quando houver algum vinculado a ele ou a algum descendente.
+
+Nova regra `RN-ORGANOGRAMA-037` (`confirmada`) em `docs/REGRAS-DE-NEGOCIO.md`, com o item de
+exibição pública registrado explicitamente como **pendente de decisão do usuário**.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `painel.html`, `assets/js/painel.js`,
+`assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/mock-backend.js` e
+  `assets/js/painel.js`. Testado via Playwright, login como Master: abrir a tela "Membros do
+  Organograma"; localizar um cartão pelo campo de busca (digitação filtra o `datalist`); lista do
+  cartão selecionado aparece com o título correto; tentar salvar com nome/Cargo vazios é bloqueado
+  pela validação nativa do navegador (atributos `required`), pop-up permanece aberto; cadastro
+  completo (nome, Cargo/Função na SSP, Cargo/Função externo, ramal, e-mail) é salvo e aparece na
+  lista; e-mail inválido (`type="email"`) também é bloqueado pela validação nativa antes de chegar
+  ao servidor; edição prefilled corretamente e atualiza a lista; exclusão remove o membro e mostra o
+  estado vazio; exclusão em cascata testada com um cartão dedicado criado via API (evitando apagar o
+  seed real de 87 cartões): criado um cartão de teste, vinculado um membro a ele, excluído o cartão
+  pela UI — o texto de confirmação mencionou corretamente "1 membro cadastrado também será
+  excluído", e depois da exclusão não restou nenhum membro órfão apontando para o cartão removido.
+  Zero erros de console em todos os passos. Script de teste temporário removido ao final, nenhum
+  arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — segue o padrão já estabelecido de "Cartão superior" para o seletor
+  de local (mesma técnica de `datalist` + mapa texto→id); dialog de workspace sem `<form>` (evita
+  fechar com Enter na busca) e dialog de cadastro/edição com `method="dialog"` + `preventDefault`
+  (mesmo padrão de `organograma-quadro-dialog`); exclusão em cascata segue exatamente o mesmo
+  mecanismo já usado para os próprios cartões (`organogramaDescendantIds`); nenhuma regra
+  `confirmada` foi contrariada — o ponto que poderia conflitar (exibição pública) foi perguntado ao
+  usuário antes de decidir, e a decisão de não implementar a parte pública ainda foi registrada como
+  pendência explícita, não como conclusão silenciosa. `docs/REGRAS-DE-NEGOCIO.md` e
+  `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança sem gatilho (ver tabela de
+  sincronização na resposta final).
+- **Security Specialist**: endpoints novos exigem `requirePermission(db, 'organograma')` em todos os
+  métodos, inclusive leitura (dado pessoal: nome, e-mail, ramal); validação de `organograma_item_id`
+  contra cartões existentes antes de gravar (evita vínculo com item inexistente); `email` validado
+  pela mesma regex `EMAIL_FORMAT` já auditada em outros formulários; `nome`/`cargo_ssp`/demais campos
+  passam por `String(...).trim()` antes de persistir, consistente com o restante do mock-backend;
+  saída renderizada via `escapeHtml()` no painel, sem XSS; sem segredo, sem chamada de rede externa.
+  Sem achados.

@@ -762,7 +762,7 @@
   // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 36;
+  const SEED_VERSION = 37;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1213,6 +1213,10 @@
     });
     db.seq.organograma_items = db.organograma_items.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_items || 0);
     db.seq.organograma_quadros = db.organograma_quadros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_quadros || 0);
+    // Upgrade: bancos semeados antes de `organograma_membros` existir (RN-ORGANOGRAMA-037) ganham a
+    // entidade vazia, sem perder nada já cadastrado — mesmo padrão de `organograma_quadros` acima.
+    if (!db.organograma_membros) db.organograma_membros = [];
+    db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.
@@ -1292,7 +1296,7 @@
     const db = {
       seedVersion: SEED_VERSION,
       organogramaStructureVersion: ORGANOGRAMA_STRUCTURE_VERSION,
-      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadro_categorias: DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length },
+      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadro_categorias: DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length, organograma_membros: 0 },
       users: await Promise.all([
         ...DEMO_ACCOUNTS.map(async (account, index) => ({
           id: index + 1, name: account.name, cpf: account.cpf, email: account.email, role: account.role,
@@ -1341,6 +1345,9 @@
       organograma_items: buildDemoOrganogramaItems(),
       organograma_quadro_categorias: buildDemoOrganogramaQuadroCategorias(),
       organograma_quadros: buildDemoOrganogramaQuadros(),
+      // Membros vinculados a um cartão do Organograma (RN-ORGANOGRAMA-037) — diretório interno de
+      // pessoas, sem seed de demonstração (não há dado real fornecido pelo usuário para inventar).
+      organograma_membros: [],
     };
     saveDb(db);
     return db;
@@ -1712,6 +1719,17 @@
       return [200, { items }];
     }
 
+    // Membros vinculados a um cartão do Organograma (RN-ORGANOGRAMA-037): diretório interno de
+    // pessoas (nome, cargo na SSP, cargo em outra instituição, ramal, e-mail), por enquanto só
+    // consumido pelo painel administrativo — diferente de `/api/organograma`, exige a permissão
+    // "Organograma" mesmo para leitura, porque guarda dado pessoal (nome, e-mail, ramal) e ainda não
+    // tem formato de exibição pública definido pelo usuário.
+    if (method === 'GET' && path === '/api/organograma-membros') {
+      requirePermission(db, 'organograma');
+      const items = (db.organograma_membros || []).slice().sort((a, b) => a.id - b.id);
+      return [200, { items }];
+    }
+
     if (method === 'GET' && path === '/api/users') {
       requireMaster();
       const users = db.users.slice().sort((a, b) => a.name.localeCompare(b.name)).map((u) => userPublic(db, u));
@@ -1864,6 +1882,23 @@
         display_order: order, created_at: nowStamp(),
       });
       return [201, { message: 'Cartão incluído no quadro.' }];
+    }
+
+    if (method === 'POST' && path === '/api/organograma-membros') {
+      requirePermission(db, 'organograma');
+      const itemId = Number(data.organograma_item_id);
+      if (!db.organograma_items.some((i) => i.id === itemId)) return [400, { error: 'Cartão do organograma não encontrado.' }];
+      const nome = String(data.nome || '').trim();
+      const cargoSsp = String(data.cargo_ssp || '').trim();
+      if (!nome || !cargoSsp) return [400, { error: 'Informe ao menos o nome completo e o Cargo/Função na SSP.' }];
+      const email = String(data.email || '').trim();
+      if (email && !EMAIL_FORMAT.test(email)) return [400, { error: 'Informe um e-mail corporativo válido.' }];
+      db.organograma_membros.push({
+        id: nextId(db, 'organograma_membros'), organograma_item_id: itemId, nome, cargo_ssp: cargoSsp,
+        cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(),
+        email, created_at: nowStamp(),
+      });
+      return [201, { message: 'Membro incluído.' }];
     }
 
     if (method === 'POST' && path === '/api/quick-access') {
@@ -2034,6 +2069,25 @@
       return [200, { message: 'Cartão atualizado.' }];
     }
 
+    if (method === 'PUT' && path.startsWith('/api/organograma-membros/')) {
+      requirePermission(db, 'organograma');
+      const id = parseId(path);
+      const membro = db.organograma_membros.find((i) => i.id === id);
+      if (!membro) return [404, { error: 'Membro não encontrado.' }];
+      const itemId = Number(data.organograma_item_id);
+      if (!db.organograma_items.some((i) => i.id === itemId)) return [400, { error: 'Cartão do organograma não encontrado.' }];
+      const nome = String(data.nome || '').trim();
+      const cargoSsp = String(data.cargo_ssp || '').trim();
+      if (!nome || !cargoSsp) return [400, { error: 'Informe ao menos o nome completo e o Cargo/Função na SSP.' }];
+      const email = String(data.email || '').trim();
+      if (email && !EMAIL_FORMAT.test(email)) return [400, { error: 'Informe um e-mail corporativo válido.' }];
+      Object.assign(membro, {
+        organograma_item_id: itemId, nome, cargo_ssp: cargoSsp,
+        cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(), email,
+      });
+      return [200, { message: 'Membro atualizado.' }];
+    }
+
     if (method === 'PUT' && path.startsWith('/api/menu/') && 'active' in data && !('title' in data)) {
       const session = requirePermission(db, 'menu');
       const id = parseId(path);
@@ -2201,6 +2255,7 @@
       if (path.startsWith('/api/organograma/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/organograma-quadros/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/organograma-quadro-categorias/')) requirePermission(db, 'organograma');
+      if (path.startsWith('/api/organograma-membros/')) requirePermission(db, 'organograma');
       if (path.startsWith('/api/profiles/') && db.header_profiles.find((p) => p.id === id)?.locked) {
         return [409, { error: 'Este perfil é protegido e não pode ser excluído.' }];
       }
@@ -2231,9 +2286,15 @@
         db.organograma_quadro_categorias = db.organograma_quadro_categorias.filter((c) => c.id !== id);
       } else if (path.startsWith('/api/organograma-quadros/')) {
         db.organograma_quadros = db.organograma_quadros.filter((i) => i.id !== id);
+      } else if (path.startsWith('/api/organograma-membros/')) {
+        db.organograma_membros = db.organograma_membros.filter((i) => i.id !== id);
       } else if (path.startsWith('/api/organograma/')) {
         const removeIds = new Set([id, ...organogramaDescendantIds(db, id)]);
         db.organograma_items = db.organograma_items.filter((i) => !removeIds.has(i.id));
+        // Exclusão em cascata (RN-ORGANOGRAMA-037): membros vinculados a qualquer cartão removido
+        // (o próprio ou um descendente) também são excluídos, para não deixar registro órfão
+        // apontando para um `organograma_item_id` inexistente.
+        db.organograma_membros = (db.organograma_membros || []).filter((m) => !removeIds.has(m.organograma_item_id));
       } else {
         return [404, { error: 'Rota não encontrada.' }];
       }
