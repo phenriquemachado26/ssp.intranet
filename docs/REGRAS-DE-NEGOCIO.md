@@ -1539,6 +1539,16 @@ Administrador do Site.
     Verificado via Playwright (viewport 1366×768): altura do diálogo caiu de acima de 90vh (com
     rolagem) para 588px (tela mestre-detalhe) / 675px (Lista, com "Cartão/Setor" visível), sem
     rolagem em nenhum dos dois casos, zero erros de console.
+  - **Colunas em duas linhas (mesmo dia, a pedido do usuário)**: na tabela da Lista, coluna "Setor"
+    mostra a sigla em destaque (`<strong>`) e a descrição como subtítulo (`<small>`) — mesmo padrão
+    `td strong`/`td small` já usado nas demais tabelas do painel — em vez do texto único "SIGLA —
+    Descrição"; busca, filtro em cascata e exportação CSV continuam usando o texto único
+    (`organogramaMembrosListaSetorLabel`), só a exibição na tabela mudou
+    (`organogramaMembrosListaSetorHtml`, nova função). Coluna "Contato" empilha e-mail e ramal cada
+    um em sua própria linha (`.organograma-membro-contact.is-stacked`, modificador novo e escopado só
+    à Lista) em vez de lado a lado; o cartão de membro da tela mestre-detalhe
+    (`organogramaMembroNodeHtml`) continua usando a classe base sem o modificador, sem nenhuma mudança
+    visual lá.
 
 Complemento de `RN-ORGANOGRAMA-040` (mesmo dia, sem criar regra nova): a lista de "locais" (cartões)
 à esquerda da tela mestre-detalhe "Membros do Organograma" ganhou o mesmo balão `.org-node-tooltip`
@@ -1728,6 +1738,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: na tabela da Lista de membros do Organograma (`RN-ORGANOGRAMA-043`), a pedido do
+  usuário ("na coluna contato, manter em duas linhas, email em uma e ramal em outra, na coluna
+  Setor, manter em duas, sigla em uma e descrição em outra"): coluna Setor em duas linhas (sigla em
+  destaque + descrição como subtítulo); coluna Contato com e-mail e ramal empilhados, um por linha.
+  Busca/filtro/CSV inalterados (continuam usando o texto único). Tela mestre-detalhe inalterada.
 - 15/12/2026: reestruturado o diálogo "Novo/Editar membro" do Organograma (`RN-ORGANOGRAMA-043`), a
   pedido do usuário ("estruture melhor, para não exibir barra de rolagem"), agrupando os campos
   Cargo/Função na SSP + Cargo/Função externo, e Ramal + E-mail, em pares lado a lado (`.two-fields`,

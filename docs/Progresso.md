@@ -3283,3 +3283,48 @@ console. Script e capturas de tela temporários removidos ao final.
   não contradiz nenhuma regra `confirmada`.
 - **Security Specialist**: mudança é puramente de estrutura visual (HTML/CSS), sem alteração de
   dado, API ou permissão. Sem achados.
+
+## 15/12/2026 — Lista de Membros do Organograma: colunas Setor e Contato em duas linhas
+
+A pedido do usuário ("na coluna contato, manter em duas linhas, email em uma e ramal em outra, na
+coluna Setor, manter em duas, sigla em uma e descrição em outra"), ajustada a exibição da tabela da
+tela "Lista":
+
+- **Setor**: sigla em destaque (`<strong>`) e descrição como subtítulo (`<small>`), mesmo padrão já
+  usado nas demais tabelas do painel. Nova função `organogramaMembrosListaSetorHtml` só para a
+  exibição da tabela; busca, filtro em cascata e exportação CSV continuam usando a função existente
+  `organogramaMembrosListaSetorLabel` (texto único "SIGLA — Descrição"), sem mudança de
+  comportamento nelas.
+- **Contato**: e-mail e ramal empilhados, cada um em sua própria linha, via modificador novo
+  `.organograma-membro-contact.is-stacked`, aplicado só na linha da tabela da Lista. O cartão de
+  membro da tela mestre-detalhe (`organogramaMembroNodeHtml`) continua usando a classe base sem o
+  modificador — nenhuma mudança visual lá.
+
+Verificado via Playwright (login Master): HTML da primeira linha conferido (Setor com `<strong>` +
+`<small>` corretos; Contato com e-mail e ramal em `<span>`s separados dentro do wrapper
+`is-stacked`), captura de tela confirmando o layout em duas linhas nas duas colunas, zero erros de
+console. Script e captura de tela temporários removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado          | Motivo                                                      |
+| ------------------------ | --------------- | ------------------------------------------------------------ |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado   | Complemento de `RN-ORGANOGRAMA-043` + linha no Histórico     |
+| `docs/ARQUITETURA.md`    | sem alteração   | Nenhuma mudança de camada/módulo/fluxo de dados             |
+| `docs/Organograma.md`    | sem alteração   | Nenhuma mudança de arquitetura/fluxo deste próprio documento |
+| `docs/Infraestrutura.md` | n/a             | Projeto sem Docker/deploy                                    |
+| `docs/API.md`            | sem alteração   | Nenhuma mudança de rota/contrato                              |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração   | Reaproveita padrão `td strong`/`td small` já documentado; modificador CSS é detalhe de implementação, não novo padrão |
+| `docs/Auth.md`           | n/a             | Nenhuma mudança de autenticação/autorização                   |
+| `docs/RAG.md`            | n/a             | Não aplicável a este projeto                                  |
+| `docs/Progresso.md`      | atualizado      | Esta entrada                                                  |
+| `docs/Memoria.md`        | sem alteração   | Nenhum aprendizado novo de ambiente                           |
+| `docs/Harness.md`        | n/a             | Não aplicável a este projeto                                  |
+
+- **Tester** (eu mesmo): `node --check` sem erros; Playwright (login Master, tela Lista) — HTML da
+  linha conferido campo a campo, captura de tela confirmando layout, zero erros de console.
+- **Validator**: autovalidação — mudança escopada (nova função de exibição + modificador CSS
+  aplicado só na Lista); funções de busca/filtro/CSV e a tela mestre-detalhe não tocadas; não
+  contradiz nenhuma regra `confirmada`.
+- **Security Specialist**: mudança puramente de apresentação (HTML/CSS), `escapeHtml` mantido em
+  sigla/descrição/e-mail/ramal. Sem achados.
