@@ -778,7 +778,8 @@ Administrador do Site.
 ### Acessos Rápidos (`E-ACESSO`)
 
 - **RN-ACESSO-001** `confirmada`: No máximo 5 acessos rápidos podem existir, exibidos no cabeçalho
-  público antes do botão "Avisos". Cada um tem título, URL e ordem de exibição.
+  público antes do botão "Avisos". Cada um tem título, URL e ordem de exibição (preenchimento do
+  campo de ordem no formulário de **criação**: ver `RN-ACESSO-009`).
 - **RN-ACESSO-002** `confirmada`: Master e Administrador do Site podem incluir, editar, excluir e
   reordenar (arrastar e soltar) os acessos rápidos.
 - **RN-ACESSO-003** `confirmada`: Cada acesso rápido pode ser **ocultado** do cabeçalho público sem
@@ -796,6 +797,21 @@ Administrador do Site.
 - **RN-ACESSO-008** `confirmada`: Os 4 acessos rápidos semeados apontam para os sites oficiais reais
   (Polícia Civil, Polícia Militar, Polícia Científica, Conseg) e abrem em nova aba; URLs internas
   (`#`) continuam abrindo na mesma aba.
+- **RN-ACESSO-009** `confirmada` (15/12/2026, a pedido do usuário): O campo "Ordem de exibição" some
+  do pop-up de **criação** de um novo acesso rápido — já existia a reordenação por arrastar
+  (`RN-ACESSO-002`), tornando o preenchimento manual da ordem na criação redundante e fonte de erro
+  409 evitável ("Já existe um acesso rápido nesta ordem"). Um novo acesso entra automaticamente na
+  **menor posição livre entre 1 e 5** (preenche a lacuna de um item excluído no meio da lista, ex.:
+  excluir o 3º de 5 deixa as ordens 1,2,4,5 livres em "3" — não seria coberto por só somar 1 à
+  quantidade atual de cartões, que colidiria com a ordem 5 já ocupada). O campo continua existindo e
+  obrigatório no pop-up de **edição** de um acesso já cadastrado (permite saltar direto para uma
+  posição específica, além de arrastar). Nenhuma mudança no backend (`POST /api/quick-access` seguiu
+  recebendo e validando `display_order` normalmente, inclusive a checagem de duplicidade de
+  `RN-ACESSO-005` — só deixou de depender do preenchimento manual do campo, que passou a ser sempre
+  calculado no cliente antes do envio). Testado via Playwright: campo oculto/não obrigatório e
+  prefill correto ao criar; campo visível/obrigatório com o valor atual ao editar; criação após
+  excluir o item do meio da lista preenchendo a lacuna sem erro de ordem duplicada. `painel.html`,
+  `assets/js/painel.js`.
 
 ### Rodapé (`E-RODAPE`)
 
@@ -1403,6 +1419,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: a pedido do usuário ("considerando a nova regra de cadastro de acesso rápido,
+  podemos excluir o campo de ordem de exibição ao cadastrar um novo acesso rápido" — referência à
+  reordenação por arrastar, `RN-ACESSO-002`), removido o campo "Ordem de exibição" do pop-up de
+  **criação** de acesso rápido (nova `RN-ACESSO-009`). Novo acesso passa a entrar automaticamente na
+  menor posição livre entre 1 e 5 (`nextQuickAccessOrder()`, nova função em `painel.js`) — calculada
+  a partir das ordens já em uso, não apenas `quantidade atual + 1` (que colidiria sempre que houvesse
+  uma lacuna deixada por uma exclusão anterior). O campo continua existindo, visível e obrigatório
+  no pop-up de **edição**, inalterado. Nenhuma mudança no mock-backend: o `POST /api/quick-access`
+  continua recebendo e validando `display_order` normalmente. Testado via Playwright, login como
+  Master: (1) ao abrir "Novo acesso" com 4 cartões já cadastrados, campo oculto, não obrigatório,
+  pré-preenchido com "5"; criado com sucesso, lista foi de 4 para 5 itens; (2) ao editar um cartão
+  existente, campo visível, obrigatório, com o valor atual; (3) excluído o cartão de ordem 3 (de 5),
+  reaberto "Novo acesso" e confirmado prefill "3" (lacuna), criado com sucesso sem erro de ordem
+  duplicada. Sem erros de console em nenhum passo. `painel.html`, `assets/js/painel.js`.
 - 15/12/2026: usuário pediu um teste de que um novo cartão-raiz (ex.: `2.0`), na página pública,
   não ficasse colado ao cartão-raiz anterior (`1.0`) quando ambos estão recolhidos — deveria haver
   distância entre eles (ajusta `RN-ORGANOGRAMA-006`). Reproduzido via Playwright: injetado um

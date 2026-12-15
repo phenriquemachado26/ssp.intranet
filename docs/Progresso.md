@@ -2513,3 +2513,32 @@ Arquivos alterados: `assets/js/mock-backend.js`, `assets/css/styles.css`, `docs/
   infraestrutura).
 - **Security Specialist**: sem achados. Mudança 1 é só dado estático de seed (nenhum HTML dinâmico
   novo); mudança 2 é CSS puro, sem superfície de ataque.
+
+## 15/12/2026 — Acessos Rápidos: remove campo de ordem de exibição do cadastro de um novo acesso
+
+A pedido do usuário, o campo "Ordem de exibição" deixou de aparecer no pop-up de **criação** de um
+novo acesso rápido (`RN-ACESSO-009`, nova) — a reordenação por arrastar (`RN-ACESSO-002`) já
+cobria esse caso, tornando o preenchimento manual na criação redundante e fonte do erro 409 "Já
+existe um acesso rápido nesta ordem". Novo acesso passa a entrar sozinho na menor posição livre
+entre 1 e 5 (`nextQuickAccessOrder()`, nova função em `painel.js`), calculada a partir das ordens
+realmente em uso — não apenas "quantidade atual + 1" (que colidiria sempre que uma exclusão
+anterior tivesse deixado uma lacuna no meio da lista). O campo continua existindo, visível e
+obrigatório, no pop-up de **edição**. Nenhuma mudança no mock-backend — `POST /api/quick-access`
+continua recebendo e validando `display_order` normalmente.
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` sem erros. Testado via Playwright,
+  login como Administrador Master (CPF `00000000000`): (1) com 4 acessos rápidos já cadastrados,
+  abrir "Novo acesso" mostra o campo de ordem oculto e não obrigatório, pré-preenchido com "5";
+  criação concluída com sucesso, lista foi de 4 para 5 itens; (2) editar um acesso existente mostra
+  o campo visível, obrigatório, com o valor atual; (3) excluído o acesso de ordem 3 (de 5),
+  reaberto "Novo acesso" confirma pré-preenchimento "3" (preenchendo a lacuna) e a criação conclui
+  sem erro de ordem duplicada. Sem erros de console em nenhum passo. Script de teste temporário
+  removido ao final, nenhum arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — mudança de UI pontual (um campo some condicionalmente conforme
+  criação/edição), sem novo componente, endpoint ou contrato; backend não mudou. Nenhum outro
+  documento de governança precisou de atualização.
+- **Security Specialist**: sem achados. Mudança client-side (visibilidade de campo de formulário e
+  cálculo do valor padrão), sem novo dado de entrada no servidor — o backend já validava
+  `display_order` e continua validando exatamente igual.
