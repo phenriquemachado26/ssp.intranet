@@ -628,6 +628,20 @@
     { categoria: 'Grupos', sigla: 'GSTD-TIC', descricao: 'Grupo Setorial de Transformação Digital e Tecnologia da Informação e Comunicação', lei: '' },
   ];
 
+  // Membros de demonstração vinculados ao cartão "CGI" (Coordenadoria de Gestão da Informação),
+  // dados reais fornecidos pelo usuário em 15/12/2026 (RN-ORGANOGRAMA-041). `cargoSsp` é o
+  // Cargo/Função na SSP; `cargoExterno` é a patente/função na Polícia Militar ou Polícia Científica,
+  // registrada no campo "Cargo/Função (em outra instituição)". `parentKey` monta o vínculo em
+  // cascata (`membro_pai_id`) resolvido por `buildDemoOrganogramaMembros`, igual a `idByKey` em
+  // `buildDemoOrganogramaItems`.
+  const DEMO_ORGANOGRAMA_MEMBROS_SEED = [
+    { key: 'paulo_ricca', organogramaKey: 'coordenadoria_de_gestao8', parentKey: null, nome: 'Paulo Fernando Silva Ricca', cargoSsp: 'Coordenador', cargoExterno: 'Cel PM' },
+    { key: 'marcelo_tamashiro', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Marcelo Tamashiro', cargoSsp: 'Assessor Militar', cargoExterno: 'Major PM' },
+    { key: 'mara_pires', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Mara Pires', cargoSsp: 'Assessora', cargoExterno: 'Perito Criminal' },
+    { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: 'Tenente PM' },
+    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: 'Sargento PM' },
+  ];
+
   // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
   // outro sistema — a Intranet apenas consome e exibe, sem tela de gestão/CRUD. Por isso estas
   // constantes NÃO entram em `seedDb`/`db` (nada de `SEED_VERSION`/`reconcileSeed` para isto):
@@ -759,10 +773,11 @@
   ];
 
   // Incrementar sempre que DEMO_ACCOUNTS/DEMO_ACCESS_REQUESTS/DEMO_EXTRA_PROFILES/
-  // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED ganharem itens novos, para que navegadores
+  // DEMO_ORGANOGRAMA_SEED/DEMO_ORGANOGRAMA_QUADROS_SEED/DEMO_ORGANOGRAMA_MEMBROS_SEED ganharem itens
+  // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 38;
+  const SEED_VERSION = 39;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1216,6 +1231,11 @@
     // Upgrade: bancos semeados antes de `organograma_membros` existir (RN-ORGANOGRAMA-037) ganham a
     // entidade vazia, sem perder nada já cadastrado — mesmo padrão de `organograma_quadros` acima.
     if (!db.organograma_membros) db.organograma_membros = [];
+    // Upgrade: banco sem nenhum membro ainda (entidade vazia, de uma versão anterior ao dado real
+    // do cartão CGI) ganha o seed de demonstração (RN-ORGANOGRAMA-041) — mesmo padrão de
+    // `organograma_quadros` acima; não roda de novo em banco que já tenha qualquer membro
+    // (inclusive cadastrado manualmente pelo visitante), para nunca duplicar nem apagar edição.
+    if (!db.organograma_membros.length) db.organograma_membros = buildDemoOrganogramaMembros();
     db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     // Upgrade: membros cadastrados antes de existir o vínculo em cascata entre membros
     // (RN-ORGANOGRAMA-038, `SEED_VERSION` 37→38) ganham `membro_pai_id: null` — continuam no topo da
@@ -1276,6 +1296,20 @@
     });
   }
 
+  // Monta os membros de demonstração a partir de DEMO_ORGANOGRAMA_MEMBROS_SEED, resolvendo
+  // `organogramaKey` (chave textual do cartão) para `organograma_item_id` e `parentKey` (chave
+  // textual do membro superior) para `membro_pai_id`, mesmo padrão de `buildDemoOrganogramaItems`.
+  function buildDemoOrganogramaMembros() {
+    const itemIdByKey = new Map(DEMO_ORGANOGRAMA_SEED.map((node, index) => [node.key, index + 1]));
+    const membroIdByKey = new Map(DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node, index) => [node.key, index + 1]));
+    return DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node, index) => ({
+      id: index + 1, organograma_item_id: itemIdByKey.get(node.organogramaKey),
+      membro_pai_id: node.parentKey ? membroIdByKey.get(node.parentKey) : null,
+      nome: node.nome, cargo_ssp: node.cargoSsp, cargo_externo: node.cargoExterno || '',
+      ramal: '', email: '', created_at: nowStamp(),
+    }));
+  }
+
   // Registros de demonstração do Log de Auditoria, só para a tela não começar vazia (protótipo).
   // Datas relativas ao momento da semeadura, mais antigo primeiro (mesma ordem de id crescente
   // usada pelos registros reais). Mesmo formato de `recordAuditEntry`/`auditPath`.
@@ -1300,7 +1334,7 @@
     const db = {
       seedVersion: SEED_VERSION,
       organogramaStructureVersion: ORGANOGRAMA_STRUCTURE_VERSION,
-      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadro_categorias: DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length, organograma_membros: 0 },
+      seq: { users: DEMO_ACCOUNTS.length + DEMO_EXTRA_ADMINS.length, access_requests: DEMO_ACCESS_REQUESTS.length, header_profiles: 1 + DEMO_EXTRA_PROFILES.length, menu_items: DEFAULT_MENU_ITEMS.length, quick_access: DEFAULT_QUICK_ACCESS.length, notices: DEMO_NOTICES.length, pending_changes: 0, audit_logs: 10, organograma_items: DEMO_ORGANOGRAMA_SEED.length, organograma_quadro_categorias: DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED.length, organograma_quadros: DEMO_ORGANOGRAMA_QUADROS_SEED.length, organograma_membros: DEMO_ORGANOGRAMA_MEMBROS_SEED.length },
       users: await Promise.all([
         ...DEMO_ACCOUNTS.map(async (account, index) => ({
           id: index + 1, name: account.name, cpf: account.cpf, email: account.email, role: account.role,
@@ -1350,8 +1384,8 @@
       organograma_quadro_categorias: buildDemoOrganogramaQuadroCategorias(),
       organograma_quadros: buildDemoOrganogramaQuadros(),
       // Membros vinculados a um cartão do Organograma (RN-ORGANOGRAMA-037) — diretório interno de
-      // pessoas, sem seed de demonstração (não há dado real fornecido pelo usuário para inventar).
-      organograma_membros: [],
+      // pessoas; dados reais do cartão CGI fornecidos pelo usuário em 15/12/2026 (RN-ORGANOGRAMA-041).
+      organograma_membros: buildDemoOrganogramaMembros(),
     };
     saveDb(db);
     return db;

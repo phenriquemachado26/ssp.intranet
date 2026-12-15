@@ -3010,3 +3010,86 @@ Arquivos alterados: `assets/css/styles.css`, `docs/REGRAS-DE-NEGOCIO.md`.
   atualizado; demais documentos sem gatilho.
 - **Security Specialist**: mudança puramente visual/CSS (espaçamento de um contêiner); nenhum dado,
   endpoint, permissão ou autenticação envolvido. Sem achados.
+
+## 15/12/2026 — Modernização do cartão de membro em "Membros do Organograma"
+
+A pedido do usuário ("a tela de Membros do Organograma, melhore ela, estruture, modernize"),
+reestruturado visualmente o cartão de cada membro nesta tela (`organogramaMembroNodeHtml`), sem
+alterar o modelo de dados nem a lógica já existente (hierarquia em cascata, recolher/expandir,
+exclusão em cascata, busca na lista "locais"). Nova classe própria `.organograma-membro-card`, para
+não afetar visualmente o cadastro de cartões do organograma, que também usa `.organograma-row`:
+avatar circular com iniciais do nome, nome em destaque, cargo na SSP como subtítulo, cargo em outra
+instituição (quando houver) como tag arredondada, e e-mail/ramal como itens com ícone (em vez de
+texto unido por "·"), com mensagem "Sem contato cadastrado" quando nenhum dos dois existe. Botões
+"Editar"/"Excluir" continuam texto simples, mesmo padrão do resto do painel. Acrescentados também:
+subtítulo "N membros cadastrados" no cabeçalho do cartão selecionado, atualizado a cada mutação; e
+selo colorido com o ícone do próprio cartão (reaproveitando `organogramaPreviewTheme`/
+`organogramaPreviewIconSvg` já existentes) em cada item da lista "locais" à esquerda. Removida a
+função `organogramaMembroContactText`, sem mais nenhum uso após a troca para itens com ícone.
+
+Nova regra `RN-ORGANOGRAMA-041` em `docs/REGRAS-DE-NEGOCIO.md`; `docs/DESIGN-SYSTEM.md` atualizado
+(padrão do cartão de membro documentado, e a frase que dizia "não cria CSS novo" corrigida para
+refletir a nova classe própria da linha).
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/painel.js`. Testado via Playwright
+  (login Master, Organograma → Membros do Organograma): criado um membro com todos os campos
+  opcionais preenchidos e outro sem nenhum — avatar com iniciais corretas em ambos ("Maria da Silva
+  Santos" → "MS", "Joao" → "JO"), tag de cargo externo aparece só no primeiro, itens de contato com
+  ícone aparecem só no primeiro (com fallback "Sem contato cadastrado" no segundo), subtítulo
+  "2 membros cadastrados" correto e atualizado após cada cadastro, botões "Editar"/"Excluir"
+  continuam texto simples, selos coloridos da lista "locais" renderizando (87 itens, um selo cada).
+  Zero erros de console em ambos os testes. Scripts e capturas de tela temporários removidos ao
+  final (`git status --short` confirmado limpo).
+- **Validator**: autovalidação — nova classe isolada (`.organograma-membro-card`), sem tocar
+  `.organograma-row` (confirmado que o cadastro de cartões do organograma não foi afetado, já que
+  reaproveita só o esqueleto estrutural, não o conteúdo interno da linha); hierarquia, recolher/
+  expandir e exclusão em cascata inalterados (nenhuma lógica de dado tocada, só a função de
+  renderização de HTML). `docs/REGRAS-DE-NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados e
+  conferidos contra o diff.
+- **Security Specialist**: mudança puramente de apresentação (HTML/CSS de um cartão já existente);
+  nenhum dado novo coletado, nenhum endpoint, permissão ou autenticação tocado; `escapeHtml` mantido
+  em todos os campos de texto do usuário (nome, cargo, tag, e-mail, ramal). Sem achados.
+
+## 15/12/2026 — Primeiros membros reais cadastrados no cartão CGI
+
+A pedido do usuário, cadastrados os primeiros membros reais do diretório de pessoas do Organograma,
+vinculados ao cartão "CGI — Coordenadoria de Gestão da Informação": Paulo Fernando Silva Ricca
+(Coordenador / Cel PM) no topo; Marcelo Tamashiro (Assessor Militar / Major PM) e Mara Pires
+(Assessora / Perito Criminal) subordinados a ele; Marcelo Peixoto Azevedo (Assessor Militar /
+Tenente PM) e Paulo Henrique Machado (Assessor Militar / Sargento PM) subordinados a Marcelo
+Tamashiro. Implementado como seed de demonstração (`DEMO_ORGANOGRAMA_MEMBROS_SEED`/
+`buildDemoOrganogramaMembros`, `assets/js/mock-backend.js`, `SEED_VERSION` 38→39), em vez de só
+criado manualmente numa sessão de teste — persiste no repositório e vale para qualquer navegador/
+visitante, mesmo padrão já usado pelos demais `DEMO_*_SEED`; upgrade em `reconcileSeed` aplica o
+seed também a bancos já existentes, só quando `organograma_membros` ainda está vazio (nunca
+sobrescreve membro já cadastrado manualmente).
+
+Nota registrada em `RN-ORGANOGRAMA-042`: o pedido original trazia "Subordinado ao Paulo Fernando
+Siva Ricca" também no próprio Paulo Fernando Silva Ricca — tratado como erro de digitação/cópia
+(auto-referência não é possível) e ignorado, mantendo-o como topo da hierarquia deste cartão; fica
+como pendência `⚠ inferida` a confirmar com o usuário se a intenção era outra.
+
+Nova regra `RN-ORGANOGRAMA-042` em `docs/REGRAS-DE-NEGOCIO.md`.
+
+Arquivos alterados: `assets/js/mock-backend.js`, `docs/REGRAS-DE-NEGOCIO.md`.
+
+- **Tester** (eu mesmo): `node --check` sem erros em `assets/js/mock-backend.js`. Testado via
+  Playwright, em banco novo (sem `localStorage` prévio): login Master, busca "CGI" na lista de
+  locais de "Membros do Organograma", expandindo todos os níveis — os 5 membros aparecem com nome,
+  cargo na SSP e tag de cargo externo corretos, hierarquia correta (confirmada visualmente: Marcelo
+  Tamashiro com dois subordinados aninhados sob ele, Mara Pires sem subordinados), subtítulo "5
+  membros cadastrados" correto. Zero erros de console. Script e capturas de tela temporários
+  removidos ao final.
+- **Validator**: autovalidação — seed aditivo e idempotente (só roda quando `organograma_membros`
+  está vazio, mesmo padrão já usado por `organograma_quadros`), não sobrescreve dado real já
+  cadastrado por um visitante; `SEED_VERSION` incrementado corretamente (38→39); `idByKey`/
+  `membroIdByKey` resolvidos a partir de chaves estáveis (`key`/`organogramaKey`/`parentKey`), sem
+  números mágicos de ID espalhados pelo código. `docs/REGRAS-DE-NEGOCIO.md` atualizado e conferido
+  contra o diff.
+- **Security Specialist**: dado de demonstração (nome, cargo, patente) sem nenhuma informação
+  sensível adicional (sem CPF, sem senha, sem e-mail/telefone pessoal — campos de contato deixados
+  vazios no seed); mesmo padrão de exposição já aceito para os demais dados de demonstração do
+  protótipo. Sem achados.

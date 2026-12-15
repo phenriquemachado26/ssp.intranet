@@ -642,3 +642,18 @@ Decisões técnicas, convenções e armadilhas não óbvias.
   cortado. Lição: ao auditar "o que mudou" entre duas versões de uma pasta pequena, tamanho de
   arquivo é um filtro quase grátis antes de gastar diff/leitura, e a aritmética de linhas é uma forma
   barata de confirmar que a comparação foi completa.
+- **15/12/2026 — uma cor que usa `--gold`/`--detail-on-light` pode renderizar bem diferente do
+  esperado dependendo do Perfil Visual ativo naquele `localStorage`, sem nenhum bug de CSS.**
+  Construindo a tag de "cargo em outra instituição" em "Membros do Organograma"
+  (`.organograma-membro-tag`, `color-mix(in srgb, var(--gold) 18%, #fff)`), o resultado apareceu
+  vermelho/rosa em vez do dourado esperado. Não era bug: `window.applySspHeaderTheme`/`theme.js`
+  aplica as cores do perfil visual ativo como propriedades customizadas **inline no `<html>`**
+  (`--gold`, `--detail-on-light`, etc.), que sobrescrevem os valores de `:root` em
+  `assets/css/styles.css` — e o `localStorage` daquela instância de teste (criada numa sessão
+  anterior) tinha um perfil customizado com `--gold:#FF0000`. Confirmado isolando a mesma fórmula
+  `color-mix` num HTML mínimo, sem o resto do app (deu a cor dourada esperada), e depois inspecionando
+  a cadeia de ancestrais via `getComputedStyle`/`style` do elemento real na página — o `<html>` tinha
+  o `style` inline com as cores do perfil. Lição: ao auditar visualmente uma cor baseada em variável
+  de tema (`--gold`, `--blue`, `--detail-on-light`, etc.) neste projeto, sempre checar qual Perfil
+  Visual está ativo naquele `localStorage` antes de supor erro no CSS — o valor "errado" pode ser só
+  o tema customizado daquela sessão de teste específica, não um bug na regra.

@@ -337,18 +337,32 @@ correspondente, não ao final da lista.
   "Membros do Organograma", `RN-ORGANOGRAMA-038`, ajustado 15/12/2026 a pedido do usuário — "exibir
   os membros vinculados, em forma de cascata, ao clicar expandir"): quando a lista de um sub-cadastro
   tem a hierarquia acima, **não** simular profundidade com indentação numa tabela plana sempre
-  expandida — reaproveitar o mesmo padrão já usado pelo cadastro de cartões do organograma
-  (`.organograma-list`/`.organograma-group`/`.organograma-node`/`.organograma-row`/
-  `.organograma-toggle`/`.organograma-toggle-spacer`/`.organograma-children`, função geradora
-  análoga a `organogramaNodeHtml`): todo registro que tem outros vinculados a ele nasce **recolhido**,
-  um botão ▸/▾ aparece só quando há vinculados, clicar expande ou recolhe **só os filhos diretos**
-  daquele registro (recolher esconde os netos junto, sem "lembrar" quais deles estavam abertos). O
-  estado de expandir/recolher reinicia sempre que a lista muda de contexto (aqui: ao trocar de item-
-  pai selecionado, ou reabrir a tela do zero) — nunca persiste entre contextos diferentes. Um registro
-  **recém-vinculado como pai** nasce expandido na mesma sessão (mesma convenção dos cartões: o que o
-  usuário acabou de criar fica visível sem precisar clicar). Não cria CSS novo — reaproveita por
-  completo o já existente para o cadastro de cartões, inclusive quando o container deixa de ser uma
-  `<table>` e passa a ser um `<div>` simples.
+  expandida — reaproveitar o **esqueleto estrutural** já usado pelo cadastro de cartões do
+  organograma (`.organograma-list`/`.organograma-group`/`.organograma-node`/`.organograma-toggle`/
+  `.organograma-toggle-spacer`/`.organograma-children`): todo registro que tem outros vinculados a ele
+  nasce **recolhido**, um botão ▸/▾ aparece só quando há vinculados, clicar expande ou recolhe **só os
+  filhos diretos** daquele registro (recolher esconde os netos junto, sem "lembrar" quais deles
+  estavam abertos). O estado de expandir/recolher reinicia sempre que a lista muda de contexto (aqui:
+  ao trocar de item-pai selecionado, ou reabrir a tela do zero) — nunca persiste entre contextos
+  diferentes. Um registro **recém-vinculado como pai** nasce expandido na mesma sessão (mesma
+  convenção dos cartões: o que o usuário acabou de criar fica visível sem precisar clicar). O
+  **conteúdo interno** de cada linha, porém, **não** reaproveita `.organograma-row` (ver próximo
+  item) — só o esqueleto de recolher/expandir é compartilhado; o container deixa de ser uma `<table>`
+  e passa a ser um `<div>` simples.
+- Cartão de membro modernizado (Organograma, "Membros do Organograma", `RN-ORGANOGRAMA-041`, a
+  pedido do usuário — "melhore ela, estruture, modernize", 15/12/2026): quando o registro de uma
+  lista em árvore (ver item acima) representa uma **pessoa**, não reaproveitar `.organograma-row`
+  (que também estiliza o cadastro de cartões do organograma — alterá-la mudaria as duas telas) — usar
+  uma classe própria (`.organograma-membro-card`) com: avatar circular com iniciais do nome (duas
+  letras, primeira do primeiro + primeira do último nome; ou as duas primeiras letras quando há só
+  uma palavra), nome em destaque, cargo como subtítulo logo abaixo, uma tag arredondada
+  (`.organograma-membro-tag`, mesma fórmula de cor do selo "lateral" do cadastro de cartões —
+  `color-mix` sobre `--gold`/`--detail-on-light`) para o cargo em outra instituição quando houver, e
+  contato (e-mail/ramal) como itens com ícone próprio (`fill:currentColor`, mesmos traçados já usados
+  no rodapé público) em vez de texto unido por "·" — com uma mensagem em itálico ("Sem contato
+  cadastrado") quando nenhum dos dois existe. Os botões "Editar"/"Excluir" continuam texto simples
+  (`.action-btn`/`.action-btn.danger`), nunca viram botão de ícone — consistente com toda ação de
+  linha do painel administrativo (Usuários, Auditoria, Menu, Avisos, cartões do Organograma).
 
 - Para texto explicativo que não precisa ficar sempre visível (ex.: subtítulo de uma página),
   prefira um ícone de informação (círculo com "i", `stroke:currentColor;fill:none`) ao lado do

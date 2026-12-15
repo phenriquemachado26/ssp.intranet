@@ -1435,6 +1435,41 @@ Administrador do Site.
     principal, que era sobreposição, não corte). Corrigido aumentando `padding-top` de
     `.organograma-quadro-tree` para `58px` (folga de ~11px testada, mesmo princípio da correção
     acima).
+- **RN-ORGANOGRAMA-041** `confirmada` (15/12/2026, a pedido do usuário — "a tela de Membros do
+  Organograma, melhore ela, estruture, modernize"): reestrutura visualmente o cartão de membro
+  (`organogramaMembroNodeHtml`) nesta tela, sem alterar o modelo de dados ou a lógica (hierarquia em
+  cascata, recolher/expandir, exclusão em cascata). Nova classe própria `.organograma-membro-card`
+  (não reaproveita `.organograma-row`, para não afetar visualmente o cadastro de cartões do
+  organograma, que também usa essa classe): avatar circular com iniciais do nome
+  (`organogramaMembroInitials` — primeira letra do primeiro e do último nome, ou as duas primeiras
+  letras quando só há uma palavra), nome em destaque, `cargo_ssp` como subtítulo, `cargo_externo`
+  (quando houver) como etiqueta/tag arredondada, e e-mail/ramal como itens com ícone (mesmos
+  traçados de ícone já usados no rodapé público, estilo `fill:currentColor`) em vez de texto unido
+  por "·" — com a mensagem "Sem contato cadastrado" quando nenhum dos dois existe. Botões
+  "Editar"/"Excluir" continuam texto simples (`.action-btn`/`.action-btn.danger`), mesmo padrão do
+  resto do painel administrativo (não vira botão de ícone). Acrescenta também: (1) subtítulo "N
+  membros cadastrados"/"Nenhum membro cadastrado ainda" abaixo do título do cartão selecionado,
+  atualizado a cada criação/edição/exclusão de membro; (2) selo colorido com o ícone do próprio
+  cartão (prédio/andar, conforme é raiz ou não) ao lado de cada item da lista "locais" à esquerda,
+  reaproveitando `organogramaPreviewTheme`/`organogramaPreviewIconSvg` já usados na pré-visualização
+  do painel. Removida a função `organogramaMembroContactText` (só tinha um usuário, substituída
+  pelos itens com ícone). Arquivos: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+- **RN-ORGANOGRAMA-042** `confirmada` (15/12/2026, a pedido do usuário): primeiros membros reais
+  cadastrados no diretório de pessoas (`E-ORGANOGRAMA-MEMBRO`), vinculados ao cartão "CGI —
+  Coordenadoria de Gestão da Informação": Paulo Fernando Silva Ricca (Coordenador / Cel PM, topo da
+  hierarquia deste cartão); Marcelo Tamashiro (Assessor Militar / Major PM) e Mara Pires (Assessora /
+  Perito Criminal), ambos subordinados a Paulo Fernando Silva Ricca; Marcelo Peixoto Azevedo
+  (Assessor Militar / Tenente PM) e Paulo Henrique Machado (Assessor Militar / Sargento PM), ambos
+  subordinados a Marcelo Tamashiro. O campo "Cargo/Função (em outra instituição)" guarda a
+  patente/instituição externa (ex.: "Cel PM", "Perito Criminal"); "Cargo/Função na SSP" guarda a
+  função de fato na SSP (ex.: "Coordenador", "Assessor Militar"). **Nota**: o pedido original também
+  trazia "Subordinado ao Paulo Fernando Siva Ricca" no próprio Paulo Fernando Silva Ricca — tratado
+  como erro de digitação/cópia (auto-referência não é possível) e ignorado, mantendo-o como topo da
+  hierarquia deste cartão; ⚠ a confirmar com o usuário se a intenção era outra. Dado semeado via
+  `DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros` em `assets/js/mock-backend.js`
+  (`SEED_VERSION` 38→39), aplicado tanto a bancos novos quanto a bancos já existentes (upgrade em
+  `reconcileSeed`, só quando `organograma_membros` ainda está vazio — nunca sobrescreve membros já
+  cadastrados manualmente pelo visitante).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1614,6 +1649,29 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: cadastrados os primeiros membros reais do diretório de pessoas do Organograma
+  (`RN-ORGANOGRAMA-042`), a pedido do usuário, vinculados ao cartão "CGI — Coordenadoria de Gestão
+  da Informação", com hierarquia em cascata de dois níveis (Paulo Fernando Silva Ricca no topo;
+  Marcelo Tamashiro e Mara Pires subordinados a ele; Marcelo Peixoto Azevedo e Paulo Henrique
+  Machado subordinados a Marcelo Tamashiro). Implementado como seed de demonstração
+  (`DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros`, `SEED_VERSION` 38→39) em vez de
+  só criado na sessão de teste, para persistir no repositório e valer para qualquer
+  navegador/visitante (mesmo padrão dos demais `DEMO_*_SEED`). Verificado via Playwright (login
+  Master, busca por "CGI" na lista de locais, expandir todos os níveis): os 5 membros aparecem com
+  os cargos corretos, hierarquia correta, subtítulo "5 membros cadastrados" e zero erros de console.
+- 15/12/2026: modernizada a tela "Membros do Organograma" do painel administrativo
+  (`RN-ORGANOGRAMA-041`), a pedido do usuário ("melhore ela, estruture, modernize"). Cartão de
+  membro reescrito com avatar de iniciais, nome em destaque, cargo como subtítulo, tag para cargo
+  externo e itens de contato com ícone (em vez do texto antigo unido por "·"); nova classe própria
+  (`.organograma-membro-card`) para não afetar visualmente o cadastro de cartões do organograma, que
+  reaproveita as mesmas classes estruturais (`.organograma-group`/`.organograma-node`); mantidos os
+  botões de texto simples "Editar"/"Excluir", consistentes com o resto do painel. Acrescentado
+  também um subtítulo de contagem de membros no cabeçalho do cartão selecionado e um selo colorido
+  com o ícone do próprio cartão em cada item da lista "locais" à esquerda. Verificado via Playwright
+  (login Master): avatar com iniciais corretas (ex.: "Maria da Silva Santos" → "MS", "Joao" → "JO"),
+  tag de cargo externo aparece só quando preenchida, itens de contato com ícone aparecem só quando
+  há e-mail/ramal (com fallback "Sem contato cadastrado" quando nenhum existe), subtítulo de
+  contagem atualiza após cadastrar membros, zero erros de console.
 - 15/12/2026: dois ajustes no organograma público, pedidos em sequência depois da entrega de
   `RN-ORGANOGRAMA-038`. (1) `RN-ORGANOGRAMA-039`: cartões `lateral` do mesmo lado ficavam distantes
   demais entre si, porque formavam uma única fila vertical alternando lado a lado (regra já
