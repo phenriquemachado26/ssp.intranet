@@ -2659,3 +2659,55 @@ Arquivos alterados: `assets/js/mock-backend.js`, `painel.html`, `assets/js/paine
   passam por `String(...).trim()` antes de persistir, consistente com o restante do mock-backend;
   saída renderizada via `escapeHtml()` no painel, sem XSS; sem segredo, sem chamada de rede externa.
   Sem achados.
+
+## 15/12/2026 — Membros do Organograma: escolha do local vira tela própria (não mais pop-up)
+
+A pedido do usuário logo após a entrega anterior ("ao clicar em membros do organograma, não exibir
+um pop up e sim uma tela, para escolha" + pedido de melhorar a usabilidade), a etapa de **escolher o
+cartão** em "Membros do Organograma" deixou de abrir um `<dialog>` e virou uma view própria do painel
+(`#organograma-membros-view`, navegação via `showView`, link "← Voltar para Organograma" no topo,
+item "Organograma" do menu lateral mantido em destaque enquanto a view está ativa).
+
+Redesenho de usabilidade: em vez do campo de busca com `<datalist>` escondido (sugestões só
+aparecem ao digitar), a nova tela usa um layout **mestre-detalhe**: lista completa e sempre visível
+de todos os 87 cartões à esquerda, com busca em tempo real e uma contagem (badge) de quantos membros
+já existem em cada cartão — facilita achar rapidamente tanto por nome quanto visualmente, e mostra de
+cara onde já há gente cadastrada. Clicar num cartão da lista seleciona-o e exibe, à direita, a lista
+de membros daquele cartão (mesma tabela de antes: Cargo/Função na SSP, Nome, Contato, Ações) com "+
+Novo membro" no cabeçalho. Sem seleção, a área de detalhe mostra um estado vazio convidando a
+escolher um cartão; reabrir a tela sempre volta a esse estado (nunca mantém a seleção da visita
+anterior sem contexto). O pop-up de cadastro/edição de **um** membro continua sendo um `<dialog>`
+empilhado por cima (formulário curto, mesmo padrão dos demais do Organograma) — só a etapa de escolha
+do local mudou, por pedido explícito do usuário.
+
+Ajusta `RN-ORGANOGRAMA-037` em `docs/REGRAS-DE-NEGOCIO.md` (não cria regra nova, já que o
+comportamento central do cadastro de membros não mudou, só a interação de escolha do local) e
+`docs/DESIGN-SYSTEM.md` (novo padrão "tela mestre-detalhe para sub-cadastro vinculado a um item já
+existente", substituindo o padrão anterior de "workspace em pop-up").
+
+Arquivos alterados: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`,
+`docs/REGRAS-DE-NEGOCIO.md`, `docs/DESIGN-SYSTEM.md`.
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` sem erros. Testado via Playwright, login
+  como Master: clicar em "Membros do Organograma" abre a tela cheia sem nenhum `<dialog>` aberto; a
+  view Organograma fica oculta (`.active` removida) e o item "Organograma" do menu lateral permanece
+  destacado; lista à esquerda renderiza os 87 cartões do seed; buscar "SSP" filtra para 1 resultado
+  visível; selecionar um cartão exibe o detalhe com o título correto e marca o item como
+  `.is-selected`; criar um membro (via o pop-up de cadastro, inalterado) atualiza tanto a tabela de
+  detalhe quanto o badge de contagem ao lado do cartão na lista; "Voltar para Organograma" retorna a
+  essa view; reabrir "Membros do Organograma" depois de voltar confirma o estado vazio (sem seleção
+  anterior). Zero erros de console em todos os passos. Script de teste temporário removido ao final,
+  nenhum arquivo de teste ficou no repositório.
+- **Validator**: autovalidação — a troca de pop-up por tela segue o mesmo mecanismo de navegação
+  (`showView`) já usado por todas as demais telas do painel, sem introduzir um segundo padrão de
+  navegação paralelo; o pop-up de cadastro/edição do membro (fora do escopo da reclamação do usuário)
+  não foi alterado, preservando o comportamento já validado na entrega anterior; nenhuma regra
+  `confirmada` foi contrariada — a mudança refina a interação de uma regra já `confirmada`
+  (`RN-ORGANOGRAMA-037`), sem alterar campos, validações ou exclusão em cascata. `docs/REGRAS-DE-
+  NEGOCIO.md` e `docs/DESIGN-SYSTEM.md` atualizados; demais documentos de governança sem gatilho (ver
+  tabela de sincronização na resposta final).
+- **Security Specialist**: mudança puramente de interação/navegação no front-end (nenhum endpoint,
+  payload ou regra de permissão foi alterado); seleção do cartão passa a usar o `id` numérico direto
+  do item clicado (atributo `data-organograma-membro-local`), eliminando até o mapa texto→id usado
+  antes para resolver o valor livre de um campo de busca — superfície de validação **menor** que a
+  versão anterior, não maior. Sem achados.

@@ -1265,14 +1265,26 @@ Administrador do Site.
     outra instituição (opcional — ex.: "Major PM"), Ramal (opcional), E-mail corporativo (opcional,
     mesmo formato de `EMAIL_FORMAT` já usado nos demais e-mails do sistema). Cadastro exige **ao
     menos** nome + Cargo/Função na SSP, igual ao pedido original do usuário.
-  - **Local no organograma**: o pop-up abre pedindo primeiro o cartão (`#organograma-membro-local`),
-    com o mesmo padrão de busca por digitação do campo "Cartão superior" do cadastro de cartão
-    (`input`+`datalist`, texto `"ID — sigla/nome"`, mapa texto-exato→id recriado a cada abertura);
-    escolhido o local, aparece a lista de membros já cadastrados para aquele cartão (Cargo/Função na
-    SSP, Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações) com "+ Novo membro",
-    "Editar" e "Excluir" por linha — essa lista **é** a "breve visualização" pedida pelo usuário
-    (mostra só o Cargo/Função na SSP em destaque, por cartão selecionado; não é uma árvore visual
-    completa, decisão confirmada com o usuário em favor da opção mais simples).
+  - **Tela própria, não pop-up, para a escolha do local** (ajuste de 15/12/2026, a pedido do
+    usuário — a versão original abria um `<dialog>` para essa etapa): clicar em "Membros do
+    Organograma" navega para a view `#organograma-membros-view` (mesmo mecanismo de
+    `showView`/sidebar das demais telas do painel, com um link "← Voltar para Organograma" no topo
+    e o item "Organograma" do menu lateral mantido em destaque, por ser uma extensão dela), em vez
+    de abrir um pop-up. Layout mestre-detalhe: à esquerda, **lista completa e sempre visível** de
+    todos os cartões (`organogramaCodeMap`, texto `"ID — sigla/nome"`), com um campo de busca que
+    filtra a lista **conforme o usuário digita** (sem acento/caixa) e uma contagem de membros já
+    cadastrados ao lado de cada cartão que já tem algum; clicar num cartão da lista o seleciona
+    (`.is-selected`) e exibe, à direita, a lista de membros daquele cartão (Cargo/Função na SSP,
+    Nome + Cargo/Função externo, Contato = e-mail · ramal, Ações) com "+ Novo membro", "Editar" e
+    "Excluir" por linha — essa lista **é** a "breve visualização" pedida pelo usuário (mostra só o
+    Cargo/Função na SSP em destaque, por cartão selecionado; não é uma árvore visual completa,
+    decisão confirmada com o usuário em favor da opção mais simples). Sem cartão selecionado, a área
+    de detalhe mostra um estado vazio convidando a escolher um cartão na lista; reabrir a tela sempre
+    volta a esse estado vazio (escolha nova a cada entrada, sem seleção perdida de sessão anterior
+    "grudando" sem contexto). Só o pop-up de **cadastro/edição de um membro** (formulário curto)
+    continua sendo um `<dialog>` empilhado por cima, no mesmo padrão dos demais formulários do
+    Organograma — a mudança pedida pelo usuário foi só na etapa de escolher o local, não no
+    formulário em si.
   - **Exclusão em cascata**: excluir um cartão do organograma (o próprio ou qualquer descendente,
     `RN-ORGANOGRAMA-006`) também exclui os membros vinculados a ele — nunca fica um membro órfão
     apontando para um cartão inexistente. O texto de confirmação de exclusão de cartão
@@ -1289,8 +1301,10 @@ Administrador do Site.
     /api/organograma`, que é público.
   - `assets/js/mock-backend.js` (entidade `organograma_membros`, `SEED_VERSION` 37, sem dado de seed
     — não há pessoa real informada pelo usuário para inventar), `painel.html`
-    (`organograma-membros-dialog`, `organograma-membro-dialog`), `assets/js/painel.js`,
-    `assets/css/styles.css` (`.view-heading-actions`, `.organograma-membros-local-heading`).
+    (`#organograma-membros-view`, `organograma-membro-dialog`), `assets/js/painel.js`,
+    `assets/css/styles.css` (`.view-heading-actions`, `.organograma-membros-layout`,
+    `.organograma-membros-locais`, `.organograma-membros-local-item`,
+    `.organograma-membros-local-heading`, `.view-back-link`).
 
 ## T-09 — Painel: Validações Pendentes (`E-PENDENCIA`, `E-CONTROLE`)
 
@@ -1470,6 +1484,20 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 15/12/2026: a pedido do usuário ("ao clicar em membros do organograma, não exibir um pop up e sim
+  uma tela, para escolha"), a etapa de **escolher o local** em "Membros do Organograma" deixou de ser
+  um `<dialog>` e virou uma tela própria do painel (`#organograma-membros-view`, ajusta
+  `RN-ORGANOGRAMA-037`). Layout mestre-detalhe: lista completa e sempre visível de cartões à esquerda
+  (com busca em tempo real e contagem de membros por cartão), detalhe do cartão escolhido à direita —
+  em vez do antigo campo de busca com `<datalist>` escondido dentro de um pop-up. O pop-up de
+  cadastro/edição de um membro continua existindo (formulário curto, mesmo padrão dos demais
+  formulários do Organograma); só a etapa de escolha foi redesenhada. Testado via Playwright, login
+  como Master: clicar no botão abre a tela cheia (sem nenhum `<dialog>` aberto), a view Organograma
+  fica oculta e o item "Organograma" do menu lateral permanece destacado; lista mostra os 87 cartões
+  do seed; busca por "SSP" filtra para 1 resultado; selecionar um cartão mostra o detalhe e marca o
+  item como selecionado; criar um membro atualiza a contagem ao lado do cartão na lista; "Voltar para
+  Organograma" retorna à view anterior; reabrir a tela sempre volta ao estado vazio (sem seleção
+  anterior). Zero erros de console. `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
 - 15/12/2026: nova tela "Membros do Organograma" no painel administrativo (nova `RN-ORGANOGRAMA-037`,
   nova entidade `E-ORGANOGRAMA-MEMBRO`/`organograma_membros`, `SEED_VERSION` 37) — CRUD de pessoas
   (Nome completo, Cargo/Função na SSP, Cargo/Função em outra instituição, Ramal, E-mail corporativo)

@@ -293,16 +293,28 @@ correspondente, não ao final da lista.
   num `.view-heading-actions{display:flex;gap:10px;flex-wrap:wrap}` como segundo filho do
   `.view-heading`, em vez de soltos lado a lado — mantém o comportamento `align-items:end` existente
   do `.view-heading` sem precisar de CSS extra por página.
-- Workspace de sub-cadastro vinculado a um item já existente (Organograma, "Membros do Organograma",
-  `RN-ORGANOGRAMA-037`): um pop-up "workspace" (com "×", sem `<form>` — evita fechar com Enter num
-  campo de busca dentro dele) pede primeiro o item-pai pelo mesmo padrão de busca por digitação do
-  campo "Cartão superior" (`<input list>`+`<datalist>`, mapa texto-exato→id); escolhido o item, uma
-  lista/tabela simples dos registros vinculados aparece abaixo (`#organograma-membros-body`, oculto
-  até haver um item escolhido), com "+ Novo" e Editar/Excluir por linha abrindo um segundo pop-up
-  empilhado por cima, este sim um `<form method="dialog">` convencional (mesmo padrão de
-  `organograma-quadro-dialog`: sem "×", só Cancelar/Salvar, `cancel` bloqueado). Título da seção
+- Tela mestre-detalhe para sub-cadastro vinculado a um item já existente (Organograma, "Membros do
+  Organograma", `RN-ORGANOGRAMA-037`, ajustado 15/12/2026 a pedido do usuário — "não exibir um pop up
+  e sim uma tela, para escolha"): quando a escolha do "pai"/"local" é o primeiro passo de um
+  sub-cadastro, **não** esconder essa escolha atrás de um campo de busca com `<datalist>` dentro de
+  um pop-up — usar uma view própria do painel (`showView`, mesmo mecanismo de navegação das demais
+  telas), com layout de duas colunas (`.organograma-membros-layout{display:grid;grid-template-
+  columns:minmax(260px,320px) 1fr}`): à **esquerda**, a lista inteira e sempre visível dos itens-pai
+  possíveis (não uma sugestão de autocomplete escondida), com um campo de busca que filtra em tempo
+  real e uma contagem (badge) de quantos registros já existem para cada item; clicar num item da
+  lista o seleciona (`.is-selected`) e popula o painel de detalhe à **direita** com a lista/tabela
+  simples dos registros vinculados àquele item (oculta num estado vazio enquanto nada estiver
+  selecionado), "+ Novo" no cabeçalho do detalhe e Editar/Excluir por linha. Um link
+  `.view-back-link{color:var(--muted);font-weight:700}` ("← Voltar para [tela de origem]") no topo
+  da view substitui o "×" que um pop-up teria; a view de origem (Organograma) permanece destacada no
+  menu lateral enquanto esta view secundária está ativa, para deixar claro que é uma extensão dela,
+  não uma seção independente. Reabrir a tela sempre volta ao estado vazio (nenhum item pré-selecionado
+  de uma visita anterior). O cadastro/edição de **um** registro (formulário curto) continua sendo um
+  pop-up empilhado por cima, `<form method="dialog">` convencional (mesmo padrão de
+  `organograma-quadro-dialog`: sem "×", só Cancelar/Salvar, `cancel` bloqueado) — o que muda de
+  pop-up para tela é só a etapa de **escolha**, não o formulário em si. Título da seção de detalhe
   (`.organograma-membros-local-heading{display:flex;justify-content:space-between}`) repete o texto
-  exato do item escolhido, para deixar claro qual "local" está sendo editado.
+  exato do item escolhido.
 
 ## Ícone de informação com tooltip ao lado de um título
 
