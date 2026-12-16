@@ -3849,3 +3849,55 @@ ao primeiro e vice-versa); termo sem nenhum resultado deixa os dois botões desa
   `data-organograma-search`), sem alterar dado persistido, endpoint ou regra de permissão.
 - **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
   própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
+
+## 16/12/2026 — Seis novos integrantes cadastrados no cartão DGIP, todos independentes
+
+A pedido do usuário: "dentro de dgip, cadastre\nHERIK CORTEZ LIMA\thcortez@sp.gov.br\nJEFFERSON
+OLIVEIRA PEREIRA, Cabo PM\tjeffersonp@policiamilitar.sp.gov.br\nKARLA CAROLINA LUCENA
+SILVA\tkclsilva@sp.gov.br\nLUIS FERNANDO OLIVEIRA XAVIER\tlxavier@sp.gov.br\nROGERIO BISPO DA
+SILVA\trogerio.bispo@sp.gov.br\nTHIAGO FERREIRA YOSHIDA\tyoshida@sp.gov.br [...] todos
+independentes, sem ter vinculo um com o outro."
+
+1. Seis novos membros vinculados ao cartão "DGIP — Diretoria de Gestão de Informações e Projetos",
+   todos com `membro_pai_id: null` (sem hierarquia entre si, conforme pedido explícito).
+2. **Dúvidas de negócio esclarecidas com o usuário antes de implementar** (campo obrigatório sem
+   valor informado): "Cargo/Função na SSP" (campo obrigatório) não foi informado para nenhum dos
+   seis — usuário confirmou usar **"Servidor"** para todos. Só Jefferson Oliveira Pereira teve
+   "Cargo/Função externo" informado ("Cabo PM"); os outros cinco ficam com o campo vazio (confirmado
+   com o usuário). Nenhum ramal foi informado — campo vazio para os seis (confirmado com o usuário,
+   diferente do grupo anterior do cartão CGI, que já tinha ramais fictícios pré-existentes).
+3. `DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros` (`assets/js/mock-backend.js`)
+   ganham os seis novos registros. `SEED_VERSION` 42→43; novo upgrade em `reconcileSeed` localiza o
+   cartão DGIP por `sigla`, casa por **nome** (só insere quem ainda não existe, nunca duplica), com
+   `display_order` sequencial ao final do grupo de irmãos sob o cartão (vazio neste caso).
+
+Testado via Playwright (`file://`, sem servidor): página pública (`organograma.html`) mostra os
+seis nomes no pop-up do cartão DGIP; painel (`painel.html` → "Membros do Organograma" → busca
+"DGIP") lista os seis na tabela, nenhum aninhado sob outro membro (`0` cartões dentro de
+`.organograma-children` — confirma ausência de vínculo hierárquico). Zero erros de console. `node
+--check` validado em `mock-backend.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-042` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — só dado de seed, mesmos campos já documentados |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Nenhum componente/padrão visual novo                               |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo página pública (pop-up do cartão DGIP) e painel
+  administrativo (lista de membros filtrada por "DGIP"), confirmando os seis nomes e ausência de
+  vínculo hierárquico entre eles. `node --check` em `mock-backend.js`.
+- **Validator**: autovalidação — upgrade de seed aditivo e idempotente (casado por nome, não
+  duplica), não contradiz nenhuma regra `confirmada`; dúvida de negócio real (campo obrigatório sem
+  valor) foi esclarecida com o usuário antes de escrever o dado, não assumida.
+- **Security Specialist**: dado de seed estático, sem novo endpoint, sem exposição de dado sensível
+  além do já existente (e-mails institucionais, mesmo padrão dos demais membros). Sem achados.

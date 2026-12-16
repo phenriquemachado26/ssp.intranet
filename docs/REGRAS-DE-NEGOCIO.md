@@ -1711,6 +1711,20 @@ Administrador do Site.
     para os filhos de Marcelo Tamashiro (sobrepõe o que o preenchimento genérico teria atribuído a
     quem já estava cadastrado antes desta versão). A tela "Lista" (`RN-ORGANOGRAMA-043`) **não** é
     afetada — continua alfabética simples, por não ter hierarquia na própria listagem.
+  - **Seis novos integrantes no cartão DGIP, todos independentes** (16/12/2026, a pedido do usuário —
+    "dentro de dgip, cadastre [...] todos independentes, sem ter vinculo um com o outro"): Herik
+    Cortez Lima, Jefferson Oliveira Pereira (único com "Cargo/Função externo" informado — "Cabo
+    PM"), Karla Carolina Lucena Silva, Luis Fernando Oliveira Xavier, Rogerio Bispo da Silva e
+    Thiago Ferreira Yoshida, todos vinculados ao cartão "DGIP — Diretoria de Gestão de Informações e
+    Projetos" com `membro_pai_id: null` (sem hierarquia entre si, conforme pedido). Nenhum
+    "Cargo/Função na SSP" foi informado pelo usuário para os seis — confirmado com o usuário usar
+    "Servidor" como valor padrão para todos; os cinco sem cargo externo ficam com o campo vazio
+    (confirmado com o usuário, já que é opcional); nenhum ramal foi informado, campo também vazio
+    para os seis (confirmado com o usuário). Dado semeado via `DEMO_ORGANOGRAMA_MEMBROS_SEED`/
+    `buildDemoOrganogramaMembros` em `assets/js/mock-backend.js`. `SEED_VERSION` 42→43; upgrade em
+    `reconcileSeed` casa por **nome**, só insere quem ainda não existe no banco (nunca duplica), com
+    `display_order` sequencial ao final do grupo de irmãos já existente sob o cartão DGIP (vazio
+    neste caso, já que são os primeiros membros cadastrados ali).
 - **RN-ORGANOGRAMA-043** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário — "em
   organograma, crie ao lado de membros do organograma, um botão com o nome lista, o qual deve listar
   todos os membros cadastrados, por ordem alfabetica, deve possibilitar realizar busca, por nome e
@@ -1972,6 +1986,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: seis novos integrantes cadastrados no cartão DGIP, todos independentes entre si
+  (`RN-ORGANOGRAMA-042`), a pedido do usuário ("dentro de dgip, cadastre [...] todos independentes,
+  sem ter vinculo um com o outro"): Herik Cortez Lima, Jefferson Oliveira Pereira (único com cargo
+  externo informado, "Cabo PM"), Karla Carolina Lucena Silva, Luis Fernando Oliveira Xavier, Rogerio
+  Bispo da Silva e Thiago Ferreira Yoshida, todos com `membro_pai_id: null`. "Cargo/Função na SSP"
+  não foi informado para nenhum — confirmado com o usuário usar "Servidor" para os seis.
+  `SEED_VERSION` 42→43.
 - 16/12/2026: navegação entre resultados de busca com setas e contador "N de M" na página pública
   do Organograma (`RN-ORGANOGRAMA-017`), a pedido do usuário ("crie uma forma de mostrar onde esta
   localizado, quem sabe uma seta para ir passando de local em local"; escopo/estilo confirmados via

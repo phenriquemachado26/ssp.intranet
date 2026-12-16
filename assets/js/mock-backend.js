@@ -645,6 +645,12 @@
     { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: '2º Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
     { key: 'diego_cantarin', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Diego Correa Cantarin da Silva', cargoSsp: 'Assessor Militar', cargoExterno: '3º Sargento PM', ramal: '4527', email: 'diego.cantarin@ssp.gov.br' },
     { key: 'thiago_rucci', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Thiago Dante Rucci', cargoSsp: 'Assessor Militar', cargoExterno: 'Cabo PM', ramal: '4528', email: 'thiago.rucci@ssp.gov.br' },
+    { key: 'herik_cortez', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Herik Cortez Lima', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'hcortez@sp.gov.br' },
+    { key: 'jefferson_pereira', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Jefferson Oliveira Pereira', cargoSsp: 'Servidor', cargoExterno: 'Cabo PM', ramal: '', email: 'jeffersonp@policiamilitar.sp.gov.br' },
+    { key: 'karla_silva', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Karla Carolina Lucena Silva', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'kclsilva@sp.gov.br' },
+    { key: 'luis_xavier', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Luis Fernando Oliveira Xavier', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'lxavier@sp.gov.br' },
+    { key: 'rogerio_bispo', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Rogerio Bispo da Silva', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'rogerio.bispo@sp.gov.br' },
+    { key: 'thiago_yoshida', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Thiago Ferreira Yoshida', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'yoshida@sp.gov.br' },
   ];
 
   // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
@@ -782,7 +788,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 42;
+  const SEED_VERSION = 43;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1310,6 +1316,37 @@
         const m = db.organograma_membros.find((x) => x.nome === nome && x.membro_pai_id === tamashiroOrdem.id);
         if (m) m.display_order = idx + 1;
       });
+    }
+    // Upgrade: seis novos integrantes cadastrados no cartão DGIP (`SEED_VERSION` 42→43, dados
+    // fornecidos pelo usuário, 16/12/2026) — todos independentes entre si (`membro_pai_id: null`),
+    // sem vínculo hierárquico um com o outro. Casado por nome, só insere quem ainda não existe no
+    // banco, para nunca duplicar em quem já rodou esta versão. "Cargo/Função na SSP" não foi
+    // informado para nenhum deles — confirmado com o usuário usar "Servidor" para os seis; só
+    // Jefferson Oliveira Pereira teve "Cargo/Função externo" informado ("Cabo PM"), os demais ficam
+    // sem esse campo (confirmado com o usuário).
+    const dgip = db.organograma_items.find((i) => i.sigla === 'DGIP');
+    if (dgip) {
+      const NOVOS_MEMBROS_DGIP_42_43 = [
+        { nome: 'Herik Cortez Lima', cargo_externo: '', email: 'hcortez@sp.gov.br' },
+        { nome: 'Jefferson Oliveira Pereira', cargo_externo: 'Cabo PM', email: 'jeffersonp@policiamilitar.sp.gov.br' },
+        { nome: 'Karla Carolina Lucena Silva', cargo_externo: '', email: 'kclsilva@sp.gov.br' },
+        { nome: 'Luis Fernando Oliveira Xavier', cargo_externo: '', email: 'lxavier@sp.gov.br' },
+        { nome: 'Rogerio Bispo da Silva', cargo_externo: '', email: 'rogerio.bispo@sp.gov.br' },
+        { nome: 'Thiago Ferreira Yoshida', cargo_externo: '', email: 'yoshida@sp.gov.br' },
+      ];
+      const irmaosDgip = db.organograma_membros.filter((m) => m.organograma_item_id === dgip.id && m.membro_pai_id == null);
+      let nextOrderDgip = irmaosDgip.reduce((max, m) => Math.max(max, m.display_order || 0), 0);
+      NOVOS_MEMBROS_DGIP_42_43.forEach((node) => {
+        if (db.organograma_membros.some((m) => m.nome === node.nome)) return;
+        const nextId = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+        nextOrderDgip += 1;
+        db.organograma_membros.push({
+          id: nextId, organograma_item_id: dgip.id, membro_pai_id: null,
+          nome: node.nome, cargo_ssp: 'Servidor', cargo_externo: node.cargo_externo,
+          ramal: '', email: node.email, display_order: nextOrderDgip, created_at: nowStamp(),
+        });
+      });
+      db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     }
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
