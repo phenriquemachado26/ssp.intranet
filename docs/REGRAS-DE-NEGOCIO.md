@@ -354,6 +354,19 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
       (`var(--secondary-on-light)`, garantidamente legível sobre fundo claro em qualquer perfil
       visual — ao contrário de `var(--blue-2)` puro, que em pelo menos um perfil ativo
       ("Governo Tarcísio") é branco e ficaria invisível sobre o próprio campo branco).
+    - **Correção: linha nunca quebra, mesmo com contador de 2 dígitos** (16/12/2026, a pedido do
+      usuário — "esses campos e botões, devem sempre estar alinhados horizontalmente... quando
+      chego em 10 de 10, o botão expandir tudo desce, porque o campo de busca aumenta"). Bug real:
+      `.organograma-search-row-top` usava `flex-wrap:wrap` e o contador (`#organograma-search-count`)
+      tinha só `min-width`, então ao passar de "1 de 10" (7 caracteres) para "10 de 10" (8
+      caracteres) a linha toda ficava larga o bastante para estourar o `max-width` do balão
+      flutuante e quebrar para a linha de baixo, empurrando o botão "Expandir"/"Recolher" para
+      baixo do campo de busca. **Corrigido**: `flex-wrap:nowrap` (nunca quebra), contador com
+      **largura fixa** (`width:68px`, cabe até "99 de 99" sem mudar de tamanho), campo de busca
+      como único elemento flexível (`flex:1`, `min-width` reduzido de 160px para 110px, para ter
+      mais folga antes de qualquer aperto) — setas/contador/botão têm `flex:none` e nunca mudam de
+      tamanho, garantindo que os três fiquem sempre alinhados na mesma linha, independente da
+      quantidade de resultados.
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -604,6 +617,12 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   (nada para expandir/recolher) — mesma condição de visibilidade de antes, só que agora cobre também
   o estado "tudo fechado" (antes o botão só aparecia com algo já aberto). `assets/js/organograma.js`
   (`updateOrganogramaCollapseAllButton`), `organograma.html`.
+  - **Texto encurtado para "Expandir" + largura fixa** (16/12/2026, a pedido do usuário — "altere o
+    texto de Expadir tudo, para expandir e mantenha o botão no tamnha padrão, tanto para expandir
+    quanto para recolher"): rótulo "Expandir tudo" vira só "Expandir" (estado "Recolher" não muda).
+    `.organograma-collapse-all` ganha **largura fixa** (`width:100px`, antes dimensionada pelo
+    `padding`+texto) para o botão não mudar de tamanho ao alternar entre os dois rótulos — mesmo
+    motivo do ajuste de alinhamento da linha de busca, abaixo.
 
 ## T-14 — Página de Resoluções/ Convênios (`resolucoes.html`)
 
@@ -2046,6 +2065,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: corrigida quebra de linha da busca do Organograma quando o contador passa de 1 para 2
+  dígitos (`RN-ORGANOGRAMA-017`), a pedido do usuário ("esses campos e botões, devem sempre estar
+  alinhados horizontalmente... quando chego em 10 de 10, o botão expandir tudo desce"):
+  `flex-wrap:nowrap` na linha + contador com largura fixa (antes só `min-width`, variava entre "1 de
+  10" e "10 de 10"). Também encurtado o texto do botão de "Expandir tudo" para "Expandir"
+  (`RN-ORGANOGRAMA-036`) e fixada a largura do botão, para não mudar de tamanho ao alternar com
+  "Recolher".
 - 16/12/2026: visual modernizado da busca do Organograma (`RN-ORGANOGRAMA-017`), a pedido do
   usuário ("melhore a exibição da informações, deixe mais moderno seguindo padrão do site"): ícone
   circular por item (pessoa/local), nome do cartão como legenda quando o item é um integrante,

@@ -144,8 +144,13 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-info-tooltip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:min(280px,calc(100vw - 48px));padding:8px 12px;color:white;background:#1a2733;border-radius:8px;font-size:13px;font-weight:500;text-align:left;line-height:1.4;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .15s ease;pointer-events:none;z-index:5}
 .organograma-info-btn:hover .organograma-info-tooltip,.organograma-info-btn:focus-visible .organograma-info-tooltip,.organograma-info-btn.is-open .organograma-info-tooltip{opacity:1;visibility:visible}
 .organograma-search-row{position:fixed;z-index:15;top:96px;left:16px;display:flex;flex-direction:column;gap:8px;max-width:min(460px,calc(100vw - 32px));padding:12px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(11,45,72,.14);transition:box-shadow .2s}
-.organograma-search-row-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.organograma-search{flex:1;min-width:160px;position:relative}
+/* `flex-wrap:nowrap` (a pedido do usuário): campo de busca, setas/contador e "Expandir"/"Recolher"
+   devem sempre ficar alinhados numa única linha, nunca quebrar para a linha de baixo — nem quando o
+   contador muda de 1 para 2 dígitos (ex.: "1 de 10" → "10 de 10"). O campo de busca é o único
+   elemento que encolhe (`flex:1`); os demais têm largura fixa (`flex:none`) para nunca mudar de
+   tamanho e desalinhar o conjunto. */
+.organograma-search-row-top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.organograma-search{flex:1;min-width:110px;position:relative}
 .organograma-search input{width:100%;height:44px;padding:0 36px 0 42px;color:var(--ink);background:var(--paper) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 14px center;background-size:16px;border:1px solid var(--line);border-radius:12px;transition:border-color .18s,box-shadow .18s,background .18s}
 .organograma-search input:focus{outline:none;border-color:var(--secondary-on-light);background-color:white;box-shadow:0 0 0 3px color-mix(in srgb,var(--secondary-on-light) 18%,transparent)}
 .organograma-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:50%;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
@@ -158,8 +163,10 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-search-nav button svg{width:16px;height:16px}
 .organograma-search-nav button:hover,.organograma-search-nav button:focus-visible{background:white;color:var(--secondary-hover-border)}
 .organograma-search-nav button:disabled{opacity:.35;cursor:default;pointer-events:none}
-.organograma-search-nav #organograma-search-count{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:22px;padding:0 9px;color:var(--on-secondary);background:var(--blue-2);border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(11,45,72,.22)}
-.organograma-collapse-all{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s}
+.organograma-search-nav #organograma-search-count{display:inline-flex;align-items:center;justify-content:center;flex:none;width:68px;height:22px;padding:0 9px;color:var(--on-secondary);background:var(--blue-2);border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(11,45,72,.22)}
+/* Largura fixa (não `padding`+conteúdo) para o botão não mudar de tamanho ao alternar entre
+   "Expandir" e "Recolher" — mesmo motivo do `flex-wrap:nowrap` acima (a pedido do usuário). */
+.organograma-collapse-all{flex:none;display:inline-flex;align-items:center;justify-content:center;width:100px;height:44px;padding:0;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .organograma-collapse-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white);border-color:var(--secondary-hover-border)}
 /* Lista de resultados abaixo do campo de busca (RN-ORGANOGRAMA-017): ícone + nome completo de cada
    local/integrante encontrado (com o cartão como legenda, quando foi um integrante que bateu com o

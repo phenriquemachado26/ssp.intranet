@@ -240,10 +240,11 @@ function drawOrganogramaLines(wrap){
 }
 
 // RN-ORGANOGRAMA-036 (15/12/2026, a pedido do usuário): reintroduz um botão global, agora
-// alternando entre "Expandir tudo" (nada aberto) e "Recolher" (algum ramo aberto) — nunca os dois
+// alternando entre "Expandir" (nada aberto) e "Recolher" (algum ramo aberto) — nunca os dois
 // ao mesmo tempo. Revoga, só nesse ponto, a parte de `RN-ORGANOGRAMA-023` que tinha removido o
 // botão global de expandir (12/12/2026, por a árvore real ter 87 cartões); mantém o mesmo botão
-// único alinhado ao campo de busca, só muda o texto/ação conforme o estado.
+// único alinhado ao campo de busca, só muda o texto/ação conforme o estado. Largura fixa
+// (`.organograma-collapse-all`) para o botão não mudar de tamanho ao trocar de texto (16/12/2026).
 function updateOrganogramaCollapseAllButton(){
   const btn=document.querySelector('#organograma-collapse-all');
   const hint=document.querySelector('#organograma-hint');
@@ -251,7 +252,7 @@ function updateOrganogramaCollapseAllButton(){
   if(!btn) return;
   const hasOpen=organogramaPublicOpen.size>0;
   btn.hidden=!ids.length;
-  btn.textContent=hasOpen?'Recolher':'Expandir tudo';
+  btn.textContent=hasOpen?'Recolher':'Expandir';
   btn.setAttribute('aria-label',hasOpen?'Recolher toda a árvore do organograma':'Expandir toda a árvore do organograma');
   btn.onclick=()=>{
     if(hasOpen) organogramaPublicOpen.clear();

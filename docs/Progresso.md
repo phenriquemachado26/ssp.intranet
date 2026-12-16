@@ -4119,3 +4119,58 @@ item — nenhuma regressão. Zero erros de console. `node --check` validado em `
   cor invisível por tema foi corrigido antes de reportar a tarefa como concluída.
 - **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
   própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
+
+## 16/12/2026 — Corrige quebra de linha da busca e encurta o botão "Expandir"
+
+A pedido do usuário: "no campo busca, quando inicio a digitação, aparece as setas e o campo busca
+diminui, mas em algumas ocasiões, o campo busca aumenta e o botão expandir tudo desce... esses
+campos e botões, devem sempre estar alinhados horizontalmente... quando digito Pedro, lista 1 de
+10 e quando chego em 10 de 10, o botão expandir tudo desce, porque o campo de busca aumenta. Além
+dessa correção, altere o texto de Expandir tudo, para expandir e mantenha o botão no tamanho
+padrão, tanto para expandir quanto para recolher".
+
+**Bug real encontrado e corrigido**: `.organograma-search-row-top` usava `flex-wrap:wrap` e o
+contador (`#organograma-search-count`) só tinha `min-width` (não largura fixa) — ao passar de "1 de
+10" (7 caracteres) para "10 de 10" (8 caracteres), a linha toda ficava larga o bastante para
+estourar o `max-width` do balão flutuante e quebrar para a linha de baixo, empurrando o botão
+"Expandir tudo"/"Recolher" para fora da linha do campo de busca.
+
+1. `assets/css/styles.css`: `.organograma-search-row-top` passa a `flex-wrap:nowrap` (nunca
+   quebra); `#organograma-search-count` ganha largura fixa (`width:68px`, cabe "99 de 99" sem
+   mudar de tamanho); campo de busca (`.organograma-search`) com `min-width` reduzido de 160px para
+   110px, dando mais folga antes de qualquer aperto — é o único elemento flexível (`flex:1`); setas,
+   contador e botão têm `flex:none`, nunca mudam de tamanho.
+2. `.organograma-collapse-all` ganha **largura fixa** (`width:100px`, antes dimensionada por
+   `padding`+texto) — não muda mais de tamanho ao alternar entre "Expandir" e "Recolher".
+3. `assets/js/organograma.js`: texto do botão de "Expandir tudo" para "Expandir"
+   (`updateOrganogramaCollapseAllButton`); estado "Recolher" não muda.
+
+Testado via Playwright (`file://`, sem servidor, busca "pedro da" com 10 resultados): campo de
+busca, setas/contador e botão "Expandir"/"Recolher" ficam na mesma linha (`y` idêntico) tanto em
+"1 de 10" quanto em "10 de 10"; botão mantém a mesma largura (100px) nos dois estados (nada
+aberto/"Expandir" e tudo aberto/"Recolher"); confirmado visualmente via screenshot. Zero erros de
+console. `node --check` validado em `organograma.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017`/`036` + linha no Histórico    |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — ajuste é só client-side        |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Correção de layout de um componente já documentado, sem padrão visual novo |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright confirmando alinhamento idêntico (`y`) do campo/setas/botão em
+  "1 de 10" e "10 de 10", e largura fixa do botão nos dois estados de texto. `node --check` em
+  `organograma.js`.
+- **Validator**: autovalidação — causa raiz identificada e corrigida (largura variável do contador +
+  `flex-wrap:wrap`), não um ajuste cosmético superficial; não contradiz nenhuma regra `confirmada`.
+- **Security Specialist**: ajuste puramente de layout (CSS) + texto de botão; sem novo endpoint nem
+  exposição de dado. Sem achados.
