@@ -1476,17 +1476,33 @@ Administrador do Site.
     ~480px, ~85vh, só o corpo rola —, bottom sheet no mobile a partir de 720px de largura, sem
     bloquear a interação com o restante do organograma — sem *backdrop*, permitindo selecionar outro
     cartão com o painel já aberto): cabeçalho com gradiente institucional fixo (não o tema de cor do
-    admin — ver nota de contraste abaixo), sigla/descrição/contagem do setor e botão fechar; corpo com
-    um cartão por integrante (iniciais em avatar, cargo externo acima do nome com ícone, nome em
-    destaque, cargo na SSP abaixo, ramal/e-mail com ícone + botão de copiar para a área de
-    transferência com confirmação visual temporária, campos ausentes mostram "Não informado" sem
-    ação de cópia); campo de busca (nome, cargo SSP, cargo externo, ramal, e-mail, sem
-    acento/maiúscula) só aparece quando o setor tem mais de 5 integrantes, com contagem de resultados
-    e mensagem "Nenhum integrante encontrado" quando a busca não casa com nada; rodapé fixo
-    ("Diretório institucional" + botão "Fechar"). Lista **sem** a árvore de hierarquia interna
-    (`membro_pai_id`, `RN-ORGANOGRAMA-038`) — mesma decisão já tomada para a tela "Lista" do painel
-    (`RN-ORGANOGRAMA-043`): lista simples ordenada alfabeticamente (`localeCompare` pt-BR) é
-    suficiente aqui, sem inventar hierarquia a partir de cargo/posto.
+    admin — ver nota de contraste abaixo), sigla/descrição do setor e botão fechar — **sem** o selo de
+    contagem de integrantes no cabeçalho (ajuste de 16/12/2026, a pedido do usuário: "não exibir o
+    destaque de quantos integrantes tem cadastrado"; a contagem continua só no selo do próprio cartão
+    do organograma e no título "Equipe do setor (N)" do corpo do painel, que não é um "destaque"
+    chamativo). Corpo com um cartão por integrante — **avatar com ícone genérico de pessoa**, não
+    iniciais do nome (ajuste de 16/12/2026, a pedido do usuário), cargo externo acima do nome com
+    ícone, nome em destaque, cargo na SSP abaixo; ramal (sem botão de copiar, a pedido do usuário) em
+    cima e e-mail (com botão de copiar) embaixo, exibido **por inteiro**, sem truncar — quebra linha
+    dentro do cartão em vez de cortar com reticências (ajuste de 16/12/2026, a pedido do usuário);
+    campos ausentes mostram "Não informado" sem ação de cópia. Campo de busca (nome, cargo SSP, cargo
+    externo, ramal, e-mail, sem acento/maiúscula) só aparece quando o setor tem mais de 5
+    integrantes, com contagem de resultados e mensagem "Nenhum integrante encontrado" quando a busca
+    não casa com nada; rodapé fixo ("Diretório institucional" + botão "Fechar").
+  - **Ordem dos integrantes respeita a hierarquia em cascata já cadastrada** (`membro_pai_id`,
+    `RN-ORGANOGRAMA-038`) — ajuste de 16/12/2026, a pedido do usuário ("como os integrantes são
+    cadastrados em forma de cascata... exibir respeitando essa hierarquia, mostre os pais, depois os
+    filhos"), revogando **só para este pop-up** a decisão anterior de lista alfabética simples (sem
+    hierarquia), que havia seguido o precedente da tela "Lista" do painel (`RN-ORGANOGRAMA-043`) — a
+    tela "Lista" continua alfabética simples, sem alteração. `orgMembersSortHierarchical` (nova
+    função) percorre a árvore de cada cartão em profundidade (pai antes dos próprios filhos,
+    recursivamente), com empate alfabético (`localeCompare` pt-BR) entre irmãos do mesmo nível; cada
+    integrante exibe uma indentação visual proporcional ao próprio nível (`margin-left`, mais um
+    acento de borda à esquerda a partir do 1º nível, `.org-member-card.is-nested`), sem botão de
+    expandir/recolher (lista sempre expandida, diferente da árvore interativa do painel). Um membro
+    cujo `membro_pai_id` apontar para um id fora do próprio cartão — não deveria acontecer, dado o
+    escopo do vínculo em `RN-ORGANOGRAMA-038` — vira raiz em vez de desaparecer da lista, por
+    segurança. A busca continua filtrando a lista plana, sem reconstruir a hierarquia dos resultados.
   - **Fecha** no botão X do cabeçalho, no botão "Fechar" do rodapé ou na tecla ESC, devolvendo o foco
     ao cartão que abriu o pop-up. **Clicar em outro cartão com integrantes atualiza o painel já
     aberto**, sem fechar e reabrir, trocando o destaque (`.is-members-active`) do cartão anterior para
@@ -1505,13 +1521,17 @@ Administrador do Site.
     `aria-label`/`role="dialog"` no painel, fechamento por ESC com retorno de foco, não depende só de
     cor para indicar que um cartão tem integrantes (ícone + número).
   - Verificado via Playwright: cartão do CGI (5 integrantes semeados por `RN-ORGANOGRAMA-042`) abre o
-    painel com os dados corretos, em ordem alfabética; cartão sem integrante não abre nada; clique
-    no botão de expandir/recolher do mesmo cartão não abre o pop-up; Enter/Espaço no teclado abrem o
-    pop-up; ESC fecha e devolve o foco; cópia de e-mail testada via `navigator.clipboard`; campo de
-    busca simulado com 6 integrantes (acima do limite de 5) filtra a cada tecla digitada e mostra a
-    mensagem de "nenhum encontrado"; campos vazios (ramal/e-mail/cargo externo) mostram "Não
-    informado"; bottom sheet mobile confirmado ocupando a largura e a altura inferior da tela; zero
-    erros de console em todas as verificações.
+    painel com os dados corretos, na ordem hierárquica esperada (Paulo Fernando Silva Ricca no topo,
+    Mara Pires e Marcelo Tamashiro indentados como seus subordinados, Marcelo Peixoto Azevedo e Paulo
+    Henrique Machado indentados mais ainda como subordinados de Marcelo Tamashiro); cartão sem
+    integrante não abre nada; clique no botão de expandir/recolher do mesmo cartão não abre o pop-up;
+    Enter/Espaço no teclado abrem o pop-up; ESC fecha e devolve o foco; cópia de e-mail testada via
+    `navigator.clipboard` (sem botão de copiar no ramal); campo de busca simulado com 6 integrantes
+    (acima do limite de 5) filtra a cada tecla digitada e mostra a mensagem de "nenhum encontrado";
+    campos vazios (ramal/e-mail/cargo externo) mostram "Não informado"; avatar exibe o ícone de
+    pessoa (não mais iniciais); e-mail exibido por inteiro, sem truncar; selo de contagem não aparece
+    mais no cabeçalho do painel; bottom sheet mobile confirmado ocupando a largura e a altura
+    inferior da tela; zero erros de console em todas as verificações.
   - Arquivos: `assets/js/mock-backend.js` (permissão do `GET`), `assets/js/organograma.js` (fetch,
     selo, pop-up), `organograma.html` (`#org-members-panel`), `assets/css/styles.css`.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
@@ -1854,6 +1874,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: cinco ajustes no pop-up de integrantes do Organograma, a pedido do usuário
+  (`RN-ORGANOGRAMA-045`): (1) removido o selo de contagem do cabeçalho do pop-up; (2) avatar passou
+  de iniciais do nome para um ícone genérico de pessoa; (3) removido o botão de copiar do ramal
+  (mantido só no e-mail); (4) e-mail passou a ficar abaixo do ramal, exibido por inteiro, sem truncar;
+  (5) ordem dos integrantes passou a respeitar a hierarquia em cascata já cadastrada
+  (`membro_pai_id`) — pai antes dos filhos, com indentação visual por nível — revogando, só para este
+  pop-up, a lista alfabética simples decidida antes. Verificado via Playwright (ordem hierárquica com
+  os 5 integrantes reais do CGI, busca, campos ausentes, zero erros de console).
 - 16/12/2026: pop-up de integrantes ao clicar num cartão do Organograma, só na página pública
   (`RN-ORGANOGRAMA-045` nova, resolve a pendência de `RN-ORGANOGRAMA-037`), a pedido do usuário
   (spec detalhada). Decisão confirmada via `AskUserQuestion` (contrariava texto já `confirmada` de

@@ -10,6 +10,7 @@ const ORGANOGRAMA_ICONS={
   // RN-ORGANOGRAMA-045 (pop-up de integrantes): ícones novos para o painel de integrantes do
   // cartão — mesmo padrão de traçado único em `d`, estilo stroke, já usado pelos ícones acima.
   users:'M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  person:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
   shield:'M12 2l7 3v6c0 5-3 9-7 11-4-2-7-6-7-11V5z',
   mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 2v.01L12 13 4 6.01V6h16zM4 18V8.24l7.4 6.3a1 1 0 0 0 1.2 0L20 8.24V18H4z',
   phone:'M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1L6.6 10.8z',
@@ -250,25 +251,38 @@ function bindOrganogramaToggles(wrap){
 }
 
 // RN-ORGANOGRAMA-045: pop-up de integrantes do cartão, só na página pública do Organograma.
-// Agrupamento por cartão e ordenação alfabética (sem diagrama de cascata — mesma decisão já tomada
-// para a tela "Lista" do painel, `RN-ORGANOGRAMA-043`: lista simples é suficiente aqui).
+// Agrupamento por cartão, respeitando a hierarquia em cascata já cadastrada entre membros
+// (`membro_pai_id`, `RN-ORGANOGRAMA-038`) — pai aparece antes dos próprios filhos, em ordem de
+// profundidade (a pedido do usuário), com empate alfabético entre irmãos do mesmo nível.
+function orgMembersSortHierarchical(list){
+  const ids=new Set(list.map(m=>m.id));
+  // Pai referenciando um id fora deste mesmo cartão não deveria acontecer (RN-ORGANOGRAMA-038
+  // restringe o vínculo ao mesmo cartão), mas, por segurança, um membro assim vira raiz em vez de
+  // desaparecer silenciosamente da lista.
+  const byParent=new Map();
+  list.forEach(m=>{
+    const pid=(m.membro_pai_id!=null&&ids.has(m.membro_pai_id))?m.membro_pai_id:null;
+    if(!byParent.has(pid)) byParent.set(pid,[]);
+    byParent.get(pid).push(m);
+  });
+  byParent.forEach(arr=>arr.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')));
+  const result=[];
+  (function walk(parentId,depth){
+    (byParent.get(parentId)||[]).forEach(m=>{
+      result.push(Object.assign({},m,{_depth:depth}));
+      walk(m.id,depth+1);
+    });
+  })(null,0);
+  return result;
+}
 function buildOrgMembrosByItem(list){
   const map=new Map();
   (list||[]).forEach(m=>{
     if(!map.has(m.organograma_item_id)) map.set(m.organograma_item_id,[]);
     map.get(m.organograma_item_id).push(m);
   });
-  map.forEach(arr=>arr.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')));
+  map.forEach((arr,itemId)=>map.set(itemId,orgMembersSortHierarchical(arr)));
   return map;
-}
-// Iniciais do avatar: mesmo critério já usado no painel administrativo (`organogramaMembroInitials`
-// em `painel.js`), duplicado aqui seguindo o padrão de duplicação já estabelecido neste projeto
-// entre a página pública e o painel.
-function orgMemberInitials(nome){
-  const parts=(nome||'').trim().split(/\s+/).filter(Boolean);
-  if(!parts.length) return '?';
-  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
-  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
 }
 function orgMemberMatchesSearch(m,term){
   const norm=normalizeOrgSearch(term);
@@ -282,15 +296,21 @@ function orgMemberContactItemHtml(kind,m){
     return `<div class="org-member-contact-item is-empty"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small><strong>Não informado</strong></div></div>`;
   }
   const valueHtml=kind==='ramal'?`<strong>${escapeOrg(value)}</strong>`:`<a href="mailto:${escapeOrg(value)}">${escapeOrg(value)}</a>`;
-  const copyLabel=kind==='ramal'?'Copiar ramal':'Copiar e-mail';
-  return `<div class="org-member-contact-item"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small>${valueHtml}</div><button type="button" class="org-member-copy" data-org-member-copy="${kind}:${m.id}" title="${copyLabel}" aria-label="${copyLabel}">${organogramaIconSvg('copy')}</button></div>`;
+  // Ramal não tem botão de copiar (a pedido do usuário) — só e-mail.
+  const copyBtn=kind==='email'?`<button type="button" class="org-member-copy" data-org-member-copy="${kind}:${m.id}" title="Copiar e-mail" aria-label="Copiar e-mail">${organogramaIconSvg('copy')}</button>`:'';
+  return `<div class="org-member-contact-item"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small>${valueHtml}</div>${copyBtn}</div>`;
 }
 function orgMemberCardHtml(m){
   const cargoExterno=m.cargo_externo
     ?`<span class="org-member-cargo-externo">${organogramaIconSvg('shield')}<span>${escapeOrg(m.cargo_externo)}</span></span>`
     :`<span class="org-member-cargo-externo is-empty">${organogramaIconSvg('shield')}<span>Não informado</span></span>`;
-  return `<div class="org-member-card">
-    <span class="org-member-avatar">${escapeOrg(orgMemberInitials(m.nome))}</span>
+  // Indentação por nível de hierarquia (`_depth`, ver `orgMembersSortHierarchical`): pai aparece
+  // antes dos próprios filhos, cada nível um pouco mais recuado — mesma ideia da árvore em cascata
+  // do painel administrativo, só que sem botão de expandir/recolher (lista sempre expandida aqui).
+  const depth=m._depth||0;
+  const indentStyle=depth?` style="margin-left:${depth*22}px"`:'';
+  return `<div class="org-member-card${depth?' is-nested':''}"${indentStyle}>
+    <span class="org-member-avatar">${organogramaIconSvg('person')}</span>
     <div class="org-member-info">
       ${cargoExterno}
       <strong class="org-member-nome">${escapeOrg(m.nome)}</strong>
@@ -299,7 +319,7 @@ function orgMemberCardHtml(m){
     </div>
   </div>`;
 }
-function orgMembersHeaderHtml(item,total){
+function orgMembersHeaderHtml(item){
   const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
   const descricaoHtml=(item.sigla&&item.descricao)?`<span class="org-members-descricao">${escapeOrg(item.descricao)}</span>`:'';
   const icon=item.parent_id==null?'building':'office';
@@ -309,7 +329,6 @@ function orgMembersHeaderHtml(item,total){
       <small>UNIDADE ORGANIZACIONAL</small>
       <strong>${sigla}</strong>
       ${descricaoHtml}
-      <span class="org-members-count-chip">${organogramaIconSvg('users')}<span>${total} ${total===1?'integrante cadastrado':'integrantes cadastrados'}</span></span>
     </div>
     <button type="button" id="org-members-close" class="org-members-close" aria-label="Fechar painel de integrantes">${organogramaIconSvg('close')}</button>
   </div>`;
@@ -368,7 +387,7 @@ function renderOrgMembersPanel(){
   const item=organogramaItems.find(i=>i.id===orgMembersActiveItemId);
   const list=orgMembrosByItem.get(orgMembersActiveItemId)||[];
   if(!item||!list.length){closeOrgMembersPanel();return}
-  panel.innerHTML=`${orgMembersHeaderHtml(item,list.length)}<div class="org-members-body" id="org-members-body">${orgMembersBodyHtml(list,orgMembersSearchTerm)}</div><div class="org-members-footer"><span>Diretório institucional</span><button type="button" id="org-members-close-footer" class="org-members-footer-close">Fechar</button></div>`;
+  panel.innerHTML=`${orgMembersHeaderHtml(item)}<div class="org-members-body" id="org-members-body">${orgMembersBodyHtml(list,orgMembersSearchTerm)}</div><div class="org-members-footer"><span>Diretório institucional</span><button type="button" id="org-members-close-footer" class="org-members-footer-close">Fechar</button></div>`;
   bindOrgMembersPanelEvents();
 }
 function openOrgMembersPanel(itemId,card){

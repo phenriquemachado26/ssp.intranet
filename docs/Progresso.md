@@ -3504,3 +3504,51 @@ verificações. Script e capturas de tela temporários removidos ao final.
   `docs/Auth.md`; sinalizado como ponto de atenção para reconsiderar caso o projeto evolua para
   produção real. Gestão (criar/editar/excluir membro) continua protegida por `requirePermission`,
   sem nenhuma mudança. Sem XSS: todo texto dinâmico passa por `escapeOrg` antes de ir ao `innerHTML`.
+
+## 16/12/2026 — Cinco ajustes no pop-up de integrantes do Organograma
+
+A pedido do usuário, em sequência, sobre o pop-up entregue mais cedo no mesmo dia
+(`RN-ORGANOGRAMA-045`):
+
+1. Removido o selo de contagem de integrantes do **cabeçalho** do pop-up ("não exibir o destaque de
+   quantos integrantes tem cadastrado") — a contagem continua no selo do cartão do organograma e no
+   título "Equipe do setor (N)" dentro do corpo, que não é um destaque chamativo.
+2. Avatar trocado de iniciais do nome para um ícone genérico de pessoa.
+3. Removido o botão de copiar do ramal — mantido só no e-mail.
+4. E-mail passou a ficar abaixo do ramal (antes lado a lado) e exibido **por inteiro**, sem truncar
+   com reticências — quebra linha dentro do cartão quando necessário.
+5. A ordem dos integrantes passou a **respeitar a hierarquia em cascata já cadastrada**
+   (`membro_pai_id`, `RN-ORGANOGRAMA-038`): pai aparece antes dos próprios filhos, recursivamente,
+   com indentação visual por nível — revogando, só para este pop-up, a decisão anterior (lista
+   alfabética simples, sem hierarquia, que seguia o precedente da tela "Lista" do painel).
+
+Verificado via Playwright: cartão do CGI exibe os 5 integrantes reais na ordem hierárquica esperada
+(Paulo Fernando Silva Ricca no topo; Mara Pires e Marcelo Tamashiro indentados como subordinados
+diretos; Marcelo Peixoto Azevedo e Paulo Henrique Machado indentados mais ainda, como subordinados
+de Marcelo Tamashiro); busca simulada com 6 integrantes continua funcionando; campos ausentes
+continuam mostrando "Não informado"; zero erros de console. Script e captura de tela temporários
+removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-045` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato                                  |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Ajuste pontual de um componente já documentado, não um padrão novo |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo os cinco ajustes e reconfirmando os cenários já
+  cobertos antes (abrir/fechar, busca, campos ausentes, teclado). Zero erros de console.
+- **Validator**: autovalidação — mudanças pontuais de apresentação e de critério de ordenação, sem
+  alterar o escopo (só página pública), a permissão do endpoint ou o modelo de dados.
+- **Security Specialist**: nenhuma mudança de superfície de exposição de dados em relação à entrega
+  anterior — mesmos campos, mesma permissão de leitura pública já aceita pelo usuário. Sem achados
+  novos.
