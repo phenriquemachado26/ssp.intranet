@@ -265,7 +265,10 @@ function orgMembersSortHierarchical(list){
     if(!byParent.has(pid)) byParent.set(pid,[]);
     byParent.get(pid).push(m);
   });
-  byParent.forEach(arr=>arr.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')));
+  // Ordem manual (`display_order`, definida no cadastro administrativo) tem prioridade; só quando
+  // nenhum dos dois irmãos tem o campo (dado antigo, anterior a este campo existir) cai para ordem
+  // alfabética, para nunca exibir a lista em ordem arbitrária de cadastro.
+  byParent.forEach(arr=>arr.sort((a,b)=>(a.display_order||0)-(b.display_order||0)||a.nome.localeCompare(b.nome,'pt-BR')));
   const result=[];
   (function walk(parentId,depth){
     (byParent.get(parentId)||[]).forEach(m=>{

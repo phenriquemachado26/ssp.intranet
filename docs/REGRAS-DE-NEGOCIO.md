@@ -1498,8 +1498,11 @@ Administrador do Site.
     hierarquia), que havia seguido o precedente da tela "Lista" do painel (`RN-ORGANOGRAMA-043`) — a
     tela "Lista" continua alfabética simples, sem alteração. `orgMembersSortHierarchical` (nova
     função) percorre a árvore de cada cartão em profundidade (pai antes dos próprios filhos,
-    recursivamente), com empate alfabético (`localeCompare` pt-BR) entre irmãos do mesmo nível — **só
-    a ordem** muda com o nível; o cartão de cada integrante é sempre do mesmo tamanho e cor,
+    recursivamente); entre irmãos do mesmo nível (mesmo cartão + mesmo `membro_pai_id`), o critério é
+    o campo `display_order` (ordem manual definida no cadastro administrativo — ver atualização
+    abaixo, 16/12/2026), com empate alfabético (`localeCompare` pt-BR) só quando nenhum dos dois tem
+    o campo (dado anterior a ele existir) — **só a ordem** muda com o nível; o cartão de cada
+    integrante é sempre do mesmo tamanho e cor,
     independentemente da profundidade (ajuste de 16/12/2026, a pedido do usuário: "os cartões podem
     ser padronizados, tamanho cor" — revoga a indentação visual/acento de borda por nível
     inicialmente implementados junto com esta mesma regra), sem botão de expandir/recolher (lista
@@ -1626,6 +1629,21 @@ Administrador do Site.
     40→41; upgrade em `reconcileSeed` casa por **nome**: a correção de patente só aplica quando o
     valor ainda é o antigo (nunca sobrescreve edição manual para outro valor); a inclusão dos três
     novos só insere quem ainda não existe no banco (nunca duplica).
+  - **Campo `display_order` em `organograma_membros`** (16/12/2026, a pedido do usuário — "cadastrar
+    os filhos de marcelo tamashiro, na seguinte ordem: azevedo, mascarenhas, paulo henrique, diego,
+    rucci"): novo campo numérico, sequencial por grupo de irmãos (mesmo cartão + mesmo
+    `membro_pai_id`), substitui o `id`/ordem alfabética como critério de ordenação — ver uso em
+    `RN-ORGANOGRAMA-045` (pop-up público) e no painel administrativo (`organogramaMembroChildren`,
+    `assets/js/painel.js`). Filhos de Marcelo Tamashiro passam a `display_order` 1–5 na ordem acima:
+    Azevedo, Anderson Mascarenhas Cypriano, Paulo Henrique Machado, Diego Correa Cantarin da Silva,
+    Thiago Dante Rucci. `POST`/`PUT /api/organograma-membros` atribuem `display_order` automaticamente
+    (fim do grupo, na inclusão ou ao mudar de cartão/superior) — sem UI própria ainda para o
+    visitante reordenar manualmente (arrastar-e-soltar), só o valor inicial/migrado. `SEED_VERSION`
+    41→42; upgrade em `reconcileSeed` preenche quem ainda não tem o campo (por ordem de `id`
+    existente, preservando a ordem já exibida) e, em seguida, força a ordem acima especificamente
+    para os filhos de Marcelo Tamashiro (sobrepõe o que o preenchimento genérico teria atribuído a
+    quem já estava cadastrado antes desta versão). A tela "Lista" (`RN-ORGANOGRAMA-043`) **não** é
+    afetada — continua alfabética simples, por não ter hierarquia na própria listagem.
 - **RN-ORGANOGRAMA-043** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário — "em
   organograma, crie ao lado de membros do organograma, um botão com o nome lista, o qual deve listar
   todos os membros cadastrados, por ordem alfabetica, deve possibilitar realizar busca, por nome e
@@ -1887,6 +1905,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: ordem manual entre irmãos no diretório de pessoas, a pedido do usuário
+  (`RN-ORGANOGRAMA-042`, "cadastrar os filhos de marcelo tamashiro, na seguinte ordem: azevedo,
+  mascarenhas, paulo henrique, diego, rucci"): novo campo `display_order` em `organograma_membros`,
+  usado como critério de ordenação no painel administrativo e no pop-up público (`RN-ORGANOGRAMA-045`),
+  substituindo `id`/ordem alfabética. Filhos de Marcelo Tamashiro reordenados conforme pedido.
+  `SEED_VERSION` 41→42.
 - 16/12/2026: ajuste de dados do diretório de pessoas do cartão CGI, a pedido do usuário
   (`RN-ORGANOGRAMA-042`): Marcelo Peixoto Azevedo passa a "1º Tenente PM" e Paulo Henrique Machado a
   "2º Sargento PM"; incluídos três novos subordinados de Marcelo Tamashiro (Anderson Mascarenhas

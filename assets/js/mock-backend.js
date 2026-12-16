@@ -641,8 +641,8 @@
     { key: 'marcelo_tamashiro', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Marcelo Tamashiro', cargoSsp: 'Assessor Militar', cargoExterno: 'Major PM', ramal: '4522', email: 'marcelo.tamashiro@ssp.gov.br' },
     { key: 'mara_pires', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Mara Pires', cargoSsp: 'Assessora', cargoExterno: 'Perito Criminal', ramal: '4523', email: 'mara.pires@ssp.gov.br' },
     { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: '1º Tenente PM', ramal: '4524', email: 'marcelo.azevedo@ssp.gov.br' },
-    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: '2º Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
     { key: 'anderson_cypriano', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Anderson Mascarenhas Cypriano', cargoSsp: 'Assessor Militar', cargoExterno: '1º Sargento PM', ramal: '4526', email: 'anderson.cypriano@ssp.gov.br' },
+    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: '2º Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
     { key: 'diego_cantarin', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Diego Correa Cantarin da Silva', cargoSsp: 'Assessor Militar', cargoExterno: '3º Sargento PM', ramal: '4527', email: 'diego.cantarin@ssp.gov.br' },
     { key: 'thiago_rucci', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Thiago Dante Rucci', cargoSsp: 'Assessor Militar', cargoExterno: 'Cabo PM', ramal: '4528', email: 'thiago.rucci@ssp.gov.br' },
   ];
@@ -782,7 +782,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 41;
+  const SEED_VERSION = 42;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1286,6 +1286,31 @@
     // (RN-ORGANOGRAMA-038, `SEED_VERSION` 37→38) ganham `membro_pai_id: null` — continuam no topo da
     // própria lista, sem vínculo com nenhum outro membro, exatamente como já estavam.
     db.organograma_membros.forEach((m) => { if (!('membro_pai_id' in m)) m.membro_pai_id = null; });
+    // Upgrade: `display_order` adicionado a `organograma_membros` (`SEED_VERSION` 41→42) — ordem
+    // manual entre irmãos (mesmo cartão + mesmo `membro_pai_id`), em vez de ordenar por `id`
+    // (painel) ou por nome (pop-up público). Quem ainda não tem o campo ganha um valor sequencial
+    // por grupo, respeitando a ordem de `id` já existente (preserva a ordem que já era exibida).
+    if (db.organograma_membros.some((m) => m.display_order == null)) {
+      const orderByGroup = new Map();
+      db.organograma_membros.slice().sort((a, b) => a.id - b.id).forEach((m) => {
+        if (m.display_order != null) return;
+        const groupKey = `${m.organograma_item_id}:${m.membro_pai_id ?? 'root'}`;
+        const next = (orderByGroup.get(groupKey) || 0) + 1;
+        orderByGroup.set(groupKey, next);
+        m.display_order = next;
+      });
+    }
+    // Upgrade: ordem dos filhos de Marcelo Tamashiro ajustada a pedido do usuário (16/12/2026) —
+    // Azevedo, Mascarenhas (Anderson), Paulo Henrique, Diego, Rucci (Thiago) — sobrepõe a ordem por
+    // `id` que o upgrade acima teria atribuído a quem já estava cadastrado antes desta versão.
+    const ORDEM_FILHOS_TAMASHIRO_41_42 = ['Marcelo Peixoto Azevedo', 'Anderson Mascarenhas Cypriano', 'Paulo Henrique Machado', 'Diego Correa Cantarin da Silva', 'Thiago Dante Rucci'];
+    const tamashiroOrdem = db.organograma_membros.find((m) => m.nome === 'Marcelo Tamashiro');
+    if (tamashiroOrdem) {
+      ORDEM_FILHOS_TAMASHIRO_41_42.forEach((nome, idx) => {
+        const m = db.organograma_membros.find((x) => x.nome === nome && x.membro_pai_id === tamashiroOrdem.id);
+        if (m) m.display_order = idx + 1;
+      });
+    }
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.
@@ -1347,12 +1372,22 @@
   function buildDemoOrganogramaMembros() {
     const itemIdByKey = new Map(DEMO_ORGANOGRAMA_SEED.map((node, index) => [node.key, index + 1]));
     const membroIdByKey = new Map(DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node, index) => [node.key, index + 1]));
-    return DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node, index) => ({
-      id: index + 1, organograma_item_id: itemIdByKey.get(node.organogramaKey),
-      membro_pai_id: node.parentKey ? membroIdByKey.get(node.parentKey) : null,
-      nome: node.nome, cargo_ssp: node.cargoSsp, cargo_externo: node.cargoExterno || '',
-      ramal: node.ramal || '', email: node.email || '', created_at: nowStamp(),
-    }));
+    // `display_order` é sequencial dentro de cada grupo de irmãos (mesmo cartão + mesmo
+    // `membro_pai_id`), na ordem em que aparecem em `DEMO_ORGANOGRAMA_MEMBROS_SEED` — é essa ordem
+    // (não o `id`, nem alfabética) que o painel administrativo e o pop-up público respeitam.
+    const orderByGroup = new Map();
+    return DEMO_ORGANOGRAMA_MEMBROS_SEED.map((node, index) => {
+      const organogramaItemId = itemIdByKey.get(node.organogramaKey);
+      const membroPaiId = node.parentKey ? membroIdByKey.get(node.parentKey) : null;
+      const groupKey = `${organogramaItemId}:${membroPaiId ?? 'root'}`;
+      const displayOrder = (orderByGroup.get(groupKey) || 0) + 1;
+      orderByGroup.set(groupKey, displayOrder);
+      return {
+        id: index + 1, organograma_item_id: organogramaItemId, membro_pai_id: membroPaiId,
+        nome: node.nome, cargo_ssp: node.cargoSsp, cargo_externo: node.cargoExterno || '',
+        ramal: node.ramal || '', email: node.email || '', display_order: displayOrder, created_at: nowStamp(),
+      };
+    });
   }
 
   // Registros de demonstração do Log de Auditoria, só para a tela não começar vazia (protótipo).
@@ -2011,10 +2046,12 @@
         if (!pai) return [400, { error: 'Membro superior não encontrado.' }];
         if (pai.organograma_item_id !== itemId) return [400, { error: 'O membro superior precisa pertencer ao mesmo cartão/local.' }];
       }
+      const irmaos = db.organograma_membros.filter((m) => m.organograma_item_id === itemId && (m.membro_pai_id ?? null) === membroPaiId);
+      const displayOrder = irmaos.reduce((max, m) => Math.max(max, m.display_order || 0), 0) + 1;
       db.organograma_membros.push({
         id: nextId(db, 'organograma_membros'), organograma_item_id: itemId, membro_pai_id: membroPaiId, nome, cargo_ssp: cargoSsp,
         cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(),
-        email, created_at: nowStamp(),
+        email, display_order: displayOrder, created_at: nowStamp(),
       });
       return [201, { message: 'Membro incluído.' }];
     }
@@ -2205,6 +2242,13 @@
         if (!pai) return [400, { error: 'Membro superior não encontrado.' }];
         if (pai.organograma_item_id !== itemId) return [400, { error: 'O membro superior precisa pertencer ao mesmo cartão/local.' }];
         if (organogramaMembroWouldCycle(db, id, membroPaiId)) return [400, { error: 'Não é possível vincular um membro a ele mesmo ou a um de seus próprios vinculados.' }];
+      }
+      // Mudou de grupo de irmãos (outro cartão e/ou outro superior): perde sentido manter a posição
+      // antiga — vai para o fim do novo grupo, mesmo padrão do cadastro (`POST`) de um novo membro.
+      const mudouDeGrupo = membro.organograma_item_id !== itemId || (membro.membro_pai_id ?? null) !== membroPaiId;
+      if (mudouDeGrupo) {
+        const irmaos = db.organograma_membros.filter((m) => m.id !== id && m.organograma_item_id === itemId && (m.membro_pai_id ?? null) === membroPaiId);
+        membro.display_order = irmaos.reduce((max, m) => Math.max(max, m.display_order || 0), 0) + 1;
       }
       Object.assign(membro, {
         organograma_item_id: itemId, membro_pai_id: membroPaiId, nome, cargo_ssp: cargoSsp,

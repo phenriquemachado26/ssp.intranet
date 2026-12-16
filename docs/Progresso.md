@@ -3635,3 +3635,51 @@ esta versão). `node --check` validado.
   lógica, permissão de endpoint ou modelo de dados além do já existente (`membro_pai_id`).
 - **Security Specialist**: dado estático de demonstração, sem entrada de usuário nem novo endpoint.
   Sem achados.
+
+## 16/12/2026 — Ordem manual dos filhos de Marcelo Tamashiro (`display_order`)
+
+A pedido do usuário ("cadastrar os filhos de marcelo tamashiro, na seguinte ordem: azevedo,
+mascarenhas, paulo henrique, diego, rucci"), adicionado o campo `display_order` em
+`organograma_membros` (`assets/js/mock-backend.js`): sequencial por grupo de irmãos (mesmo cartão +
+mesmo `membro_pai_id`), substitui `id`/ordem alfabética como critério de ordenação:
+
+- `buildDemoOrganogramaMembros` calcula o `display_order` pela posição no array de seed (já
+  reordenado para refletir o pedido); `POST`/`PUT /api/organograma-membros` atribuem o valor
+  automaticamente (fim do grupo, na inclusão ou ao trocar de cartão/superior).
+- `organogramaMembroChildren` (painel, `assets/js/painel.js`) e `orgMembersSortHierarchical`
+  (pop-up público, `assets/js/organograma.js`) passam a ordenar por `display_order`, com
+  empate alfabético só quando o campo ainda não existe num dos dois (dado anterior a esta versão).
+- `SEED_VERSION` 41→42; upgrade em `reconcileSeed` preenche `display_order` ausente por ordem de
+  `id` (preserva a ordem que já era exibida em bancos existentes) e, em seguida, força
+  especificamente a ordem pedida para os filhos de Marcelo Tamashiro.
+- A tela "Lista" (`RN-ORGANOGRAMA-043`) não foi alterada — continua alfabética simples.
+
+Testado via simulação em Node (três cenários): seed novo, upgrade de um banco já na versão anterior
+(`SEED_VERSION` 41, ids antigos sem `display_order`) e chamada direta de `orgMembersSortHierarchical`
+— os três produziram a ordem exata pedida (Azevedo, Anderson Mascarenhas Cypriano, Paulo Henrique
+Machado, Diego Correa Cantarin da Silva, Thiago Dante Rucci). `node --check` validado nos três
+arquivos alterados.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-042`/`045` + linha no Histórico   |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | `POST`/`PUT /api/organograma-membros` já documentados; `display_order` é detalhe interno de ordenação, não contrato novo |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Nenhum componente/padrão visual novo                               |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): `node --check` nos três arquivos; simulação em Node dos três cenários acima,
+  todos com a ordem exata pedida.
+- **Validator**: autovalidação — novo campo é aditivo (não quebra dado existente), upgrade
+  versionado e idempotente (`SEED_VERSION` só reconcilia uma vez por navegador), sem mudar o
+  comportamento da tela "Lista".
+- **Security Specialist**: campo numérico interno de ordenação, sem exposição de dado sensível nem
+  novo endpoint. Sem achados.

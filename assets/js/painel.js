@@ -157,7 +157,7 @@ function organogramaMembroInitials(nome){const parts=(nome||'').trim().split(/\s
 // `organogramaDescendantIds` usado pelos cartões, só que a árvore é **por cartão/local**
 // (`membro_pai_id` só pode apontar para outro membro do mesmo `organograma_item_id`) — cada local tem
 // a sua própria numeração em cascata, começando de nouveau em "1".
-function organogramaMembroChildren(itemId,parentId){return organogramaMembros.filter(m=>m.organograma_item_id===itemId&&(m.membro_pai_id??null)===parentId).sort((a,b)=>a.id-b.id)}
+function organogramaMembroChildren(itemId,parentId){return organogramaMembros.filter(m=>m.organograma_item_id===itemId&&(m.membro_pai_id??null)===parentId).sort((a,b)=>(a.display_order||0)-(b.display_order||0)||a.id-b.id)}
 function organogramaMembroCodeMap(itemId){const map=new Map();(function walk(parentId,path){organogramaMembroChildren(itemId,parentId).forEach((m,index)=>{const next=[...path,index+1];map.set(m.id,next.join('.'));walk(m.id,next)})})(null,[]);return map}
 function organogramaMembroDescendantIds(id){const result=[],stack=[id];while(stack.length){const current=stack.pop();organogramaMembros.filter(m=>m.membro_pai_id===current).forEach(c=>{result.push(c.id);stack.push(c.id)})}return result}
 // Texto do seletor "Membro superior" não mostra o ID em cascata (a pedido do usuário, 15/12/2026 —
