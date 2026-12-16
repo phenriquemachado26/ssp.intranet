@@ -4011,3 +4011,54 @@ em `organograma.js`.
   se clique navega) foram esclarecidas com o usuário antes de implementar, não assumidas.
 - **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
   própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
+
+## 16/12/2026 — Janela de até 5 itens na lista de resultados da busca
+
+A pedido do usuário: "não precisa na tela exibir todos, mostre uns 5 / conforme for digitando, vai
+mostrando os 5 (se houver) / no contador mostra o total da quantidade / e na seta, se for seguindo,
+ai sim iremos passando um a um, até ir em todos".
+
+1. `assets/js/organograma.js`: novo estado `organogramaSearchWindowStart` e constante
+   `ORGANOGRAMA_SEARCH_RESULTS_WINDOW_SIZE=5`. Nova função `organogramaSearchEnsureWindow()` mantém
+   o resultado em foco sempre dentro da janela de 5 exibida, deslizando **um item por vez** quando o
+   foco sai da janela atual (nunca pulando para uma nova janela de 5) — chamada depois de qualquer
+   mudança no índice ativo (busca nova, seta anterior/próximo, clique num item da lista).
+2. `renderOrganogramaSearchResultsList` passa a fatiar `organogramaSearchMatchLabels` pela janela
+   atual (`slice(start, start+5)`), em vez de desenhar a lista inteira.
+3. O contador "N de M" (`#organograma-search-count`) **não muda** — já mostrava o total de
+   `organogramaSearchMatches`, não o tamanho da janela, então nenhuma alteração foi necessária ali.
+4. Digitar um novo termo reabre a janela nos 5 primeiros resultados (`organogramaSearchWindowStart=0`
+   junto com o reinício do índice ativo).
+
+Testado via Playwright (`file://`, sem servidor, busca "pedro da" com 10 integrantes em locais
+diferentes): busca inicial mostra 5 de 10 itens visíveis, contador "1 de 10"; clicar "próximo" 4
+vezes mantém a mesma janela de 5 (ativo ainda dentro dela, "5 de 10"); o 5º clique em "próximo"
+desliza a janela em exatamente 1 item ("6 de 10", janela agora mostra os itens 2–6); continuar
+clicando até dar a volta completa (10 cliques a partir do início) volta a janela para os 5
+primeiros ("1 de 10"); clicar "anterior" a partir do primeiro resultado volta ao último, janela
+mostra os 5 últimos ("10 de 10"). Zero erros de console. `node --check` validado em
+`organograma.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — funcionalidade é só client-side |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Ajuste de comportamento de um componente já documentado, sem padrão visual novo |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo janela inicial (5 de 10), deslizamento de 1 item ao
+  avançar além da janela, volta completa (wrap) em ambas as direções com a janela acompanhando
+  corretamente. `node --check` em `organograma.js`.
+- **Validator**: autovalidação — reaproveita a infraestrutura de busca já existente, contador
+  continua mostrando o total (não a janela) conforme pedido explícito do usuário.
+- **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
+  própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.

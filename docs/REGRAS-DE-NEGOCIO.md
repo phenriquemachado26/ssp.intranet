@@ -324,9 +324,20 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     suave (`.is-active`, fundo `--gold-light`), mais discreto que o contorno dourado do cartão em si
     na árvore — diferente o bastante para não confundir com o destaque forte de `.is-active-match`.
     **Clicar num item da lista pula direto para aquele resultado** (confirmado com o usuário — mesmo
-    efeito de usar as setas até chegar nele), sem precisar navegar um a um. Lista rola internamente
-    (scroll próprio, até 240px de altura) quando há muitos resultados; oculta por completo quando a
-    busca está inativa ou sem resultados. Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
+    efeito de usar as setas até chegar nele), sem precisar navegar um a um. Lista oculta por completo
+    quando a busca está inativa ou sem resultados.
+    - **Janela de até 5 itens, desliza um a um** (ajuste no mesmo dia, a pedido do usuário — "não
+      precisa na tela exibir todos, mostre uns 5... e na seta, se for seguindo, ai sim iremos
+      passando um a um, até ir em todos"): a lista mostra no máximo 5 resultados por vez
+      (`ORGANOGRAMA_SEARCH_RESULTS_WINDOW_SIZE`), não a lista inteira — o **contador "N de M"
+      continua mostrando o total**, não o tamanho da janela. Digitar um novo termo sempre reabre a
+      janela nos 5 primeiros resultados. Navegar com as setas **desliza a janela um resultado por
+      vez** (`organogramaSearchEnsureWindow`), só quando o resultado em foco sai da janela atual —
+      nunca pula direto para uma nova janela de 5; ao dar a volta completa (do último resultado de
+      volta ao primeiro, ou vice-versa), a janela acompanha, mostrando os 5 primeiros ou os 5
+      últimos conforme o caso. Clicar num item da lista nunca exige deslizar a janela, já que só
+      itens já visíveis são clicáveis.
+- **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
   tela** (`position:fixed`, abaixo do cabeçalho `sticky` de 80px), permanecendo visíveis mesmo quando
@@ -2018,6 +2029,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: janela de até 5 itens na lista de resultados da busca do Organograma
+  (`RN-ORGANOGRAMA-017`), a pedido do usuário ("não precisa na tela exibir todos, mostre uns 5...
+  e na seta, se for seguindo, ai sim iremos passando um a um, até ir em todos"): lista mostra no
+  máximo 5 por vez (contador continua com o total), setas deslizam a janela um resultado por vez
+  em vez de pular para uma nova janela.
 - 16/12/2026: lista de resultados abaixo do campo de busca do Organograma (`RN-ORGANOGRAMA-017`), a
   pedido do usuário ("abaixo do campo de busca, é possivel ir listando os nomes completos que foram
   encontrados e destacando suavemente, conforme formos seguindo com as setas"): um item por
