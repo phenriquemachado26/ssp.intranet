@@ -311,7 +311,22 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     índice ativo e **não** rola a tela novamente — só os cliques explícitos nas setas, ou a troca de
     termo, disparam rolagem. Limpar a busca (botão "×" ou apagar o texto) oculta o bloco de navegação
     e zera o estado. Botões ficam desabilitados quando não há resultados (`0 de 0`).
-- **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
+  - **Lista de resultados abaixo do campo de busca** (16/12/2026, a pedido do usuário — "abaixo do
+    campo de busca, é possivel ir listando os nomes completos que foram encontrados e destacando
+    suavemente, conforme formos seguindo com as setas"; decisões confirmadas via pergunta de
+    esclarecimento). Um bloco `#organograma-search-results` aparece abaixo da linha do campo de
+    busca (dentro do mesmo balão flutuante `.organograma-search-row`, que passa a ter duas linhas:
+    campo+setas+"Recolher" em cima, lista de resultados embaixo), um botão por resultado, na mesma
+    ordem de `organogramaSearchMatches`. **Texto de cada item**: se o termo bateu no nome de um
+    integrante cadastrado naquele cartão, mostra o(s) nome(s) do(s) integrante(s) que bateram
+    (confirmado com o usuário — não o nome do cartão); senão, mostra o nome completo do cartão
+    (sigla — descrição). O resultado **em foco** (`organogramaSearchActiveIndex`) ganha destaque
+    suave (`.is-active`, fundo `--gold-light`), mais discreto que o contorno dourado do cartão em si
+    na árvore — diferente o bastante para não confundir com o destaque forte de `.is-active-match`.
+    **Clicar num item da lista pula direto para aquele resultado** (confirmado com o usuário — mesmo
+    efeito de usar as setas até chegar nele), sem precisar navegar um a um. Lista rola internamente
+    (scroll próprio, até 240px de altura) quando há muitos resultados; oculta por completo quando a
+    busca está inativa ou sem resultados. Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
   tela** (`position:fixed`, abaixo do cabeçalho `sticky` de 80px), permanecendo visíveis mesmo quando
@@ -2003,6 +2018,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: lista de resultados abaixo do campo de busca do Organograma (`RN-ORGANOGRAMA-017`), a
+  pedido do usuário ("abaixo do campo de busca, é possivel ir listando os nomes completos que foram
+  encontrados e destacando suavemente, conforme formos seguindo com as setas"): um item por
+  resultado (nome do integrante, quando o termo bateu nele, senão nome completo do cartão),
+  destaque suave no item em foco, clique no item pula direto para o resultado — confirmado com o
+  usuário via pergunta de esclarecimento.
 - 16/12/2026: "Pedro da X" cadastrado em 10 cartões diferentes, dado fictício só para fins de teste
   (`RN-ORGANOGRAMA-042`), a pedido do usuário ("cadastre Pedro da (um sobrenome diferente) em 10
   locais diferentes... coloque uma função e um ramal ficticio"): dez membros independentes entre

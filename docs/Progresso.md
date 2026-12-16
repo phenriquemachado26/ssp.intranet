@@ -3955,3 +3955,59 @@ console. `node --check` validado em `mock-backend.js`.
   `confirmada`.
 - **Security Specialist**: dado de seed estático, sem novo endpoint, sem exposição de dado sensível
   (nomes e cargo fictícios, sem e-mail). Sem achados.
+
+## 16/12/2026 — Lista de resultados abaixo do campo de busca do Organograma
+
+A pedido do usuário: "abaixo do campo de busca, é possivel ir listando os nomes completos que foram
+encontrados e destacando suavemente, conforme formos seguindo com as setas". Decisões de UX
+confirmadas via pergunta de esclarecimento: (1) quando o termo bateu no nome de um integrante
+cadastrado, a lista mostra o nome do integrante (não o nome do cartão); (2) clicar num item da
+lista pula direto para aquele resultado, mesmo efeito de usar as setas.
+
+1. Novo bloco `#organograma-search-results` (`organograma.html`), dentro do mesmo balão flutuante do
+   campo de busca (`.organograma-search-row`, que passa a ter duas linhas — campo+setas+"Recolher"
+   em cima, numa nova `.organograma-search-row-top`, lista de resultados embaixo).
+2. `assets/js/organograma.js`: novo estado `organogramaSearchMatchLabels` (paralelo a
+   `organogramaSearchMatches`, mesmo índice). `organogramaNodeHtml`/`organogramaQuadroNodeHtml`
+   ganham `data-organograma-label` (nome completo do cartão); `organogramaNodeHtml` também ganha
+   `data-organograma-membros-raw` (nomes "crus" dos integrantes, separados por `||`, só para montar
+   a lista — o match em si continua usando `data-organograma-search`, já normalizado). Nova função
+   `organogramaSearchResultLabel` escolhe o texto do item (nome do integrante que bateu, senão nome
+   do cartão); `renderOrganogramaSearchResultsList` desenha a lista, chamada de dentro de
+   `renderOrganogramaSearchNav` (um único ponto de atualização). Clique num item (delegação de
+   evento) atualiza o índice ativo e reaproveita `renderOrganogramaSearchNav(true)` — mesmo caminho
+   das setas.
+3. CSS: `.organograma-search-results`/`.organograma-search-result-item`/`.organograma-search-result-item.is-active`
+   (fundo `--gold-light`, mais discreto que o contorno dourado `.is-active-match` do cartão na
+   árvore, para não confundir os dois destaques).
+
+Testado via Playwright (`file://`, sem servidor): busca por "pedro da" (bate em nome de integrante
+em 10 cartões diferentes) lista os 10 nomes completos dos integrantes, não os nomes dos cartões;
+clicar no 5º item da lista pula direto para ele (contador muda para "5 de 10", item correto fica em
+foco); busca por "CICC" (bate na sigla do cartão, não em integrante) lista o nome completo do
+cartão; limpar a busca oculta a lista por completo. Zero erros de console. `node --check` validado
+em `organograma.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — funcionalidade é só client-side |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Componente novo, mas reaproveita tokens de cor/espaçamento já existentes (`--gold-light`, `--line`); não introduz um padrão visual distinto o suficiente |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo lista com nome de integrante vs. nome de cartão, clique
+  direto num item da lista, e ocultação ao limpar a busca. `node --check` em `organograma.js`.
+- **Validator**: autovalidação — reaproveita a infraestrutura de busca já existente
+  (`organogramaSearchMatches`/`renderOrganogramaSearchNav`), decisões de UX ambíguas (o que listar,
+  se clique navega) foram esclarecidas com o usuário antes de implementar, não assumidas.
+- **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
+  própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.

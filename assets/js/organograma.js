@@ -29,6 +29,10 @@ let organogramaSearchActive=false;
 let organogramaSearchMatches=[];
 let organogramaSearchActiveIndex=null;
 let organogramaSearchLastTerm=null;
+// Texto mostrado na lista de resultados abaixo do campo de busca, paralelo a
+// `organogramaSearchMatches` (mesmo índice) — nome do integrante que bateu com o termo, quando for
+// o caso, senão o nome completo do cartão (RN-ORGANOGRAMA-017).
+let organogramaSearchMatchLabels=[];
 // RN-ORGANOGRAMA-045: integrantes cadastrados por cartão (`organograma_membros`), agrupados por
 // `organograma_item_id` e ordenados alfabeticamente por nome — alimenta o selo de contagem nos
 // cartões e o corpo do painel de integrantes.
@@ -65,8 +69,13 @@ function organogramaNodeHtml(item,isOpen){
   // Busca do cartão passa a casar também pelo nome dos integrantes cadastrados (a pedido do
   // usuário: "incluir também a busca por nome do membro cadastrado"), além de sigla/descrição —
   // só no cartão-raiz do integrante (não propaga para cartões-pai/filho).
-  const membrosNomes=(orgMembrosByItem.get(item.id)||[]).map(m=>m.nome).join(' ');
+  const membrosNomesArr=(orgMembrosByItem.get(item.id)||[]).map(m=>m.nome);
+  const membrosNomes=membrosNomesArr.join(' ');
   const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao,membrosNomes].filter(Boolean).join(' ')));
+  // Nome completo do cartão e nomes "crus" (não normalizados) dos integrantes, usados só para
+  // montar a lista de resultados abaixo do campo de busca (RN-ORGANOGRAMA-017) — não para o match
+  // em si, que continua usando `data-organograma-search` acima.
+  const membrosRawAttr=membrosNomesArr.length?` data-organograma-membros-raw="${escapeOrg(membrosNomesArr.join('||'))}"`:'';
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
@@ -80,7 +89,7 @@ function organogramaNodeHtml(item,isOpen){
   const membersAttrs=hasMembers?` data-organograma-membros-item="${item.id}" tabindex="0" role="button" aria-label="Ver integrantes de ${escapeOrg(label)}"`:'';
   // RN-ORGANOGRAMA-040: tooltip nativo do navegador (`title`) trocado por um balão próprio, no mesmo
   // padrão visual já usado pelo tooltip do ícone de informação (`.organograma-info-tooltip`).
-  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}${membersBadge}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
+  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}"${membrosRawAttr} data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}${membersBadge}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 // RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
@@ -493,16 +502,20 @@ function applyOrganogramaSearch(term,skipReopen){
   if(quadrosWrap) quadrosWrap.classList.toggle('is-searching',organogramaSearchActive);
   if(!skipReopen&&organogramaSearchActive!==wasActive){
     renderOrganogramaTree();renderOrganogramaQuadros();
-    if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;renderOrganogramaSearchNav(false)}
+    if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchMatchLabels=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;renderOrganogramaSearchNav(false)}
     return;
   }
   const termChanged=normalized!==organogramaSearchLastTerm;
   organogramaSearchLastTerm=normalized;
   organogramaSearchMatches=[];
+  organogramaSearchMatchLabels=[];
   document.querySelectorAll('#organograma-tree-wrap .org-node, #organograma-quadros .org-node').forEach(card=>{
     const match=organogramaSearchActive&&card.dataset.organogramaSearch&&card.dataset.organogramaSearch.includes(normalized);
     card.classList.toggle('is-match',match);
-    if(match) organogramaSearchMatches.push(card);
+    if(match){
+      organogramaSearchMatches.push(card);
+      organogramaSearchMatchLabels.push(organogramaSearchResultLabel(card,normalized));
+    }
   });
   // Troca de termo sempre volta para o primeiro resultado; recomputo com o MESMO termo (ex.:
   // redesenho por resize) mantém o resultado atual, só reencaixando o índice se a lista encolheu.
@@ -520,6 +533,35 @@ function applyOrganogramaSearch(term,skipReopen){
   if(hint) hint.hidden=organogramaSearchActive||!organogramaBranchIdsWithChildren().length;
 }
 
+// Escolhe o texto mostrado na lista de resultados abaixo da busca: nome do integrante cadastrado
+// que bateu com o termo, quando for o caso (confirmado com o usuário); senão, o nome completo do
+// cartão/local (RN-ORGANOGRAMA-017).
+function organogramaSearchResultLabel(card,normalizedTerm){
+  const raw=card.dataset.organogramaMembrosRaw||'';
+  if(raw){
+    const matchingNames=raw.split('||').filter(nome=>normalizeOrgSearch(nome).includes(normalizedTerm));
+    if(matchingNames.length) return matchingNames.join(', ');
+  }
+  return card.dataset.organogramaLabel||'';
+}
+
+// Lista de resultados abaixo do campo de busca, com o nome completo de cada local/integrante
+// encontrado; destaque suave (`.is-active`) no resultado em foco, clicar num item pula direto para
+// ele (mesmo efeito das setas).
+function renderOrganogramaSearchResultsList(){
+  const wrap=document.querySelector('#organograma-search-results');
+  if(!wrap) return;
+  if(!organogramaSearchActive||!organogramaSearchMatches.length){
+    wrap.hidden=true;
+    wrap.innerHTML='';
+    return;
+  }
+  wrap.hidden=false;
+  wrap.innerHTML=organogramaSearchMatchLabels.map((label,i)=>`<button type="button" class="organograma-search-result-item${i===organogramaSearchActiveIndex?' is-active':''}" data-index="${i}">${escapeOrg(label)}</button>`).join('');
+  const activeBtn=wrap.querySelector('.organograma-search-result-item.is-active');
+  if(activeBtn) activeBtn.scrollIntoView({block:'nearest'});
+}
+
 // Atualiza o bloco de setas/contador e aplica o destaque extra (`.is-active-match`) no resultado em
 // foco; `scrollToActive` rola a tela até ele (não rola de novo num simples redesenho sem mudança).
 function renderOrganogramaSearchNav(scrollToActive){
@@ -528,7 +570,7 @@ function renderOrganogramaSearchNav(scrollToActive){
   const prevBtn=document.querySelector('#organograma-search-prev');
   const nextBtn=document.querySelector('#organograma-search-next');
   document.querySelectorAll('.org-node.is-active-match').forEach(n=>n.classList.remove('is-active-match'));
-  if(!organogramaSearchActive){nav.hidden=true;return}
+  if(!organogramaSearchActive){nav.hidden=true;renderOrganogramaSearchResultsList();return}
   nav.hidden=false;
   const total=organogramaSearchMatches.length;
   count.textContent=total?`${organogramaSearchActiveIndex+1} de ${total}`:'0 de 0';
@@ -538,6 +580,7 @@ function renderOrganogramaSearchNav(scrollToActive){
     active.classList.add('is-active-match');
     if(scrollToActive) active.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
   }
+  renderOrganogramaSearchResultsList();
 }
 
 // Navega para o resultado seguinte/anterior, com volta ao início/fim (mesmo padrão de "localizar"
@@ -550,6 +593,15 @@ function goToOrganogramaSearchMatch(delta){
 }
 document.querySelector('#organograma-search-prev').onclick=()=>goToOrganogramaSearchMatch(-1);
 document.querySelector('#organograma-search-next').onclick=()=>goToOrganogramaSearchMatch(1);
+// Clicar num item da lista de resultados pula direto para ele (confirmado com o usuário).
+document.querySelector('#organograma-search-results').addEventListener('click',e=>{
+  const btn=e.target.closest('.organograma-search-result-item');
+  if(!btn) return;
+  const idx=Number(btn.dataset.index);
+  if(Number.isNaN(idx)||idx<0||idx>=organogramaSearchMatches.length) return;
+  organogramaSearchActiveIndex=idx;
+  renderOrganogramaSearchNav(true);
+});
 
 document.querySelector('#organograma-info').onclick=e=>{
   e.stopPropagation();
@@ -607,7 +659,7 @@ function organogramaQuadroNodeHtml(item,isOpen){
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
   // RN-ORGANOGRAMA-040: mesmo balão de tooltip dos demais cartões (não mais `title` nativo), para que
   // os quadros complementares (Autarquia/Fundos/Grupos) sigam o mesmo padrão visual da árvore principal.
-  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
+  return `<div class="org-node" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 function organogramaQuadroBranchHtml(item,forceOpen){
