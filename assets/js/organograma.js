@@ -29,10 +29,11 @@ let organogramaSearchActive=false;
 let organogramaSearchMatches=[];
 let organogramaSearchActiveIndex=null;
 let organogramaSearchLastTerm=null;
-// Texto mostrado na lista de resultados abaixo do campo de busca, paralelo a
-// `organogramaSearchMatches` (mesmo índice) — nome do integrante que bateu com o termo, quando for
-// o caso, senão o nome completo do cartão (RN-ORGANOGRAMA-017).
-let organogramaSearchMatchLabels=[];
+// Conteúdo mostrado na lista de resultados abaixo do campo de busca, paralelo a
+// `organogramaSearchMatches` (mesmo índice) — `{icon,primary,secondary}`: nome do integrante que
+// bateu com o termo (+ nome do cartão como legenda, para não perder o "onde está localizado") ou,
+// quando o termo bateu no próprio cartão, só o nome completo dele (RN-ORGANOGRAMA-017).
+let organogramaSearchMatchEntries=[];
 // Janela de 5 resultados exibida por vez na lista (a pedido do usuário — "não precisa exibir
 // todos, mostre uns 5"); desliza um a um conforme as setas avançam/recuam, sempre mantendo o
 // resultado em foco visível. O contador "N de M" continua mostrando o total, não o tamanho da janela.
@@ -507,19 +508,19 @@ function applyOrganogramaSearch(term,skipReopen){
   if(quadrosWrap) quadrosWrap.classList.toggle('is-searching',organogramaSearchActive);
   if(!skipReopen&&organogramaSearchActive!==wasActive){
     renderOrganogramaTree();renderOrganogramaQuadros();
-    if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchMatchLabels=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;organogramaSearchWindowStart=0;renderOrganogramaSearchNav(false)}
+    if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchMatchEntries=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;organogramaSearchWindowStart=0;renderOrganogramaSearchNav(false)}
     return;
   }
   const termChanged=normalized!==organogramaSearchLastTerm;
   organogramaSearchLastTerm=normalized;
   organogramaSearchMatches=[];
-  organogramaSearchMatchLabels=[];
+  organogramaSearchMatchEntries=[];
   document.querySelectorAll('#organograma-tree-wrap .org-node, #organograma-quadros .org-node').forEach(card=>{
     const match=organogramaSearchActive&&card.dataset.organogramaSearch&&card.dataset.organogramaSearch.includes(normalized);
     card.classList.toggle('is-match',match);
     if(match){
       organogramaSearchMatches.push(card);
-      organogramaSearchMatchLabels.push(organogramaSearchResultLabel(card,normalized));
+      organogramaSearchMatchEntries.push(organogramaSearchResultEntry(card,normalized));
     }
   });
   // Troca de termo sempre volta para o primeiro resultado; recomputo com o MESMO termo (ex.:
@@ -540,16 +541,18 @@ function applyOrganogramaSearch(term,skipReopen){
   if(hint) hint.hidden=organogramaSearchActive||!organogramaBranchIdsWithChildren().length;
 }
 
-// Escolhe o texto mostrado na lista de resultados abaixo da busca: nome do integrante cadastrado
-// que bateu com o termo, quando for o caso (confirmado com o usuário); senão, o nome completo do
-// cartão/local (RN-ORGANOGRAMA-017).
-function organogramaSearchResultLabel(card,normalizedTerm){
+// Monta o conteúdo de um item da lista de resultados: nome do integrante cadastrado que bateu com
+// o termo, quando for o caso (confirmado com o usuário) — com o nome do cartão como legenda, para
+// não perder a noção de "onde está localizado" (pedido original do usuário); senão, só o nome
+// completo do cartão/local (RN-ORGANOGRAMA-017). Ícone diferencia os dois casos (pessoa/local).
+function organogramaSearchResultEntry(card,normalizedTerm){
+  const cardLabel=card.dataset.organogramaLabel||'';
   const raw=card.dataset.organogramaMembrosRaw||'';
   if(raw){
     const matchingNames=raw.split('||').filter(nome=>normalizeOrgSearch(nome).includes(normalizedTerm));
-    if(matchingNames.length) return matchingNames.join(', ');
+    if(matchingNames.length) return{icon:'person',primary:matchingNames.join(', '),secondary:cardLabel};
   }
-  return card.dataset.organogramaLabel||'';
+  return{icon:'office',primary:cardLabel,secondary:''};
 }
 
 // Mantém a janela de 5 resultados sempre contendo o índice em foco, deslizando um a um (não
@@ -578,10 +581,11 @@ function renderOrganogramaSearchResultsList(){
   }
   wrap.hidden=false;
   const start=organogramaSearchWindowStart;
-  const visible=organogramaSearchMatchLabels.slice(start,start+ORGANOGRAMA_SEARCH_RESULTS_WINDOW_SIZE);
-  wrap.innerHTML=visible.map((label,i)=>{
+  const visible=organogramaSearchMatchEntries.slice(start,start+ORGANOGRAMA_SEARCH_RESULTS_WINDOW_SIZE);
+  wrap.innerHTML=visible.map((entry,i)=>{
     const realIndex=start+i;
-    return `<button type="button" class="organograma-search-result-item${realIndex===organogramaSearchActiveIndex?' is-active':''}" data-index="${realIndex}">${escapeOrg(label)}</button>`;
+    const secondary=entry.secondary?`<span class="organograma-search-result-secondary">${escapeOrg(entry.secondary)}</span>`:'';
+    return `<button type="button" class="organograma-search-result-item${realIndex===organogramaSearchActiveIndex?' is-active':''}" data-index="${realIndex}"><span class="organograma-search-result-icon">${organogramaIconSvg(entry.icon)}</span><span class="organograma-search-result-text"><span class="organograma-search-result-primary">${escapeOrg(entry.primary)}</span>${secondary}</span></button>`;
   }).join('');
 }
 

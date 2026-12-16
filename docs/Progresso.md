@@ -4062,3 +4062,60 @@ mostra os 5 últimos ("10 de 10"). Zero erros de console. `node --check` validad
   continua mostrando o total (não a janela) conforme pedido explícito do usuário.
 - **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
   própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
+
+## 16/12/2026 — Visual modernizado da busca do Organograma
+
+A pedido do usuário: "a ideia do campo busca, esta correto, preciso que melhore a exibição da
+informações, deixe mais moderno seguindo padrão do site".
+
+1. `assets/js/organograma.js`: `organogramaSearchResultLabel` virou `organogramaSearchResultEntry`,
+   retornando `{icon,primary,secondary}` em vez de uma string só — `icon` é `'person'` (integrante)
+   ou `'office'` (cartão); `secondary` é o nome do cartão, mostrado como legenda só quando o item é
+   um integrante (reforça "onde está localizado", sem precisar abrir o cartão). Estado renomeado de
+   `organogramaSearchMatchLabels` para `organogramaSearchMatchEntries`.
+2. `assets/css/styles.css`: cada item da lista ganha um ícone circular (reaproveita
+   `organogramaIconSvg`, já usado no pop-up de integrantes), texto em duas linhas (nome em destaque
+   + legenda muted), barra de acento à esquerda no item em foco. Contador "N de M" virou um selo
+   arredondado (mesma linguagem visual de `.org-members-badge`: fundo `--blue-2`, texto
+   `--on-secondary`, sombra leve). Transições suaves em hover/foco no campo, setas, "Recolher" e
+   itens da lista; balão do campo de busca ganhou raio e sombra um pouco maiores.
+3. **Achado durante o teste visual**: o anel de foco do campo (`:focus`) usava `var(--blue-2)`
+   puro — essa variável é controlada por tema (`theme.js`, por perfil visual) e, no perfil
+   atualmente ativo neste banco de demonstração ("Governo Tarcísio"), seu valor é branco,
+   deixando o anel de foco invisível sobre o próprio campo branco. Corrigido trocando por
+   `var(--secondary-on-light)` (já computada pelo `theme.js` para ser sempre legível sobre fundo
+   claro, independente do perfil ativo) — mesmo ajuste aplicado à cor de hover das setas.
+
+Testado via Playwright (`file://`, sem servidor; perfil visual ativo no banco de demonstração é
+"Governo Tarcísio", preto/branco/vermelho): screenshot confirma ícone de pessoa + legenda do
+cartão para resultados que bateram num integrante ("Pedro da Rocha" → "Consultoria Jurídica"),
+ícone de local sem legenda para resultado que bateu só no cartão ("CICC — Centro Integrado..."),
+contador em formato de selo, barra de acento no item em foco, e o anel de foco do campo visível
+após a correção (antes invisível). Reexecutados os testes de janela deslizante e clique direto num
+item — nenhuma regressão. Zero erros de console. `node --check` validado em `organograma.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — funcionalidade é só client-side |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Reaproveita componentes/tokens já documentados (`.org-members-badge`, ícones `organogramaIconSvg`, variáveis de tema); não introduz um padrão visual novo |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright com screenshots comparando antes/depois; confirmado ícone
+  correto por tipo de resultado, legenda só quando aplicável, selo do contador, anel de foco visível
+  após a correção. Reexecutados os testes de janela deslizante (sem regressão). `node --check` em
+  `organograma.js`.
+- **Validator**: autovalidação — mudança puramente visual/CSS + renomeação interna de estado
+  (`organogramaSearchMatchEntries`), sem alterar a lógica de match/navegação já aprovada; achado de
+  cor invisível por tema foi corrigido antes de reportar a tarefa como concluída.
+- **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
+  própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.

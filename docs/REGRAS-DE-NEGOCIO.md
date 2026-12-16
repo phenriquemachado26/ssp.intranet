@@ -337,6 +337,23 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
       volta ao primeiro, ou vice-versa), a janela acompanha, mostrando os 5 primeiros ou os 5
       últimos conforme o caso. Clicar num item da lista nunca exige deslizar a janela, já que só
       itens já visíveis são clicáveis.
+    - **Visual modernizado, seguindo o padrão do site** (16/12/2026, a pedido do usuário — "a ideia
+      do campo busca, esta correto, preciso que melhore a exibição da informações, deixe mais
+      moderno seguindo padrão do site"): cada item da lista ganha um ícone circular (pessoa, quando
+      o item é um integrante; local/prédio, quando é o próprio cartão — mesmos ícones
+      `organogramaIconSvg('person'/'office')` já usados no pop-up de integrantes), com o texto em
+      duas linhas quando aplicável — nome em destaque e, **como legenda, o nome do cartão onde está
+      localizado** (reforça o propósito original da busca: "mostrar onde esta localizado"). O
+      resultado em foco ganha uma barra de acento à esquerda (`border-left`) na cor de destaque do
+      perfil visual ativo (`var(--gold)`, mesma variável que colore o contorno `.is-active-match`
+      do cartão na árvore — consistente com o restante do site, que já reaproveita essa cor por
+      tema). Contador "N de M" vira um selo arredondado (mesma linguagem visual do selo de
+      contagem de integrantes dos cartões, `.org-members-badge`: fundo `var(--blue-2)`, texto
+      `var(--on-secondary)`, sombra leve). Campo de busca e botões (setas, "Recolher", itens da
+      lista) ganham transições suaves de cor/fundo e o campo ganha um anel de foco visível
+      (`var(--secondary-on-light)`, garantidamente legível sobre fundo claro em qualquer perfil
+      visual — ao contrário de `var(--blue-2)` puro, que em pelo menos um perfil ativo
+      ("Governo Tarcísio") é branco e ficaria invisível sobre o próprio campo branco).
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -2029,6 +2046,14 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: visual modernizado da busca do Organograma (`RN-ORGANOGRAMA-017`), a pedido do
+  usuário ("melhore a exibição da informações, deixe mais moderno seguindo padrão do site"): ícone
+  circular por item (pessoa/local), nome do cartão como legenda quando o item é um integrante,
+  barra de acento no item em foco, contador em formato de selo (mesmo padrão de
+  `.org-members-badge`), transições suaves e anel de foco visível no campo em qualquer perfil
+  visual ativo. Também corrigido o anel de foco, que usava `var(--blue-2)` puro e ficava invisível
+  no perfil "Governo Tarcísio" (onde essa variável é branca) — trocado por
+  `var(--secondary-on-light)`, garantidamente visível sobre fundo claro.
 - 16/12/2026: janela de até 5 itens na lista de resultados da busca do Organograma
   (`RN-ORGANOGRAMA-017`), a pedido do usuário ("não precisa na tela exibir todos, mostre uns 5...
   e na seta, se for seguindo, ai sim iremos passando um a um, até ir em todos"): lista mostra no
