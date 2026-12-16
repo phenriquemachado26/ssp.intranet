@@ -143,11 +143,19 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-info-btn:hover,.organograma-info-btn:focus-visible{color:var(--secondary-on-light)}
 .organograma-info-tooltip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:min(280px,calc(100vw - 48px));padding:8px 12px;color:white;background:#1a2733;border-radius:8px;font-size:13px;font-weight:500;text-align:left;line-height:1.4;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .15s ease;pointer-events:none;z-index:5}
 .organograma-info-btn:hover .organograma-info-tooltip,.organograma-info-btn:focus-visible .organograma-info-tooltip,.organograma-info-btn.is-open .organograma-info-tooltip{opacity:1;visibility:visible}
-.organograma-search-row{position:fixed;z-index:15;top:96px;left:16px;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 32px));padding:10px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.organograma-search{flex:1;min-width:0;position:relative}
+.organograma-search-row{position:fixed;z-index:15;top:96px;left:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(460px,calc(100vw - 32px));padding:10px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.organograma-search{flex:1;min-width:160px;position:relative}
 .organograma-search input{width:100%;height:44px;padding:0 36px 0 42px;color:var(--ink);background:white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%237c8b96" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 14px center;background-size:16px;border:1px solid var(--line);border-radius:10px}
 .organograma-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:50%;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .organograma-search-clear:hover,.organograma-search-clear:focus-visible{background:color-mix(in srgb,var(--muted) 18%,white);color:var(--ink)}
+/* Navegação entre resultados da busca (RN-ORGANOGRAMA-017): setas ‹ › + contador "N de M",
+   aparece só com busca ativa e ao menos 1 resultado — mesmo padrão de "localizar" do navegador. */
+.organograma-search-nav{flex:none;display:flex;align-items:center;gap:4px;height:44px;padding:0 6px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.organograma-search-nav button{display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;color:var(--secondary-on-light);background:none;border:0;border-radius:50%;cursor:pointer}
+.organograma-search-nav button svg{width:16px;height:16px}
+.organograma-search-nav button:hover,.organograma-search-nav button:focus-visible{background:color-mix(in srgb,var(--secondary-on-light) 12%,white)}
+.organograma-search-nav button:disabled{opacity:.35;cursor:default;pointer-events:none}
+.organograma-search-nav #organograma-search-count{min-width:52px;text-align:center;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
 .organograma-collapse-all{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;font-size:13px;font-weight:600;color:var(--secondary-on-light);background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .organograma-collapse-all:hover{background:color-mix(in srgb,var(--secondary-on-light) 8%,white)}
 @media(max-width:620px){.organograma-search-row{top:82px;left:10px}.organograma-heading{padding-top:86px}}
@@ -245,6 +253,9 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .org-node:has(.org-toggle:hover){box-shadow:0 8px 24px rgba(11,45,72,.2),inset 0 0 0 1px var(--org-accent)}
 .org-node.is-match{outline:3px solid var(--detail-on-light);outline-offset:2px}
+/* Resultado atual da navegação por setas (`organograma-search-nav`) ganha um halo extra, para se
+   distinguir dos demais resultados (que só têm o outline de `.is-match`). */
+.org-node.is-match.is-active-match{outline-color:var(--gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 28%,transparent)}
 .organograma-tree-wrap.is-searching .org-node:not(.is-match){opacity:.35}
 .org-node-tooltip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);width:max-content;max-width:min(260px,calc(100vw - 48px));padding:9px 13px;color:#fff;background:#1a2733;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;text-align:left;box-shadow:0 10px 24px rgba(11,45,72,.28),0 2px 6px rgba(11,45,72,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:6}
 .org-node-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1a2733}

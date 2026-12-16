@@ -293,6 +293,24 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
     hierarquia de cartões. **Não** se aplica à seção "Quadros complementares" (quadros não têm
     integrantes vinculados neste modelo). Placeholder do campo atualizado para "Buscar por sigla,
     descrição ou integrante…".
+  - **Navegação entre resultados com setas e contador** (16/12/2026, a pedido do usuário — "no campo
+    busca, conforme eu for pesquisando e for encontrando em algum local ou em vários, crie uma forma
+    de mostrar onde esta localizado... preciso de sujestões"; escopo e estilo confirmados pelo
+    usuário via pergunta de esclarecimento: **só na página pública** — não se aplica aos campos de
+    busca do painel administrativo — com **setas de navegação + contador "N de M"**, no estilo
+    "localizar" de navegador). Um bloco `#organograma-search-nav` (oculto quando a busca está
+    inativa) aparece ao lado do campo de busca com um botão "anterior", um contador de texto
+    ("N de M" ou "0 de 0" sem resultados) e um botão "próximo". Os cartões correspondentes ao termo
+    (`organogramaSearchMatches`, varrendo `#organograma-tree-wrap` e `#organograma-quadros` em ordem
+    de aparição no DOM) recebem a classe `.is-match` (já existente); o cartão **atualmente focado**
+    (`organogramaSearchActiveIndex`) recebe adicionalmente `.is-active-match` (contorno dourado +
+    halo), para diferenciá-lo visualmente dos demais resultados. Os botões "anterior"/"próximo"
+    avançam o índice ativo de forma circular (do último volta ao primeiro e vice-versa) e rolam a
+    tela até o cartão focado. Trocar o termo de busca reinicia o índice para o primeiro resultado
+    (rolando até ele); um novo rerender com o **mesmo** termo (ex.: redesenho por resize) preserva o
+    índice ativo e **não** rola a tela novamente — só os cliques explícitos nas setas, ou a troca de
+    termo, disparam rolagem. Limpar a busca (botão "×" ou apagar o texto) oculta o bloco de navegação
+    e zera o estado. Botões ficam desabilitados quando não há resultados (`0 de 0`).
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -1954,6 +1972,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: navegação entre resultados de busca com setas e contador "N de M" na página pública
+  do Organograma (`RN-ORGANOGRAMA-017`), a pedido do usuário ("crie uma forma de mostrar onde esta
+  localizado, quem sabe uma seta para ir passando de local em local"; escopo/estilo confirmados via
+  pergunta de esclarecimento — só página pública, setas + contador). Cartão correspondente ao
+  resultado focado ganha `.is-active-match` (contorno dourado), distinto do destaque padrão
+  `.is-match` dos demais resultados. Não altera os campos de busca do painel administrativo.
 - 16/12/2026: busca por nome de integrante cadastrado, a pedido do usuário ("no campo de busca hoje
   busca por sigla e por descrição, incluir também a busca por nome do membro cadastrado"): aplicado
   em dois campos — busca principal da página pública do Organograma (`RN-ORGANOGRAMA-017`) e busca

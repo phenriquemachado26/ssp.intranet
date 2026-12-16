@@ -23,6 +23,12 @@ const organogramaIconSvg=key=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path
 let organogramaItems=[];
 const organogramaPublicOpen=new Set();
 let organogramaSearchActive=false;
+// Navegação entre resultados da busca (setas ‹ ›, RN-ORGANOGRAMA-017): lista de cartões
+// correspondentes ao termo atual, na mesma ordem usada para destacar/rolar ("first"), e o índice do
+// resultado atualmente em foco — null enquanto não há nenhum resultado.
+let organogramaSearchMatches=[];
+let organogramaSearchActiveIndex=null;
+let organogramaSearchLastTerm=null;
 // RN-ORGANOGRAMA-045: integrantes cadastrados por cartão (`organograma_membros`), agrupados por
 // `organograma_item_id` e ordenados alfabeticamente por nome — alimenta o selo de contagem nos
 // cartões e o corpo do painel de integrantes.
@@ -485,21 +491,65 @@ function applyOrganogramaSearch(term,skipReopen){
   organogramaSearchActive=!!normalized;
   wrap.classList.toggle('is-searching',organogramaSearchActive);
   if(quadrosWrap) quadrosWrap.classList.toggle('is-searching',organogramaSearchActive);
-  if(!skipReopen&&organogramaSearchActive!==wasActive){renderOrganogramaTree();renderOrganogramaQuadros();return}
-  let first=null;
+  if(!skipReopen&&organogramaSearchActive!==wasActive){
+    renderOrganogramaTree();renderOrganogramaQuadros();
+    if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;renderOrganogramaSearchNav(false)}
+    return;
+  }
+  const termChanged=normalized!==organogramaSearchLastTerm;
+  organogramaSearchLastTerm=normalized;
+  organogramaSearchMatches=[];
   document.querySelectorAll('#organograma-tree-wrap .org-node, #organograma-quadros .org-node').forEach(card=>{
     const match=organogramaSearchActive&&card.dataset.organogramaSearch&&card.dataset.organogramaSearch.includes(normalized);
     card.classList.toggle('is-match',match);
-    if(match&&!first) first=card;
+    if(match) organogramaSearchMatches.push(card);
   });
+  // Troca de termo sempre volta para o primeiro resultado; recomputo com o MESMO termo (ex.:
+  // redesenho por resize) mantém o resultado atual, só reencaixando o índice se a lista encolheu.
+  if(termChanged||organogramaSearchActiveIndex==null){
+    organogramaSearchActiveIndex=organogramaSearchMatches.length?0:null;
+  }else if(organogramaSearchActiveIndex>=organogramaSearchMatches.length){
+    organogramaSearchActiveIndex=organogramaSearchMatches.length?organogramaSearchMatches.length-1:null;
+  }
+  renderOrganogramaSearchNav(termChanged);
   requestAnimationFrame(()=>{
     drawOrganogramaLines(wrap);
     if(quadrosWrap) quadrosWrap.querySelectorAll('.organograma-quadro-tree').forEach(drawOrganogramaLines);
   });
-  if(first) first.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
   const hint=document.querySelector('#organograma-hint');
   if(hint) hint.hidden=organogramaSearchActive||!organogramaBranchIdsWithChildren().length;
 }
+
+// Atualiza o bloco de setas/contador e aplica o destaque extra (`.is-active-match`) no resultado em
+// foco; `scrollToActive` rola a tela até ele (não rola de novo num simples redesenho sem mudança).
+function renderOrganogramaSearchNav(scrollToActive){
+  const nav=document.querySelector('#organograma-search-nav');
+  const count=document.querySelector('#organograma-search-count');
+  const prevBtn=document.querySelector('#organograma-search-prev');
+  const nextBtn=document.querySelector('#organograma-search-next');
+  document.querySelectorAll('.org-node.is-active-match').forEach(n=>n.classList.remove('is-active-match'));
+  if(!organogramaSearchActive){nav.hidden=true;return}
+  nav.hidden=false;
+  const total=organogramaSearchMatches.length;
+  count.textContent=total?`${organogramaSearchActiveIndex+1} de ${total}`:'0 de 0';
+  prevBtn.disabled=nextBtn.disabled=total===0;
+  if(total&&organogramaSearchActiveIndex!=null){
+    const active=organogramaSearchMatches[organogramaSearchActiveIndex];
+    active.classList.add('is-active-match');
+    if(scrollToActive) active.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+  }
+}
+
+// Navega para o resultado seguinte/anterior, com volta ao início/fim (mesmo padrão de "localizar"
+// do navegador — nunca deixa a seta "morta" num extremo da lista).
+function goToOrganogramaSearchMatch(delta){
+  const total=organogramaSearchMatches.length;
+  if(!total) return;
+  organogramaSearchActiveIndex=(organogramaSearchActiveIndex+delta+total)%total;
+  renderOrganogramaSearchNav(true);
+}
+document.querySelector('#organograma-search-prev').onclick=()=>goToOrganogramaSearchMatch(-1);
+document.querySelector('#organograma-search-next').onclick=()=>goToOrganogramaSearchMatch(1);
 
 document.querySelector('#organograma-info').onclick=e=>{
   e.stopPropagation();

@@ -3790,3 +3790,62 @@ de Gestão da Informação". Zero erros de console. `node --check` validado nos 
   (client-side), sem alterar dado persistido, endpoint ou regra de permissão.
 - **Security Specialist**: busca puramente client-side sobre dado já carregado/exibido na própria
   tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
+
+## 16/12/2026 — Navegação entre resultados de busca (setas + contador), só na página pública
+
+A pedido do usuário: "no campo busca, conforme eu for pesquisando e for encontrando em algum local
+ou em vários, crie uma forma de mostrar onde esta localizado, quem sabe uma seta para ir passando
+de local em local, preciso de sujestões". Escopo e estilo de interação confirmados via pergunta de
+esclarecimento: **só na página pública** do Organograma (não nos campos de busca do admin), com
+**setas de navegação + contador "N de M"** (estilo "localizar" de navegador).
+
+1. Novo bloco `#organograma-search-nav` (`organograma.html`), ao lado do campo de busca principal:
+   botão "anterior", contador de texto, botão "próximo" — oculto quando a busca está inativa.
+2. `assets/js/organograma.js`: novo estado de módulo (`organogramaSearchMatches`,
+   `organogramaSearchActiveIndex`, `organogramaSearchLastTerm`) e novas funções
+   `renderOrganogramaSearchNav`/`goToOrganogramaSearchMatch`. `applyOrganogramaSearch` passou a
+   construir a lista de cartões correspondentes (ordem de aparição no DOM, árvore principal +
+   quadros complementares) e a manter um índice "ativo", reiniciado ao primeiro resultado só quando
+   o termo de busca muda (um rerender com o mesmo termo, ex. redesenho por resize, preserva o
+   índice e não rola a tela de novo).
+3. Novo seletor CSS `.org-node.is-match.is-active-match` (contorno dourado + halo), aplicado só ao
+   cartão atualmente focado, em cima do destaque padrão `.is-match` que todos os resultados já
+   recebiam.
+
+**Bug encontrado e corrigido durante o teste automatizado**: o ramo de `applyOrganogramaSearch` que
+trata a transição busca-ativa → busca-inativa (clique no "×"/campo apagado) retornava antes de
+atualizar o bloco de navegação, deixando "0 de 0" e as setas visíveis mesmo sem busca ativa.
+Corrigido adicionando a chamada explícita de reset (`renderOrganogramaSearchNav(false)`) dentro
+desse ramo. Confirmado via Playwright (nav oculto corretamente após limpar a busca).
+
+Testado via Playwright (`file://`, sem servidor): busca por termo com múltiplos resultados navega
+corretamente entre eles com os botões "anterior"/"próximo", incluindo retorno circular (do último
+ao primeiro e vice-versa); termo sem nenhum resultado deixa os dois botões desabilitados ("0 de
+0"); limpar a busca oculta o bloco de navegação. Zero erros de console. `node --check` validado em
+`organograma.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — navegação é só client-side     |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Componente novo (`.organograma-search-nav`), mas reaproveita tokens de cor/borda já existentes; não introduz um padrão visual distinto o suficiente para exigir documentação própria |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo navegação entre múltiplos resultados (circular),
+  estado "0 de 0" sem resultados, e ocultação do bloco ao limpar a busca. Encontrado e corrigido 1
+  bug real (nav não escondia após limpar busca) durante o próprio teste. `node --check` em
+  `organograma.js`.
+- **Validator**: autovalidação — mudança restrita à página pública (escopo confirmado pelo
+  usuário), reaproveita a infraestrutura de busca já existente (`.is-match`,
+  `data-organograma-search`), sem alterar dado persistido, endpoint ou regra de permissão.
+- **Security Specialist**: funcionalidade puramente client-side sobre dado já carregado/exibido na
+  própria tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
