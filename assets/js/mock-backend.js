@@ -651,6 +651,21 @@
     { key: 'luis_xavier', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Luis Fernando Oliveira Xavier', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'lxavier@sp.gov.br' },
     { key: 'rogerio_bispo', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Rogerio Bispo da Silva', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'rogerio.bispo@sp.gov.br' },
     { key: 'thiago_yoshida', organogramaKey: 'diretoria_de_gestao', parentKey: null, nome: 'Thiago Ferreira Yoshida', cargoSsp: 'Servidor', cargoExterno: '', ramal: '', email: 'yoshida@sp.gov.br' },
+    // "Pedro da X" em 10 cartões diferentes, dado fictício só para fins de teste (ex.: navegação
+    // entre resultados de busca em vários locais), a pedido do usuário (16/12/2026) — "cadastre
+    // Pedro da (um sobrenome diferente) em 10 locais diferentes... coloque uma função e um ramal
+    // ficticio". Sem e-mail (não pedido). Cargo "Assessor Técnico" e ramal 9001-9010 (faixa
+    // claramente fictícia, fora da faixa 4521-4528 usada nos dados "reais" do cartão CGI).
+    { key: 'pedro_silva_teste', organogramaKey: 'secretaria_executiva', parentKey: null, nome: 'Pedro da Silva', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9001', email: '' },
+    { key: 'pedro_costa_teste', organogramaKey: 'centro_integrado_de', parentKey: null, nome: 'Pedro da Costa', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9002', email: '' },
+    { key: 'pedro_rocha_teste', organogramaKey: 'consultoria_juridica', parentKey: null, nome: 'Pedro da Rocha', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9003', email: '' },
+    { key: 'pedro_conceicao_teste', organogramaKey: 'divisao_de_tecnologia', parentKey: null, nome: 'Pedro da Conceição', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9004', email: '' },
+    { key: 'pedro_cruz_teste', organogramaKey: 'servico_de_licitacoes', parentKey: null, nome: 'Pedro da Cruz', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9005', email: '' },
+    { key: 'pedro_mata_teste', organogramaKey: 'coordenadoria_de_gestao3', parentKey: null, nome: 'Pedro da Mata', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9006', email: '' },
+    { key: 'pedro_paz_teste', organogramaKey: 'diretoria_de_relacoes', parentKey: null, nome: 'Pedro da Paz', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9007', email: '' },
+    { key: 'pedro_luz_teste', organogramaKey: 'coordenadoria_de_planejamento', parentKey: null, nome: 'Pedro da Luz', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9008', email: '' },
+    { key: 'pedro_fonseca_teste', organogramaKey: 'diretoria_de_consolidacao', parentKey: null, nome: 'Pedro da Fonseca', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9009', email: '' },
+    { key: 'pedro_veiga_teste', organogramaKey: 'coordenadoria_de_formulacao', parentKey: null, nome: 'Pedro da Veiga', cargoSsp: 'Assessor Técnico', cargoExterno: '', ramal: '9010', email: '' },
   ];
 
   // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
@@ -788,7 +803,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 43;
+  const SEED_VERSION = 44;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1348,6 +1363,38 @@
       });
       db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     }
+    // Upgrade: "Pedro da X" em 10 cartões diferentes, dado fictício só para fins de teste (ex.:
+    // navegação entre resultados de busca em vários locais, `RN-ORGANOGRAMA-017`), a pedido do
+    // usuário (`SEED_VERSION` 43→44, 16/12/2026) — "cadastre Pedro da (um sobrenome diferente) em
+    // 10 locais diferentes... coloque uma função e um ramal ficticio". Casado por nome, só insere
+    // quem ainda não existe no banco. Cartão localizado por `descricao` (a maioria destes cartões
+    // não tem `sigla`).
+    const PEDRO_TESTE_10_LOCAIS_43_44 = [
+      { nome: 'Pedro da Silva', descricao: 'Secretaria Executiva', ramal: '9001' },
+      { nome: 'Pedro da Costa', descricao: 'Centro Integrado de Comando e Controle', ramal: '9002' },
+      { nome: 'Pedro da Rocha', descricao: 'Consultoria Jurídica', ramal: '9003' },
+      { nome: 'Pedro da Conceição', descricao: 'Divisão de Tecnologia da Informação', ramal: '9004' },
+      { nome: 'Pedro da Cruz', descricao: 'Serviço de Licitações', ramal: '9005' },
+      { nome: 'Pedro da Mata', descricao: 'Coordenadoria de Gestão de Pessoas', ramal: '9006' },
+      { nome: 'Pedro da Paz', descricao: 'Diretoria de Relações Governamentais e Parlamentares', ramal: '9007' },
+      { nome: 'Pedro da Luz', descricao: 'Coordenadoria de Planejamento, Orçamento e Finanças Públicas', ramal: '9008' },
+      { nome: 'Pedro da Fonseca', descricao: 'Diretoria de Consolidação de Dados Estatísticos', ramal: '9009' },
+      { nome: 'Pedro da Veiga', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', ramal: '9010' },
+    ];
+    PEDRO_TESTE_10_LOCAIS_43_44.forEach((node) => {
+      if (db.organograma_membros.some((m) => m.nome === node.nome)) return;
+      const item = db.organograma_items.find((i) => i.descricao === node.descricao);
+      if (!item) return;
+      const irmaos = db.organograma_membros.filter((m) => m.organograma_item_id === item.id && m.membro_pai_id == null);
+      const displayOrder = irmaos.reduce((max, m) => Math.max(max, m.display_order || 0), 0) + 1;
+      const nextId = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+      db.organograma_membros.push({
+        id: nextId, organograma_item_id: item.id, membro_pai_id: null,
+        nome: node.nome, cargo_ssp: 'Assessor Técnico', cargo_externo: '',
+        ramal: node.ramal, email: '', display_order: displayOrder, created_at: nowStamp(),
+      });
+    });
+    db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     if (!db.audit_logs) db.audit_logs = [];
     // Upgrade: Log de Auditoria sem nenhum registro ainda (banco que só tinha a entidade vazia,
     // de uma versão anterior) ganha os registros de demonstração, para a tela não aparecer vazia.

@@ -1725,6 +1725,23 @@ Administrador do Site.
     `reconcileSeed` casa por **nome**, só insere quem ainda não existe no banco (nunca duplica), com
     `display_order` sequencial ao final do grupo de irmãos já existente sob o cartão DGIP (vazio
     neste caso, já que são os primeiros membros cadastrados ali).
+  - **"Pedro da X" em 10 cartões diferentes, dado fictício só para fins de teste** (16/12/2026, a
+    pedido do usuário — "cadastre Pedro da (um sobrenome diferente) em 10 locais diferentes... coloque
+    uma função e um ramal ficticio"): dez membros, um por cartão (Secretaria Executiva, CICC,
+    Consultoria Jurídica, Divisão de Tecnologia da Informação, Serviço de Licitações, Coordenadoria
+    de Gestão de Pessoas, Diretoria de Relações Governamentais e Parlamentares, Coordenadoria de
+    Planejamento/Orçamento/Finanças Públicas, Diretoria de Consolidação de Dados Estatísticos,
+    Coordenadoria de Formulação de Políticas de Segurança Pública), cada um `membro_pai_id: null`
+    (sem vínculo com outro membro). Nomes: Pedro da Silva/Costa/Rocha/Conceição/Cruz/Mata/Paz/Luz/
+    Fonseca/Veiga. "Cargo/Função na SSP" fictício "Assessor Técnico" (único, igual nos dez) e ramal
+    fictício sequencial `9001`–`9010` (faixa deliberadamente fora de `4521`–`4528`, usada nos dados
+    "reais" do cartão CGI, para não ser confundida com dado de produção); sem e-mail e sem
+    "Cargo/Função externo" (não pedidos). **Propósito explícito do usuário é teste** (ex.: validar a
+    navegação entre múltiplos resultados de busca, `RN-ORGANOGRAMA-017`) — não representa pessoas
+    reais, ao contrário dos demais membros cadastrados nos cartões CGI/DGIP. Dado semeado via
+    `DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros`. `SEED_VERSION` 43→44; upgrade em
+    `reconcileSeed` localiza cada cartão por `descricao` (a maioria não tem `sigla`), casa por
+    **nome**, só insere quem ainda não existe.
 - **RN-ORGANOGRAMA-043** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário — "em
   organograma, crie ao lado de membros do organograma, um botão com o nome lista, o qual deve listar
   todos os membros cadastrados, por ordem alfabetica, deve possibilitar realizar busca, por nome e
@@ -1986,6 +2003,12 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: "Pedro da X" cadastrado em 10 cartões diferentes, dado fictício só para fins de teste
+  (`RN-ORGANOGRAMA-042`), a pedido do usuário ("cadastre Pedro da (um sobrenome diferente) em 10
+  locais diferentes... coloque uma função e um ramal ficticio"): dez membros independentes entre
+  si, um por cartão, cargo fictício "Assessor Técnico" e ramal fictício `9001`–`9010`. Propósito
+  explícito de teste (ex.: navegação entre múltiplos resultados de busca), não representa pessoas
+  reais. `SEED_VERSION` 43→44.
 - 16/12/2026: seis novos integrantes cadastrados no cartão DGIP, todos independentes entre si
   (`RN-ORGANOGRAMA-042`), a pedido do usuário ("dentro de dgip, cadastre [...] todos independentes,
   sem ter vinculo um com o outro"): Herik Cortez Lima, Jefferson Oliveira Pereira (único com cargo

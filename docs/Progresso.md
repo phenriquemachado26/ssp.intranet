@@ -3901,3 +3901,57 @@ seis nomes no pop-up do cartão DGIP; painel (`painel.html` → "Membros do Orga
   valor) foi esclarecida com o usuário antes de escrever o dado, não assumida.
 - **Security Specialist**: dado de seed estático, sem novo endpoint, sem exposição de dado sensível
   além do já existente (e-mails institucionais, mesmo padrão dos demais membros). Sem achados.
+
+## 16/12/2026 — "Pedro da X" em 10 cartões diferentes (dado fictício para teste)
+
+A pedido do usuário: "cadastre Pedro da (um sobrenome diferente) em 10 locais diferentes, no
+organograma (coloque uma função e um ramal ficticio". Propósito explícito: dado de teste (ex.:
+exercitar a navegação entre múltiplos resultados de busca em vários locais, `RN-ORGANOGRAMA-017`),
+não representa pessoas reais.
+
+1. Dez membros, um por cartão, todos `membro_pai_id: null` (independentes): Pedro da Silva
+   (Secretaria Executiva), Pedro da Costa (CICC), Pedro da Rocha (Consultoria Jurídica), Pedro da
+   Conceição (Divisão de Tecnologia da Informação), Pedro da Cruz (Serviço de Licitações), Pedro da
+   Mata (Coordenadoria de Gestão de Pessoas), Pedro da Paz (Diretoria de Relações Governamentais e
+   Parlamentares), Pedro da Luz (Coordenadoria de Planejamento, Orçamento e Finanças Públicas), Pedro
+   da Fonseca (Diretoria de Consolidação de Dados Estatísticos) e Pedro da Veiga (Coordenadoria de
+   Formulação de Políticas de Segurança Pública).
+2. Cargo fictício único "Assessor Técnico" e ramal fictício sequencial `9001`–`9010` (faixa
+   deliberadamente fora de `4521`–`4528`, já usada nos dados "reais" do cartão CGI, para não ser
+   confundida com dado de produção). Sem e-mail e sem "Cargo/Função externo" (não pedidos pelo
+   usuário).
+3. `DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros` (`assets/js/mock-backend.js`) ganham
+   os dez novos registros. `SEED_VERSION` 43→44; novo upgrade em `reconcileSeed` localiza cada
+   cartão por `descricao` (a maioria dos dez não tem `sigla`), casa por **nome** (só insere quem
+   ainda não existe, nunca duplica).
+
+Testado via Playwright (`file://`, sem servidor): banco recém-semeado confirma os dez registros
+(`localStorage['sspIntranetDb'].organograma_membros`, cada um com `organograma_item_id` correto);
+busca pública por "pedro da" encontra os 10 cartões (`1 de 10`), navegação com o botão "próximo"
+dez vezes retorna exatamente ao primeiro resultado (`1 de 10`, ida e volta completa). Zero erros de
+console. `node --check` validado em `mock-backend.js`.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-042` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — só dado de seed, mesmos campos já documentados |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Nenhum componente/padrão visual novo                               |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright confirmando os dez registros no banco recém-semeado e o
+  comportamento de navegação da busca (`1 de 10`, volta completa ao primeiro após 10 cliques em
+  "próximo"). `node --check` em `mock-backend.js`.
+- **Validator**: autovalidação — upgrade de seed aditivo e idempotente (casado por nome, não
+  duplica), dado explicitamente de teste a pedido do usuário, não contradiz nenhuma regra
+  `confirmada`.
+- **Security Specialist**: dado de seed estático, sem novo endpoint, sem exposição de dado sensível
+  (nomes e cargo fictícios, sem e-mail). Sem achados.
