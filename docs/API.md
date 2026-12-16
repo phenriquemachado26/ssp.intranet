@@ -39,11 +39,16 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   alterando o seed em `assets/js/mock-backend.js`).
 - `GET /api/organograma-membros` → `200 {items}` — integrantes vinculados a um cartão do Organograma
   (`{id, organograma_item_id, membro_pai_id, nome, cargo_ssp, cargo_externo, ramal, email,
-  created_at}`). Público desde `RN-ORGANOGRAMA-045` (pop-up de integrantes na página pública do
-  Organograma) — decisão explícita do usuário ("tornar público, pois é um protótipo"), mesmo padrão
-  de leitura sem autenticação de `/api/organograma`. `POST`/`PUT`/`DELETE /api/organograma-membros/
-  <id>` continuam exigindo a permissão `organograma` (gestão restrita ao painel administrativo,
-  `RN-ORGANOGRAMA-037`/`038`).
+  display_order, created_at}`). Público desde `RN-ORGANOGRAMA-045` (pop-up de integrantes na página
+  pública do Organograma) — decisão explícita do usuário ("tornar público, pois é um protótipo"),
+  mesmo padrão de leitura sem autenticação de `/api/organograma`. `POST`/`PUT`/`DELETE
+  /api/organograma-membros/<id>` continuam exigindo a permissão `organograma` (gestão restrita ao
+  painel administrativo, `RN-ORGANOGRAMA-037`/`038`). `display_order` (novo, `RN-ORGANOGRAMA-042`)
+  define a ordem entre irmãos (mesmo `organograma_item_id` + mesmo `membro_pai_id`) — atribuído
+  automaticamente no `POST`/`PUT` (fim do grupo) e reordenável via `PUT
+  /api/organograma-membros/reorder` (requer `organograma`), que recebe `{organograma_item_id,
+  membro_pai_id, ids}` e devolve `409` se a lista de `ids` não bater exatamente com os irmãos atuais
+  (mesmo padrão de `PUT /api/organograma/reorder`).
 - `GET /api/resolucoes` → `200 {items}` — resoluções publicadas (`{id, numero, assunto, publicacao,
   descricao, pdfs?, numeroContinuo?, conjunta?}`), sem filtro de autenticação. `numeroContinuo` e
   `conjunta` (sigla da secretaria coautora) só aparecem nas resoluções de numeração contínua, a

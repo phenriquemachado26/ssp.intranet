@@ -1597,6 +1597,40 @@ Administrador do Site.
   reaproveitando `organogramaPreviewTheme`/`organogramaPreviewIconSvg` já usados na pré-visualização
   do painel. Removida a função `organogramaMembroContactText` (só tinha um usuário, substituída
   pelos itens com ícone). Arquivos: `painel.html`, `assets/js/painel.js`, `assets/css/styles.css`.
+  - **Avatar: ícone de pessoa em vez de iniciais** (16/12/2026, a pedido do usuário — "excluir a
+    informação de iniciais do nome, alterar para o icone que represente a pessoa"): revoga a parte
+    de `organogramaMembroInitials` acima — função removida (não tinha mais nenhum uso); avatar passa
+    a exibir um ícone SVG genérico de pessoa (`organogramaMembroIconSvg('person')`, mesmo traçado do
+    avatar do pop-up público, `RN-ORGANOGRAMA-045`), com fundo sólido `var(--blue-2)` e ícone
+    `var(--on-secondary)` (não mais o tom 12%-tint sobre o texto das iniciais) — mesma correção de
+    contraste já aplicada no pop-up público para o tema "Governo Tarcísio" ativo por padrão (ver
+    `docs/DESIGN-SYSTEM.md`).
+  - **Arrastar-e-soltar para reordenar integrantes** (16/12/2026, a pedido do usuário —
+    "possibilitar arrastar e alterar a pessoa cadastrada de posição, conforme o padrão ja feito no
+    site"): cada cartão de integrante ganha alça de arraste (`.drag-handle`, mesmo ícone/estilo já
+    usado no cadastro de cartões do organograma e de menu/avisos/acessos rápidos) e `draggable="true"`
+    (`data-organograma-membro-row`); arrastar e soltar entre irmãos do mesmo grupo (mesmo cartão +
+    mesmo `membro_pai_id`) persiste a nova ordem via `display_order` (`RN-ORGANOGRAMA-042`),
+    reaproveitando o padrão exato de `bindOrganogramaDrag`/`bindOrganogramaQuadroDrag` (mesma
+    sequência `confirmAction` → `PUT .../reorder` → `refreshData`) com seletores próprios
+    (`.organograma-membros-group`/`[data-organograma-membro-row]`) para não cruzar com o
+    drag-and-drop do cadastro de cartões, que convive na mesma tela/DOM. Nova função
+    `bindOrganogramaMembrosDrag`, chamada a cada `renderOrganogramaMembrosList`. Novo endpoint
+    `PUT /api/organograma-membros/reorder` (ver `docs/API.md`). A ordem arrastada no admin é a mesma
+    exibida no pop-up público (`RN-ORGANOGRAMA-045`), já que ambos ordenam por `display_order`. **Não**
+    altera a tela "Lista" (`RN-ORGANOGRAMA-043`), que continua alfabética simples, sem arraste.
+    - **Correção encontrada durante o teste** (mesma tarefa): o evento nativo `dragend` não tinha
+      `e.stopPropagation()`, então, ao soltar um integrante aninhado (ex.: filho de um filho),
+      o evento borbulhava e disparava também o `ondragend` de grupos ANCESTRAIS (de outro cartão/
+      superior, com seu próprio `dropStarted` nunca setado), cada um chamando
+      `renderOrganogramaMembrosList()` desnecessariamente e desfazendo visualmente o arraste que
+      acabara de ser confirmado. Corrigido adicionando `e.stopPropagation()` no `ondragend`
+      (mesmo padrão já usado em `ondragstart`/`ondragover`/`ondrop`). Reproduzido e confirmado via
+      teste automatizado (Playwright) antes e depois da correção — **esta falha já existia também no
+      arraste de cartões do organograma (`bindOrganogramaDrag`) e de quadros
+      (`bindOrganogramaQuadroDrag`)**, copiado junto com o padrão, mas só se manifesta quando a
+      própria árvore tem mais de um nível aninhado sendo arrastado; não corrigida nesses dois pontos
+      por estar fora do escopo desta tarefa — **registrar como pendência**.
 - **RN-ORGANOGRAMA-042** `confirmada` (15/12/2026, a pedido do usuário): primeiros membros reais
   cadastrados no diretório de pessoas (`E-ORGANOGRAMA-MEMBRO`), vinculados ao cartão "CGI —
   Coordenadoria de Gestão da Informação": Paulo Fernando Silva Ricca (Coordenador / Cel PM, topo da
@@ -1905,6 +1939,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: arrastar-e-soltar para reordenar integrantes na tela "Membros do Organograma" do
+  admin (`RN-ORGANOGRAMA-041`), a pedido do usuário ("possibilitar arrastar e alterar a pessoa
+  cadastrada de posição, conforme o padrão ja feito no site"): alça de arraste por cartão de
+  integrante, persistindo a nova ordem via `display_order` (`PUT /api/organograma-membros/reorder`,
+  novo), refletida também no pop-up público. Avatar passa de iniciais do nome para ícone de pessoa.
+  Corrigido também um `dragend` sem `stopPropagation()` que desfazia o arraste em árvores aninhadas
+  (mesma falha latente, não corrigida, em `bindOrganogramaDrag`/`bindOrganogramaQuadroDrag`).
 - 16/12/2026: ordem manual entre irmãos no diretório de pessoas, a pedido do usuário
   (`RN-ORGANOGRAMA-042`, "cadastrar os filhos de marcelo tamashiro, na seguinte ordem: azevedo,
   mascarenhas, paulo henrique, diego, rucci"): novo campo `display_order` em `organograma_membros`,

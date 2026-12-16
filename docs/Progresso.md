@@ -3683,3 +3683,69 @@ arquivos alterados.
   comportamento da tela "Lista".
 - **Security Specialist**: campo numérico interno de ordenação, sem exposição de dado sensível nem
   novo endpoint. Sem achados.
+
+## 16/12/2026 — Arrastar-e-soltar para reordenar integrantes (admin) + ícone de pessoa no avatar
+
+A pedido do usuário: (1) "em Membros do Organograma dentro do administrativo, excluir a informação
+de iniciais do nome, alterar para o icone que represente a pessoa"; (2) "possibilitar arrastar e
+alterar a pessoa cadastrada de posição, conforme o padrão ja feito no site".
+
+1. Avatar do cartão de integrante (tela "Membros do Organograma" do admin) passa de iniciais do
+   nome para o mesmo ícone SVG de pessoa já usado no pop-up público (`RN-ORGANOGRAMA-045`).
+   `organogramaMembroInitials` removida (sem mais uso).
+2. Arrastar-e-soltar entre irmãos (mesmo cartão + mesmo `membro_pai_id`), reaproveitando o padrão
+   exato já usado no cadastro de cartões do organograma (`bindOrganogramaDrag`) e de quadros
+   (`bindOrganogramaQuadroDrag`): alça `.drag-handle`, `confirmAction` antes de persistir, novo
+   endpoint `PUT /api/organograma-membros/reorder` (requer permissão `organograma`), usando o campo
+   `display_order` já criado na tarefa anterior. A ordem arrastada no admin é a mesma refletida no
+   pop-up público, já que ambos ordenam por `display_order`.
+
+**Bug encontrado e corrigido durante o teste automatizado**: o evento `dragend` não chamava
+`e.stopPropagation()`, então, ao soltar um integrante dentro de uma árvore com mais de um nível
+(ex.: filho de um filho), o evento borbulhava e também disparava o `ondragend` de grupos
+ANCESTRAIS (de outro cartão/superior na cascata), cada um com seu próprio `dropStarted` nunca
+setado nessa interação — cada um desses acionava `renderOrganogramaMembrosList()`
+desnecessariamente, desfazendo visualmente o arraste que acabara de ser confirmado. Reproduzido via
+Playwright (ordem revertia visualmente mesmo após o usuário confirmar "Salvar esta nova ordem?");
+corrigido adicionando `e.stopPropagation()` no `ondragend` (mesmo padrão já usado em
+`ondragstart`/`ondragover`/`ondrop`); confirmado que a ordem passa a persistir corretamente após a
+correção. **Pendência registrada**: a mesma falha (ausência de `stopPropagation()` no `dragend`)
+existe também em `bindOrganogramaDrag` (cartões do organograma) e `bindOrganogramaQuadroDrag`
+(quadros complementares) — não corrigida nesses dois pontos por estar fora do escopo desta tarefa;
+só se manifestaria em uma árvore de cartões com mais de um nível de aninhamento sendo arrastada.
+
+Testado via Playwright (fluxo completo, headless, `file://`, sem servidor): login no admin → abrir
+"Membros do Organograma" → selecionar cartão CGI → expandir Paulo Fernando Silva Ricca e Marcelo
+Tamashiro → arrastar Thiago Dante Rucci (nativo HTML5 `dragAndDrop`, não mouse simulado — draggable
+nativo não responde a mousedown/mousemove puro) para o topo dos filhos de Tamashiro → confirmar →
+ordem persistida (recarregada a página, ordem se manteve) → aberta `organograma.html` → pop-up do
+CGI reflete a mesma nova ordem. Zero erros de console em todo o fluxo. `node --check` validado nos
+três arquivos alterados.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-041` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | atualizado    | Novo endpoint `PUT /api/organograma-membros/reorder` + campo `display_order` documentado em `GET /api/organograma-membros` |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Reaproveita o padrão de `.drag-handle`/arrastar-e-soltar já documentado para o cadastro de cartões — não é um padrão visual novo |
+| `docs/Auth.md`           | sem alteração | Novo endpoint usa a mesma permissão `organograma` já documentada  |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): teste automatizado via Playwright cobrindo login, navegação, expansão da
+  árvore, drag-and-drop nativo, confirmação, persistência pós-reload e reflexo no pop-up público.
+  Encontrado e corrigido 1 bug real (dragend sem stopPropagation) durante o próprio teste. `node
+  --check` nos três arquivos.
+- **Validator**: autovalidação — novo endpoint segue exatamente o padrão de
+  `/api/organograma/reorder` (mesma validação, mesmo código de erro); UI reaproveita o componente
+  `.drag-handle` já existente; nenhuma regra `confirmada` contrariada.
+- **Security Specialist**: novo endpoint protegido pela mesma permissão `organograma` das demais
+  rotas de escrita de integrantes; payload validado (`organograma_item_id`/`membro_pai_id`
+  resolvidos e comparados contra o estado atual, `409` em lista desatualizada, mesmo padrão já
+  auditado em `/api/organograma/reorder`). Sem achados novos.

@@ -185,7 +185,16 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-membros-detail .empty-state{padding:60px 20px}
 .organograma-membros-detail .organograma-list{margin-top:0;padding:0;background:none;border:0}
 .organograma-membro-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:10px}
-.organograma-membro-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;color:var(--blue-2);background:color-mix(in srgb,var(--blue-2) 12%,#fff);border-radius:50%;font-size:13px;font-weight:700;letter-spacing:.02em}
+/* Arrastar-e-soltar entre irmãos (RN-ORGANOGRAMA-042, `display_order`) — mesmo padrão visual de
+   `.organograma-group`/`[data-organograma-row]` já usado no cadastro de cartões, com seletores
+   próprios (`.organograma-membros-group`/`[data-organograma-membro-row]`) para não cruzar com o
+   drag-and-drop dos cartões (ambas as árvores convivem no mesmo DOM). */
+.organograma-membros-group{display:flex;flex-direction:column;gap:10px}
+.organograma-membros-group .drag-handle{width:24px;height:24px;font-size:15px}
+.is-sorting [data-organograma-membro-row]:not(.dragging){background:color-mix(in srgb,var(--navy) 2%,#fff)}
+[data-organograma-membro-row].dragging>.organograma-membro-card{position:relative;z-index:2;opacity:.72;background:color-mix(in srgb,var(--gold) 14%,#fff);box-shadow:inset 0 3px 0 var(--detail-on-light),inset 0 -3px 0 var(--detail-on-light)}
+.organograma-membro-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;color:var(--on-secondary);background:var(--blue-2);border-radius:50%}
+.organograma-membro-avatar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .organograma-membro-info{display:flex;flex-direction:column;gap:3px;min-width:180px;flex:1 1 220px}
 .organograma-membro-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .organograma-membro-nome{font-size:13.5px}

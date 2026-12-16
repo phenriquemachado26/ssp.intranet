@@ -2198,6 +2198,19 @@
       return [200, { message: 'Ordem do organograma atualizada.' }];
     }
 
+    // Reordenação manual dos integrantes (`display_order`, RN-ORGANOGRAMA-042) — mesmo padrão de
+    // `/api/organograma/reorder`, só que os irmãos são escopados por cartão (`organograma_item_id`)
+    // *e* por superior em cascata (`membro_pai_id`), já que um mesmo cartão pode ter vários níveis.
+    if (method === 'PUT' && path === '/api/organograma-membros/reorder') {
+      requirePermission(db, 'organograma');
+      const itemId = Number(data.organograma_item_id);
+      if (!db.organograma_items.some((i) => i.id === itemId)) return [400, { error: 'Cartão do organograma não encontrado.' }];
+      const parentId = data.membro_pai_id === undefined || data.membro_pai_id === null || data.membro_pai_id === '' ? null : Number(data.membro_pai_id);
+      const siblings = db.organograma_membros.filter((m) => m.organograma_item_id === itemId && (m.membro_pai_id ?? null) === parentId);
+      reorder(siblings, data.ids || []);
+      return [200, { message: 'Ordem dos integrantes atualizada.' }];
+    }
+
     if (method === 'PUT' && path.startsWith('/api/organograma/')) {
       requirePermission(db, 'organograma');
       const id = parseId(path);
