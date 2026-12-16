@@ -302,7 +302,6 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-members-list{display:flex;flex-direction:column;gap:10px}
 .org-members-empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:13px}
 .org-member-card{display:flex;gap:12px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(11,45,72,.05)}
-.org-member-card.is-nested{border-left:3px solid var(--line);background:var(--paper)}
 /* Fundo sólido + `--on-secondary` (contraste já calculado pelo tema, `theme.js`), não um tom claro
    de `--blue-2` com o próprio `--blue-2` como cor do texto: em perfis com `color_secondary` claro
    (ex. "Governo Tarcísio"), essa combinação deixaria as iniciais ilegíveis (texto quase branco sobre

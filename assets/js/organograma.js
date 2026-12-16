@@ -61,16 +61,16 @@ function organogramaNodeHtml(item,isOpen){
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
   // RN-ORGANOGRAMA-045: cartão com ao menos 1 integrante cadastrado (`organograma_membros`) ganha
-  // selo de contagem, fica clicável/focável (abre o painel de integrantes) e o balão de tooltip
-  // ganha uma segunda linha convidando ao clique — cartão sem integrante nenhum não muda em nada.
+  // selo de contagem e fica clicável/focável (abre o painel de integrantes) — cartão sem integrante
+  // nenhum não muda em nada. O tooltip do cartão (abaixo) não ganha texto extra sobre isso (a pedido
+  // do usuário: "não exibir o texto Clique para visualizar os integrantes do setor").
   const membrosCount=(orgMembrosByItem.get(item.id)||[]).length;
   const hasMembers=membrosCount>0;
   const membersBadge=hasMembers?`<span class="org-members-badge">${organogramaIconSvg('users')}<span>${membrosCount}</span></span>`:'';
   const membersAttrs=hasMembers?` data-organograma-membros-item="${item.id}" tabindex="0" role="button" aria-label="Ver integrantes de ${escapeOrg(label)}"`:'';
-  const tooltipHint=hasMembers?'<br>Clique para visualizar os integrantes do setor':'';
   // RN-ORGANOGRAMA-040: tooltip nativo do navegador (`title`) trocado por um balão próprio, no mesmo
   // padrão visual já usado pelo tooltip do ícone de informação (`.organograma-info-tooltip`).
-  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}${membersBadge}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}${tooltipHint}</span></div>`;
+  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}${membersBadge}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 // RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
@@ -304,12 +304,10 @@ function orgMemberCardHtml(m){
   const cargoExterno=m.cargo_externo
     ?`<span class="org-member-cargo-externo">${organogramaIconSvg('shield')}<span>${escapeOrg(m.cargo_externo)}</span></span>`
     :`<span class="org-member-cargo-externo is-empty">${organogramaIconSvg('shield')}<span>Não informado</span></span>`;
-  // Indentação por nível de hierarquia (`_depth`, ver `orgMembersSortHierarchical`): pai aparece
-  // antes dos próprios filhos, cada nível um pouco mais recuado — mesma ideia da árvore em cascata
-  // do painel administrativo, só que sem botão de expandir/recolher (lista sempre expandida aqui).
-  const depth=m._depth||0;
-  const indentStyle=depth?` style="margin-left:${depth*22}px"`:'';
-  return `<div class="org-member-card${depth?' is-nested':''}"${indentStyle}>
+  // Ordem já respeita a hierarquia (`_depth`, ver `orgMembersSortHierarchical`: pai antes dos
+  // próprios filhos) — só a ordem, sem diferenciar o cartão visualmente por nível (a pedido do
+  // usuário: "os cartões podem ser padronizados, tamanho cor"), por isso `_depth` não entra no HTML.
+  return `<div class="org-member-card">
     <span class="org-member-avatar">${organogramaIconSvg('person')}</span>
     <div class="org-member-info">
       ${cargoExterno}

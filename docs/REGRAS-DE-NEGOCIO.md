@@ -1463,9 +1463,11 @@ Administrador do Site.
   - **Cartão com integrante(s) cadastrado(s)** (`organogramaNodeHtml`): ganha selo de contagem
     (ícone de pessoas + número, `.org-members-badge`), fica clicável e focável por teclado
     (`tabindex`, `role="button"`, ativa também com Enter/Espaço), cursor `pointer`, destaque sutil de
-    `hover`, e o balão de tooltip já existente (`RN-ORGANOGRAMA-040`) ganha uma segunda linha "Clique
-    para visualizar os integrantes do setor". Cartão sem nenhum integrante não muda em nada (sem
-    selo, sem cursor, sem pop-up, todas as demais funcionalidades preservadas).
+    `hover`. O tooltip do cartão (`.org-node-tooltip`, `RN-ORGANOGRAMA-040`) **não** ganha texto extra
+    sobre o pop-up (ajuste de 16/12/2026, a pedido do usuário — a versão original acrescentava "Clique
+    para visualizar os integrantes do setor" numa segunda linha; removido, tooltip volta a mostrar só
+    sigla/descrição, igual a qualquer outro cartão). Cartão sem nenhum integrante não muda em nada
+    (sem selo, sem cursor, sem pop-up, todas as demais funcionalidades preservadas).
   - **Conflito de área de clique resolvido**: cartão com filhos no organograma já usa o cartão
     inteiro como botão de expandir/recolher (`.org-toggle{inset:0}`), o que tomaria toda a área de
     clique de um cartão que também tenha integrantes. Resolvido só para essa combinação: a área
@@ -1496,10 +1498,12 @@ Administrador do Site.
     hierarquia), que havia seguido o precedente da tela "Lista" do painel (`RN-ORGANOGRAMA-043`) — a
     tela "Lista" continua alfabética simples, sem alteração. `orgMembersSortHierarchical` (nova
     função) percorre a árvore de cada cartão em profundidade (pai antes dos próprios filhos,
-    recursivamente), com empate alfabético (`localeCompare` pt-BR) entre irmãos do mesmo nível; cada
-    integrante exibe uma indentação visual proporcional ao próprio nível (`margin-left`, mais um
-    acento de borda à esquerda a partir do 1º nível, `.org-member-card.is-nested`), sem botão de
-    expandir/recolher (lista sempre expandida, diferente da árvore interativa do painel). Um membro
+    recursivamente), com empate alfabético (`localeCompare` pt-BR) entre irmãos do mesmo nível — **só
+    a ordem** muda com o nível; o cartão de cada integrante é sempre do mesmo tamanho e cor,
+    independentemente da profundidade (ajuste de 16/12/2026, a pedido do usuário: "os cartões podem
+    ser padronizados, tamanho cor" — revoga a indentação visual/acento de borda por nível
+    inicialmente implementados junto com esta mesma regra), sem botão de expandir/recolher (lista
+    sempre expandida, diferente da árvore interativa do painel). Um membro
     cujo `membro_pai_id` apontar para um id fora do próprio cartão — não deveria acontecer, dado o
     escopo do vínculo em `RN-ORGANOGRAMA-038` — vira raiz em vez de desaparecer da lista, por
     segurança. A busca continua filtrando a lista plana, sem reconstruir a hierarquia dos resultados.
@@ -1874,6 +1878,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: mais dois ajustes no pop-up de integrantes do Organograma, a pedido do usuário
+  (`RN-ORGANOGRAMA-045`): (1) cartões de integrante padronizados — a indentação visual/acento de
+  borda por nível de hierarquia, introduzidos pouco antes no mesmo dia, foram revogados ("os cartões
+  podem ser padronizados, tamanho cor"); a ordem continua respeitando a hierarquia em cascata, só não
+  há mais diferença visual entre pai e filho. (2) Removido o texto "Clique para visualizar os
+  integrantes do setor" do tooltip dos cartões do organograma — tooltip volta a mostrar só
+  sigla/descrição, igual a qualquer outro cartão.
 - 16/12/2026: cinco ajustes no pop-up de integrantes do Organograma, a pedido do usuário
   (`RN-ORGANOGRAMA-045`): (1) removido o selo de contagem do cabeçalho do pop-up; (2) avatar passou
   de iniciais do nome para um ícone genérico de pessoa; (3) removido o botão de copiar do ramal

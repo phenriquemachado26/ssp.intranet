@@ -3552,3 +3552,44 @@ removidos ao final.
 - **Security Specialist**: nenhuma mudança de superfície de exposição de dados em relação à entrega
   anterior — mesmos campos, mesma permissão de leitura pública já aceita pelo usuário. Sem achados
   novos.
+
+## 16/12/2026 — Pop-up de integrantes: cartões padronizados e tooltip sem texto extra
+
+Dois ajustes finais no mesmo pop-up, a pedido do usuário:
+
+1. "Os cartões que exibem as informações dos membros não precisam ser de tamanhos e cores
+   diferentes, apenas a ordenação das pessoas devem ser ordenada, os cartões podem ser padronizados,
+   tamanho cor" — removida a indentação visual (`margin-left`) e o acento de borda
+   (`.org-member-card.is-nested`) introduzidos horas antes junto com a ordenação hierárquica. A
+   ordem continua respeitando a hierarquia em cascata (pai antes dos filhos); só a diferenciação
+   visual por nível foi revogada.
+2. "Quando passa o mouse nos cartões dos setores, não exibir o texto Clique para visualizar os
+   integrantes do setor" — removida a segunda linha do tooltip dos cartões do organograma; volta a
+   mostrar só sigla/descrição, igual a qualquer outro cartão sem integrante.
+
+Verificado via Playwright: ordem hierárquica preservada (mesmos 5 integrantes do CGI, mesma
+sequência), todos os cartões com a mesma largura/cor (sem `.is-nested`, sem `margin-left`), tooltip
+do cartão do CGI exibindo só "CGI — Coordenadoria de Gestão da Informação", pop-up continua abrindo
+normalmente ao clicar. Zero erros de console.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-045` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato                                  |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Reversão pontual de um detalhe visual já documentado, não um padrão novo |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright confirmando ordem hierárquica, largura/cor uniforme dos cartões e
+  tooltip sem o texto extra. Zero erros de console.
+- **Validator**: autovalidação — remoção pontual de dois detalhes visuais introduzidos horas antes no
+  mesmo dia, sem afetar lógica de ordenação, permissão do endpoint ou modelo de dados.
+- **Security Specialist**: mudança puramente de apresentação. Sem achados.
