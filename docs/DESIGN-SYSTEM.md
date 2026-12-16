@@ -23,6 +23,21 @@ Visual institucional, sóbrio e contemporâneo. Azul representa segurança e con
 | `--success` | `#19734A` | Sucesso e status ativo |
 | `--danger` | `#B42318` | Erros e ações destrutivas |
 
+**`--navy`/`--blue`/`--blue-2`/`--gold` são sobrescritas em runtime** por `theme.js` conforme o
+"Perfil Visual" ativo (`header_profiles`, `color_primary`/`color_secondary`/`color_detail`) — os
+valores acima são só os da "Paleta Padrão" (perfil id 1), **não** o perfil ativo por padrão neste
+protótipo (seed: "Governo Tarcísio" — `color_primary`/`color_secondary` pretos/brancos,
+`color_detail` vermelho; descoberto durante `RN-ORGANOGRAMA-045`, ao achar um botão com texto branco
+sobre `--blue-2` branco, invisível). Qualquer elemento novo que use uma dessas quatro variáveis como
+`background` deve usar a variável de contraste correspondente, já calculada por `theme.js`, em vez de
+uma cor de texto fixa: `--on-primary` (para fundo `--navy`/`--blue`), `--on-secondary` (para fundo
+`--blue-2`), `--on-detail` (para fundo `--gold`) — mesmo padrão já usado por `.button-primary`. Para
+texto/ícone sobre fundo claro (branco/`--paper`), a variável correspondente é `--secondary-on-light`/
+`--primary-on-light`/`--detail-on-light` (contraste garantido mesmo quando a cor do tema por si só
+não teria contraste suficiente). Um cabeçalho ou painel que precisa de texto branco **garantido**,
+independente do perfil ativo (ex. `.auth-brand-panel`, `.site-header`, `.org-members-header`), usa
+cor fixa (hex literal), não a variável de tema.
+
 ## Tipografia
 
 - Títulos: Source Serif 4, alternativa Georgia.
@@ -464,6 +479,36 @@ correspondente, não ao final da lista.
   reaproveitar em qualquer tela futura de listagem tabular.
 - Candidato a reaproveitar em qualquer sub-cadastro futuro vinculado a um item-pai que também
   precise de uma visão cross-item, com busca, filtros e exportação.
+
+## Pop-up de integrantes do Organograma (página pública)
+
+`RN-ORGANOGRAMA-045` (16/12/2026). `#org-members-panel` — painel único e reutilizado (reconstruído
+a cada abertura/troca de cartão, mesmo padrão dos demais containers do organograma preenchidos via
+`innerHTML`, ex. `#organograma-tree-wrap`): fixo no desktop, lado direito (`~480px`, `~85vh`, só o
+corpo rola), bottom sheet a partir de `max-width:720px`, sem *backdrop* (não bloqueia clique no
+restante do organograma — permite trocar de cartão com o painel aberto).
+
+- Cabeçalho (`.org-members-header`) com gradiente institucional **fixo** (não `var(--navy)`/
+  `var(--blue-2)` — ver nota de contraste na seção de paleta, acima): ícone do cartão, "UNIDADE
+  ORGANIZACIONAL", sigla, descrição, selo de contagem (`.org-members-count-chip`), botão fechar.
+- Corpo: um cartão por integrante (`.org-member-card`) — avatar com iniciais (fundo sólido
+  `var(--blue-2)` + texto `var(--on-secondary)`, não um tom claro de `--blue-2` com o próprio
+  `--blue-2` como cor do texto, que ficaria ilegível sob o perfil "Governo Tarcísio"), cargo externo
+  acima do nome (ícone escudo, "Não informado" quando ausente), nome em destaque, cargo na SSP
+  abaixo, divisor, ramal/e-mail com ícone + botão de copiar (troca o próprio ícone para um check por
+  1,5s como confirmação, em vez de um toast separado). Campo de busca (`#org-members-search`, reaproveita
+  `.organograma-list-search`) só aparece com mais de 5 integrantes; o resultado filtrado é um
+  container próprio (`#org-members-results`), **nunca** o campo de busca em si — recriar o `<input>`
+  a cada tecla digitada destrói seu próprio listener de `oninput` e para de filtrar depois da
+  primeira tecla.
+- Cartão do organograma com integrante(s) ganha `.org-members-badge` (selo de contagem) e fica
+  clicável/focável (`tabindex`, `role="button"`, Enter/Espaço). Quando o cartão também tem filhos no
+  organograma (já usa o cartão inteiro como botão de expandir/recolher, `.org-toggle{inset:0}`), a
+  área clicável do toggle encolhe para o círculo +/- já visível (`.org-node.has-members .org-toggle`),
+  liberando o resto do cartão para abrir o pop-up — único ajuste condicional desse tipo no projeto.
+- Candidato a reaproveitar como padrão de painel flutuante não-bloqueante sempre que uma tela
+  precisar mostrar detalhe de um item sem perder o contexto por trás (diferente de `<dialog>`, que
+  sempre bloqueia com `::backdrop`).
 
 ## Acessibilidade
 

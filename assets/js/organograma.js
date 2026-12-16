@@ -7,12 +7,28 @@ const ORGANOGRAMA_ICONS={
   link:'M16 9a7 7 0 1 0 -14 0a7 7 0 1 0 14 0M2 9h14M9 2c-4 0 -4 14 0 14M9 2c4 0 4 14 0 14M13 13l9 4l-4 1l2 4l-2 1l-2-4l-3 2z',
   plus:'M5 12h14M12 5v14',
   minus:'M5 12h14',
+  // RN-ORGANOGRAMA-045 (pop-up de integrantes): ícones novos para o painel de integrantes do
+  // cartão — mesmo padrão de traçado único em `d`, estilo stroke, já usado pelos ícones acima.
+  users:'M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  shield:'M12 2l7 3v6c0 5-3 9-7 11-4-2-7-6-7-11V5z',
+  mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 2v.01L12 13 4 6.01V6h16zM4 18V8.24l7.4 6.3a1 1 0 0 0 1.2 0L20 8.24V18H4z',
+  phone:'M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1L6.6 10.8z',
+  close:'M6 6l12 12M18 6L6 18',
+  copy:'M9 9h10v10H9zM5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1',
+  check:'M4 12l5 5L20 7',
 };
 const organogramaIconSvg=key=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ORGANOGRAMA_ICONS[key]}"/></svg>`;
 
 let organogramaItems=[];
 const organogramaPublicOpen=new Set();
 let organogramaSearchActive=false;
+// RN-ORGANOGRAMA-045: integrantes cadastrados por cartão (`organograma_membros`), agrupados por
+// `organograma_item_id` e ordenados alfabeticamente por nome — alimenta o selo de contagem nos
+// cartões e o corpo do painel de integrantes.
+let orgMembrosByItem=new Map();
+let orgMembersActiveItemId=null;
+let orgMembersActiveCard=null;
+let orgMembersSearchTerm='';
 
 function organogramaChildren(parentId){const pid=parentId==null?null:parentId;return organogramaItems.filter(i=>(i.parent_id??null)===pid).sort((a,b)=>a.display_order-b.display_order)}
 
@@ -43,9 +59,17 @@ function organogramaNodeHtml(item,isOpen){
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
+  // RN-ORGANOGRAMA-045: cartão com ao menos 1 integrante cadastrado (`organograma_membros`) ganha
+  // selo de contagem, fica clicável/focável (abre o painel de integrantes) e o balão de tooltip
+  // ganha uma segunda linha convidando ao clique — cartão sem integrante nenhum não muda em nada.
+  const membrosCount=(orgMembrosByItem.get(item.id)||[]).length;
+  const hasMembers=membrosCount>0;
+  const membersBadge=hasMembers?`<span class="org-members-badge">${organogramaIconSvg('users')}<span>${membrosCount}</span></span>`:'';
+  const membersAttrs=hasMembers?` data-organograma-membros-item="${item.id}" tabindex="0" role="button" aria-label="Ver integrantes de ${escapeOrg(label)}"`:'';
+  const tooltipHint=hasMembers?'<br>Clique para visualizar os integrantes do setor':'';
   // RN-ORGANOGRAMA-040: tooltip nativo do navegador (`title`) trocado por um balão próprio, no mesmo
   // padrão visual já usado pelo tooltip do ícone de informação (`.organograma-info-tooltip`).
-  return `<div class="org-node" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
+  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}${membersBadge}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}${tooltipHint}</span></div>`;
 }
 
 // RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
@@ -225,6 +249,180 @@ function bindOrganogramaToggles(wrap){
   });
 }
 
+// RN-ORGANOGRAMA-045: pop-up de integrantes do cartão, só na página pública do Organograma.
+// Agrupamento por cartão e ordenação alfabética (sem diagrama de cascata — mesma decisão já tomada
+// para a tela "Lista" do painel, `RN-ORGANOGRAMA-043`: lista simples é suficiente aqui).
+function buildOrgMembrosByItem(list){
+  const map=new Map();
+  (list||[]).forEach(m=>{
+    if(!map.has(m.organograma_item_id)) map.set(m.organograma_item_id,[]);
+    map.get(m.organograma_item_id).push(m);
+  });
+  map.forEach(arr=>arr.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')));
+  return map;
+}
+// Iniciais do avatar: mesmo critério já usado no painel administrativo (`organogramaMembroInitials`
+// em `painel.js`), duplicado aqui seguindo o padrão de duplicação já estabelecido neste projeto
+// entre a página pública e o painel.
+function orgMemberInitials(nome){
+  const parts=(nome||'').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return '?';
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+function orgMemberMatchesSearch(m,term){
+  const norm=normalizeOrgSearch(term);
+  return [m.nome,m.cargo_ssp,m.cargo_externo,m.ramal,m.email].some(v=>v&&normalizeOrgSearch(v).includes(norm));
+}
+function orgMemberContactItemHtml(kind,m){
+  const icon=kind==='ramal'?'phone':'mail';
+  const label=kind==='ramal'?'Ramal':'E-mail institucional';
+  const value=kind==='ramal'?m.ramal:m.email;
+  if(!value){
+    return `<div class="org-member-contact-item is-empty"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small><strong>Não informado</strong></div></div>`;
+  }
+  const valueHtml=kind==='ramal'?`<strong>${escapeOrg(value)}</strong>`:`<a href="mailto:${escapeOrg(value)}">${escapeOrg(value)}</a>`;
+  const copyLabel=kind==='ramal'?'Copiar ramal':'Copiar e-mail';
+  return `<div class="org-member-contact-item"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small>${valueHtml}</div><button type="button" class="org-member-copy" data-org-member-copy="${kind}:${m.id}" title="${copyLabel}" aria-label="${copyLabel}">${organogramaIconSvg('copy')}</button></div>`;
+}
+function orgMemberCardHtml(m){
+  const cargoExterno=m.cargo_externo
+    ?`<span class="org-member-cargo-externo">${organogramaIconSvg('shield')}<span>${escapeOrg(m.cargo_externo)}</span></span>`
+    :`<span class="org-member-cargo-externo is-empty">${organogramaIconSvg('shield')}<span>Não informado</span></span>`;
+  return `<div class="org-member-card">
+    <span class="org-member-avatar">${escapeOrg(orgMemberInitials(m.nome))}</span>
+    <div class="org-member-info">
+      ${cargoExterno}
+      <strong class="org-member-nome">${escapeOrg(m.nome)}</strong>
+      <span class="org-member-cargo-ssp">${escapeOrg(m.cargo_ssp||'Não informado')}</span>
+      <div class="org-member-contact">${orgMemberContactItemHtml('ramal',m)}${orgMemberContactItemHtml('email',m)}</div>
+    </div>
+  </div>`;
+}
+function orgMembersHeaderHtml(item,total){
+  const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
+  const descricaoHtml=(item.sigla&&item.descricao)?`<span class="org-members-descricao">${escapeOrg(item.descricao)}</span>`:'';
+  const icon=item.parent_id==null?'building':'office';
+  return `<div class="org-members-header">
+    <span class="org-members-header-icon">${organogramaIconSvg(icon)}</span>
+    <div class="org-members-header-text">
+      <small>UNIDADE ORGANIZACIONAL</small>
+      <strong>${sigla}</strong>
+      ${descricaoHtml}
+      <span class="org-members-count-chip">${organogramaIconSvg('users')}<span>${total} ${total===1?'integrante cadastrado':'integrantes cadastrados'}</span></span>
+    </div>
+    <button type="button" id="org-members-close" class="org-members-close" aria-label="Fechar painel de integrantes">${organogramaIconSvg('close')}</button>
+  </div>`;
+}
+// Resultados (título + lista) ficam num container próprio (`#org-members-results`), separado do
+// campo de busca: a busca reage a cada tecla digitada (sem debounce), e se o `innerHTML` do campo
+// fosse reconstruído a cada tecla, o `<input>` seria recriado e perderia o próprio listener de
+// `oninput` logo após o primeiro caractere, parando de filtrar. Só `#org-members-results` é
+// recalculado a cada tecla; o campo de busca em si nunca é tocado depois de aberto.
+function orgMembersResultsHtml(list,term){
+  const filtered=term?list.filter(m=>orgMemberMatchesSearch(m,term)):list;
+  const hasSearch=list.length>5;
+  const resultLine=(hasSearch&&term)?`<p class="org-members-result-count">${filtered.length} ${filtered.length===1?'resultado encontrado':'resultados encontrados'}</p>`:'';
+  const cardsHtml=filtered.length?filtered.map(orgMemberCardHtml).join(''):'<p class="org-members-empty">Nenhum integrante encontrado.</p>';
+  return `<p class="org-members-team-title">Equipe do setor <span>(${list.length})</span></p>${resultLine}<div class="org-members-list">${cardsHtml}</div>`;
+}
+function orgMembersBodyHtml(list,term){
+  const hasSearch=list.length>5;
+  const searchHtml=hasSearch?`<div class="organograma-list-search org-members-search-row"><input id="org-members-search" type="text" placeholder="Pesquisar integrante…" autocomplete="off" value="${escapeOrg(term)}"></div>`:'';
+  return `${searchHtml}<div id="org-members-results">${orgMembersResultsHtml(list,term)}</div>`;
+}
+function bindOrgMembersCopyButtons(panel){
+  panel.querySelectorAll('[data-org-member-copy]').forEach(btn=>{
+    btn.onclick=()=>{
+      const [kind,id]=btn.dataset.orgMemberCopy.split(':');
+      const list=orgMembrosByItem.get(orgMembersActiveItemId)||[];
+      const m=list.find(x=>String(x.id)===id);
+      const value=m&&(kind==='ramal'?m.ramal:m.email);
+      if(!value||!navigator.clipboard) return;
+      navigator.clipboard.writeText(value).then(()=>{
+        btn.innerHTML=organogramaIconSvg('check');
+        btn.classList.add('is-copied');
+        setTimeout(()=>{btn.innerHTML=organogramaIconSvg('copy');btn.classList.remove('is-copied')},1500);
+      }).catch(()=>{});
+    };
+  });
+}
+function bindOrgMembersPanelEvents(){
+  const panel=document.querySelector('#org-members-panel');
+  panel.querySelector('#org-members-close').onclick=()=>closeOrgMembersPanel(true);
+  panel.querySelector('#org-members-close-footer').onclick=()=>closeOrgMembersPanel(true);
+  const searchInput=panel.querySelector('#org-members-search');
+  if(searchInput){
+    searchInput.oninput=e=>{
+      orgMembersSearchTerm=e.target.value;
+      const list=orgMembrosByItem.get(orgMembersActiveItemId)||[];
+      panel.querySelector('#org-members-results').innerHTML=orgMembersResultsHtml(list,orgMembersSearchTerm);
+      bindOrgMembersCopyButtons(panel);
+    };
+  }
+  bindOrgMembersCopyButtons(panel);
+}
+function renderOrgMembersPanel(){
+  const panel=document.querySelector('#org-members-panel');
+  if(!panel||orgMembersActiveItemId==null) return;
+  const item=organogramaItems.find(i=>i.id===orgMembersActiveItemId);
+  const list=orgMembrosByItem.get(orgMembersActiveItemId)||[];
+  if(!item||!list.length){closeOrgMembersPanel();return}
+  panel.innerHTML=`${orgMembersHeaderHtml(item,list.length)}<div class="org-members-body" id="org-members-body">${orgMembersBodyHtml(list,orgMembersSearchTerm)}</div><div class="org-members-footer"><span>Diretório institucional</span><button type="button" id="org-members-close-footer" class="org-members-footer-close">Fechar</button></div>`;
+  bindOrgMembersPanelEvents();
+}
+function openOrgMembersPanel(itemId,card){
+  const list=orgMembrosByItem.get(itemId);
+  if(!list||!list.length) return;
+  if(orgMembersActiveCard&&orgMembersActiveCard!==card) orgMembersActiveCard.classList.remove('is-members-active');
+  orgMembersActiveItemId=itemId;
+  orgMembersActiveCard=card;
+  orgMembersSearchTerm='';
+  card.classList.add('is-members-active');
+  const panel=document.querySelector('#org-members-panel');
+  panel.hidden=false;
+  panel.setAttribute('aria-hidden','false');
+  renderOrgMembersPanel();
+  requestAnimationFrame(()=>panel.classList.add('is-open'));
+}
+function closeOrgMembersPanel(returnFocus){
+  const panel=document.querySelector('#org-members-panel');
+  if(!panel||panel.hidden) return;
+  panel.classList.remove('is-open');
+  const activeCard=orgMembersActiveCard;
+  orgMembersActiveItemId=null;
+  orgMembersActiveCard=null;
+  if(activeCard){
+    activeCard.classList.remove('is-members-active');
+    if(returnFocus) activeCard.focus();
+  }
+  setTimeout(()=>{if(!panel.classList.contains('is-open')){panel.hidden=true;panel.setAttribute('aria-hidden','true')}},200);
+}
+function bindOrgMembersCardClicks(wrap){
+  wrap.querySelectorAll('.org-node.has-members').forEach(card=>{
+    const itemId=+card.dataset.organogramaMembrosItem;
+    const activate=e=>{
+      if(e.target.closest('.org-toggle,.org-go')) return;
+      e.stopPropagation();
+      openOrgMembersPanel(itemId,card);
+    };
+    card.addEventListener('click',activate);
+    card.addEventListener('keydown',e=>{
+      if((e.key==='Enter'||e.key===' ')&&!e.target.closest('.org-toggle,.org-go')){
+        e.preventDefault();
+        openOrgMembersPanel(itemId,card);
+      }
+    });
+  });
+  // Se o painel já está aberto, o re-render acabou de trocar o elemento do DOM: reaplica o destaque
+  // no cartão novo (mesmo cartão lógico) em vez de perder a referência ou fechar o painel à toa.
+  if(orgMembersActiveItemId!=null){
+    const current=wrap.querySelector(`.org-node[data-organograma-membros-item="${orgMembersActiveItemId}"]`);
+    if(current){orgMembersActiveCard=current;current.classList.add('is-members-active')}
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&orgMembersActiveItemId!=null) closeOrgMembersPanel(true)});
+
 let organogramaResizeObserver=null;
 let organogramaInitialCenterDone=false;
 function renderOrganogramaTree(){
@@ -237,6 +435,7 @@ function renderOrganogramaTree(){
   }
   wrap.innerHTML=`<div class="org-tree-canvas">${roots.map(item=>`<div class="org-branch">${organogramaBranchHtml(item,organogramaSearchActive)}</div>`).join('')}</div>`;
   bindOrganogramaToggles(wrap);
+  bindOrgMembersCardClicks(wrap);
   updateOrganogramaCollapseAllButton();
   if(organogramaSearchActive) applyOrganogramaSearch(document.querySelector('#organograma-search').value,true);
   if(!organogramaResizeObserver){
@@ -377,9 +576,11 @@ Promise.all([
   fetch('/api/organograma',{cache:'no-store'}).then(r=>r.json()),
   fetch('/api/organograma-quadro-categorias',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
   fetch('/api/organograma-quadros',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
-]).then(([config,data,categorias,quadros])=>{
+  fetch('/api/organograma-membros',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]})),
+]).then(([config,data,categorias,quadros,membros])=>{
   if(config.settings.organograma_page_blocked){location.replace('index.html');return}
   organogramaItems=data.items;
+  orgMembrosByItem=buildOrgMembrosByItem(membros.items||[]);
   renderOrganogramaTree();
   organogramaQuadrosItems=buildOrganogramaQuadrosItems(quadros.items||[],categorias.items||[]);
   renderOrganogramaQuadros();

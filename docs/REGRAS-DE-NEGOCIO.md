@@ -1445,6 +1445,75 @@ Administrador do Site.
     funciona normalmente. Verificado via Playwright: gap de 60px na página pública e no fallback
     mobile, 43px (60px×0.72, mesmo `zoom` do canvas) na pré-visualização do painel; distância entre
     cartões do mesmo lado continua 104px (inalterada); zero erros de console.
+- **RN-ORGANOGRAMA-045** `E-ORGANOGRAMA-MEMBRO` `confirmada` (16/12/2026, a pedido do usuário — spec
+  detalhada de um pop-up de integrantes ao clicar num cartão do Organograma): resolve a pendência
+  deixada em aberto por `RN-ORGANOGRAMA-037` ("exibição pública: pendente, formato a definir").
+  - **Escopo confirmado com o usuário** (`AskUserQuestion`, pois a mudança de permissão abaixo
+    contraria texto já `confirmada` de RN-037): só a **página pública** do Organograma
+    (`organograma.html`) — não mexe na pré-visualização do painel nem nas telas administrativas de
+    membros (`RN-ORGANOGRAMA-037`/`038`/`041`/`043`), que continuam exatamente como estavam.
+  - **`GET /api/organograma-membros` passa a ser público** (sem `requirePermission`) — decisão
+    explícita do usuário ("tornar público, pois é um protótipo"), com todos os campos (nome, cargo na
+    SSP, cargo externo, ramal, e-mail corporativo). `POST`/`PUT`/`DELETE` continuam exigindo a
+    permissão `organograma` — gestão (criar/editar/excluir membro) continua restrita ao painel
+    administrativo, só a leitura pública mudou. **Risco aceito explicitamente pelo usuário**: nome,
+    e-mail e ramal de pessoas reais já cadastradas (`RN-ORGANOGRAMA-042`) ficam visíveis a qualquer
+    visitante do site sem login — adequado a um protótipo de demonstração, a reconsiderar caso o
+    projeto evolua para um ambiente de produção real.
+  - **Cartão com integrante(s) cadastrado(s)** (`organogramaNodeHtml`): ganha selo de contagem
+    (ícone de pessoas + número, `.org-members-badge`), fica clicável e focável por teclado
+    (`tabindex`, `role="button"`, ativa também com Enter/Espaço), cursor `pointer`, destaque sutil de
+    `hover`, e o balão de tooltip já existente (`RN-ORGANOGRAMA-040`) ganha uma segunda linha "Clique
+    para visualizar os integrantes do setor". Cartão sem nenhum integrante não muda em nada (sem
+    selo, sem cursor, sem pop-up, todas as demais funcionalidades preservadas).
+  - **Conflito de área de clique resolvido**: cartão com filhos no organograma já usa o cartão
+    inteiro como botão de expandir/recolher (`.org-toggle{inset:0}`), o que tomaria toda a área de
+    clique de um cartão que também tenha integrantes. Resolvido só para essa combinação: a área
+    clicável do toggle encolhe para o círculo +/- já visível (mesma posição/tamanho do indicador
+    visual), liberando o resto do cartão para abrir o pop-up — o toggle continua funcionando
+    normalmente, só não cobre mais o cartão inteiro. Cartão com filhos e sem integrantes não muda.
+  - **Painel de integrantes** (`#org-members-panel`, painel flutuante fixo no desktop — lado direito,
+    ~480px, ~85vh, só o corpo rola —, bottom sheet no mobile a partir de 720px de largura, sem
+    bloquear a interação com o restante do organograma — sem *backdrop*, permitindo selecionar outro
+    cartão com o painel já aberto): cabeçalho com gradiente institucional fixo (não o tema de cor do
+    admin — ver nota de contraste abaixo), sigla/descrição/contagem do setor e botão fechar; corpo com
+    um cartão por integrante (iniciais em avatar, cargo externo acima do nome com ícone, nome em
+    destaque, cargo na SSP abaixo, ramal/e-mail com ícone + botão de copiar para a área de
+    transferência com confirmação visual temporária, campos ausentes mostram "Não informado" sem
+    ação de cópia); campo de busca (nome, cargo SSP, cargo externo, ramal, e-mail, sem
+    acento/maiúscula) só aparece quando o setor tem mais de 5 integrantes, com contagem de resultados
+    e mensagem "Nenhum integrante encontrado" quando a busca não casa com nada; rodapé fixo
+    ("Diretório institucional" + botão "Fechar"). Lista **sem** a árvore de hierarquia interna
+    (`membro_pai_id`, `RN-ORGANOGRAMA-038`) — mesma decisão já tomada para a tela "Lista" do painel
+    (`RN-ORGANOGRAMA-043`): lista simples ordenada alfabeticamente (`localeCompare` pt-BR) é
+    suficiente aqui, sem inventar hierarquia a partir de cargo/posto.
+  - **Fecha** no botão X do cabeçalho, no botão "Fechar" do rodapé ou na tecla ESC, devolvendo o foco
+    ao cartão que abriu o pop-up. **Clicar em outro cartão com integrantes atualiza o painel já
+    aberto**, sem fechar e reabrir, trocando o destaque (`.is-members-active`) do cartão anterior para
+    o novo. Zoom, posição de rolagem e cartões expandidos/recolhidos do organograma são preservados
+    (o pop-up não re-renderiza a árvore).
+  - **Nota de contraste de tema**: o cabeçalho do pop-up (`.org-members-header`) usa gradiente
+    institucional **fixo** (`#0b2d48`→`#19577f`), não as variáveis de tema dinâmicas
+    `var(--navy)`/`var(--blue-2)` — mesmo precedente já usado por `.auth-brand-panel`/`.site-header`
+    neste projeto. Motivo: o perfil visual ativo por padrão neste protótipo ("Governo Tarcísio",
+    `docs/DESIGN-SYSTEM.md`) tem `color_secondary` branco, o que deixaria texto branco ilegível sobre
+    fundo branco em qualquer elemento que usasse `var(--blue-2)` com `color:#fff` fixo. Por isso,
+    todo elemento novo deste pop-up que usa `var(--blue-2)` como fundo (selo de contagem, avatar,
+    botão "Fechar" do rodapé) usa `var(--on-secondary)` como cor do texto/ícone — a mesma variável de
+    contraste que `theme.js` já calcula e que `.button-primary` já usa —, em vez de uma cor fixa.
+  - **Acessibilidade**: navegação por teclado (cartão e botões focáveis, indicador visível de foco),
+    `aria-label`/`role="dialog"` no painel, fechamento por ESC com retorno de foco, não depende só de
+    cor para indicar que um cartão tem integrantes (ícone + número).
+  - Verificado via Playwright: cartão do CGI (5 integrantes semeados por `RN-ORGANOGRAMA-042`) abre o
+    painel com os dados corretos, em ordem alfabética; cartão sem integrante não abre nada; clique
+    no botão de expandir/recolher do mesmo cartão não abre o pop-up; Enter/Espaço no teclado abrem o
+    pop-up; ESC fecha e devolve o foco; cópia de e-mail testada via `navigator.clipboard`; campo de
+    busca simulado com 6 integrantes (acima do limite de 5) filtra a cada tecla digitada e mostra a
+    mensagem de "nenhum encontrado"; campos vazios (ramal/e-mail/cargo externo) mostram "Não
+    informado"; bottom sheet mobile confirmado ocupando a largura e a altura inferior da tela; zero
+    erros de console em todas as verificações.
+  - Arquivos: `assets/js/mock-backend.js` (permissão do `GET`), `assets/js/organograma.js` (fetch,
+    selo, pop-up), `organograma.html` (`#org-members-panel`), `assets/css/styles.css`.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -1785,6 +1854,21 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: pop-up de integrantes ao clicar num cartão do Organograma, só na página pública
+  (`RN-ORGANOGRAMA-045` nova, resolve a pendência de `RN-ORGANOGRAMA-037`), a pedido do usuário
+  (spec detalhada). Decisão confirmada via `AskUserQuestion` (contrariava texto já `confirmada` de
+  RN-037): escopo só página pública; `GET /api/organograma-membros` passa a público, com todos os
+  campos, por decisão explícita do usuário ("tornar público, pois é um protótipo"). Cartão com
+  integrante ganha selo de contagem e fica clicável/focável; área de clique do toggle de
+  expandir/recolher encolhida para o círculo +/- nos cartões que têm ambos (filhos e integrantes),
+  liberando o resto do cartão para o pop-up. Corrigido também, durante a implementação, um problema
+  de contraste descoberto via teste: o perfil visual ativo por padrão neste protótipo ("Governo
+  Tarcísio") tem `color_secondary` branco, o que deixava texto/ícones brancos invisíveis em elementos
+  que usavam `var(--blue-2)` como fundo com `color:#fff` fixo (avatar, selo, botão "Fechar") — trocado
+  por `var(--on-secondary)`, mesma variável de contraste que `.button-primary` já usa; o cabeçalho do
+  pop-up passou a usar gradiente institucional fixo, mesmo precedente de `.auth-brand-panel`.
+  Verificado via Playwright (desktop, mobile, teclado, busca com mais de 5 integrantes, cópia para
+  área de transferência, campos "Não informado"), zero erros de console.
 - 15/12/2026: corrigido espaçamento entre o cartão-pai e o primeiro cartão lateral
   (`RN-ORGANOGRAMA-044`), a pedido do usuário ("muito colado") — efeito colateral não percebido da
   mudança anterior no mesmo dia (`position:absolute` quebrou silenciosamente o `padding-top` que

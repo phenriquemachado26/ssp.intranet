@@ -3424,3 +3424,83 @@ temporários removidos ao final.
   tocar na lógica de posicionamento em degraus nem na distância entre cartões do mesmo lado
   (confirmada inalterada, 104px). Não contradiz nenhuma regra `confirmada`.
 - **Security Specialist**: mudança puramente de apresentação (CSS). Sem achados.
+
+## 16/12/2026 — Pop-up de integrantes ao clicar num cartão do Organograma (página pública)
+
+A pedido do usuário (spec detalhada, pop-up moderno com os integrantes de um setor ao clicar no
+cartão correspondente): implementado **só na página pública** do Organograma
+(`organograma.html`) — resolve a pendência deixada por `RN-ORGANOGRAMA-037` ("exibição pública:
+formato a definir").
+
+Antes de implementar, duas confirmações via `AskUserQuestion` (a mudança de permissão abaixo
+contrariava texto já `confirmada` de RN-037): (1) escopo — só a página pública, sem tocar na
+pré-visualização do painel nem nas telas administrativas de membros; (2) `GET
+/api/organograma-membros` passa a ser **público** (sem `requirePermission`), com todos os campos
+(nome, cargo SSP, cargo externo, ramal, e-mail) — decisão explícita do usuário, "tornar público,
+pois é um protótipo". `POST`/`PUT`/`DELETE` continuam exigindo a permissão `organograma`.
+
+Cartão com integrante(s) cadastrado(s) ganha selo de contagem (ícone de pessoas), fica
+clicável/focável por teclado e o tooltip já existente ganha uma segunda linha convidando ao clique;
+cartão sem integrante nenhum não muda em nada. Painel flutuante no desktop (lado direito, sem
+bloquear o resto do organograma) / bottom sheet no mobile, com cabeçalho institucional, lista de
+integrantes (avatar com iniciais, cargo externo, nome, cargo SSP, ramal/e-mail com botão de copiar),
+busca quando há mais de 5 integrantes, e rodapé. Fecha por X, "Fechar" ou ESC, devolvendo o foco ao
+cartão; clicar em outro cartão com integrantes atualiza o painel sem fechar.
+
+Dois problemas reais encontrados e corrigidos durante a implementação, via teste:
+1. Cartão com filhos no organograma já usa o cartão inteiro como botão de expandir/recolher
+   (`.org-toggle{inset:0}`), o que impedia o clique de abrir o pop-up nesses cartões (ex. "CGI", que
+   tem sub-unidades e também tem os 5 integrantes semeados por `RN-ORGANOGRAMA-042`). Corrigido
+   encolhendo a área clicável do toggle para o círculo +/- já visível, só quando o cartão também tem
+   integrantes.
+2. O campo de busca era recriado a cada tecla digitada (porque fazia parte do mesmo bloco de
+   `innerHTML` do resultado), perdendo o próprio listener de `oninput` depois da primeira tecla.
+   Corrigido isolando os resultados num container próprio, nunca recriando o `<input>`.
+3. (Achado por acaso, testando com o tema ativo real) O perfil visual ativo por padrão neste
+   protótipo ("Governo Tarcísio") tem `color_secondary` branco — elementos novos que usavam
+   `var(--blue-2)` como fundo com `color:#fff` fixo (avatar, selo de contagem, botão "Fechar") ficavam
+   com texto/ícone branco invisível sobre fundo branco. Corrigido usando `var(--on-secondary)` (a
+   mesma variável de contraste que `theme.js` já calcula e que `.button-primary` já usa) em vez de
+   uma cor fixa; o cabeçalho do pop-up passou a usar um gradiente institucional fixo, mesmo precedente
+   de `.auth-brand-panel`/`.site-header`.
+
+Verificado via Playwright: cartão do CGI abre o painel com os 5 integrantes reais em ordem
+alfabética; cartão sem integrante não abre nada; clique no toggle de expandir/recolher não abre o
+pop-up; Enter/Espaço no teclado abrem; ESC fecha e devolve o foco; cópia de e-mail via
+`navigator.clipboard` funciona; busca simulada com 6 integrantes (acima do limite de 5) filtra a
+cada tecla e mostra "Nenhum integrante encontrado"; campos ausentes mostram "Não informado"; bottom
+sheet mobile ocupa a largura/altura inferior da tela; zero erros de console em todas as
+verificações. Script e capturas de tela temporários removidos ao final.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Nova regra `RN-ORGANOGRAMA-045`, resolve pendência de RN-037      |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Fluxo mock-backend/localStorage não muda, só permissão de leitura |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | atualizado    | `GET /api/organograma-membros` deixa de exigir autenticação       |
+| `docs/DESIGN-SYSTEM.md`  | atualizado    | Novo componente (painel de integrantes) + nota de contraste de tema |
+| `docs/Auth.md`           | atualizado    | Endpoint que antes exigia permissão passa a ser público           |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente (fora do escopo de memória)    |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright cobrindo todos os cenários de aceite da spec (abrir/fechar,
+  cartão sem integrante, troca de cartão, cópia de contato, busca com mais de 5 integrantes, campos
+  ausentes, responsividade mobile), mais os dois bugs encontrados e corrigidos durante o próprio
+  teste (área de clique do toggle, campo de busca recriado a cada tecla) e o problema de contraste de
+  tema. Zero erros de console em todas as execuções.
+- **Validator**: autovalidação — escopo contido à página pública, sem alterar a pré-visualização do
+  painel nem as telas administrativas de membros já existentes (`RN-ORGANOGRAMA-037`/`038`/`041`/
+  `043`); reaproveita padrões visuais e de interação já estabelecidos (`.organograma-list-search`,
+  ícones de contato, tooltip do cartão); a mudança de permissão do endpoint foi confirmada
+  explicitamente com o usuário antes de implementar, por contrariar uma regra `confirmada`.
+- **Security Specialist**: dado pessoal (nome, e-mail, ramal) de pessoas reais já cadastradas
+  (`RN-ORGANOGRAMA-042`) passa a ficar visível a qualquer visitante sem autenticação — risco aceito
+  explicitamente pelo usuário para este protótipo, documentado em `RN-ORGANOGRAMA-045` e
+  `docs/Auth.md`; sinalizado como ponto de atenção para reconsiderar caso o projeto evolua para
+  produção real. Gestão (criar/editar/excluir membro) continua protegida por `requirePermission`,
+  sem nenhuma mudança. Sem XSS: todo texto dinâmico passa por `escapeOrg` antes de ir ao `innerHTML`.

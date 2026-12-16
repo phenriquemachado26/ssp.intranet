@@ -1802,12 +1802,11 @@
     }
 
     // Membros vinculados a um cartão do Organograma (RN-ORGANOGRAMA-037): diretório interno de
-    // pessoas (nome, cargo na SSP, cargo em outra instituição, ramal, e-mail), por enquanto só
-    // consumido pelo painel administrativo — diferente de `/api/organograma`, exige a permissão
-    // "Organograma" mesmo para leitura, porque guarda dado pessoal (nome, e-mail, ramal) e ainda não
-    // tem formato de exibição pública definido pelo usuário.
+    // pessoas (nome, cargo na SSP, cargo em outra instituição, ramal, e-mail). Leitura pública desde
+    // `RN-ORGANOGRAMA-045` (pop-up de integrantes na página pública do Organograma) — decisão
+    // explícita do usuário ("tornar público, pois é um protótipo"), igual a `/api/organograma`.
+    // Gestão (criar/editar/excluir) continua restrita ao painel administrativo, abaixo.
     if (method === 'GET' && path === '/api/organograma-membros') {
-      requirePermission(db, 'organograma');
       const items = (db.organograma_membros || []).slice().sort((a, b) => a.id - b.id);
       return [200, { items }];
     }

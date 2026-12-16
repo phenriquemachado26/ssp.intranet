@@ -37,6 +37,11 @@ no navegador do próprio visitante:
   **Validações Pendentes** pode ser delegada (diferente de uma decisão interna anterior deste
   projeto, revista a pedido do usuário), com uma trava específica: ninguém pode aprovar/recusar uma
   alteração que ele mesmo solicitou.
+- `GET /api/organograma-membros` deixou de exigir `requirePermission(db,'organograma')`
+  (`RN-ORGANOGRAMA-045`, 16/12/2026) — passou a ser leitura pública, igual a `GET /api/organograma`,
+  por decisão explícita do usuário para o pop-up de integrantes da página pública do Organograma
+  ("tornar público, pois é um protótipo"). `POST`/`PUT`/`DELETE /api/organograma-membros/<id>`
+  continuam exigindo a permissão `organograma` normalmente — só a leitura mudou.
 - Somente o Master pode conceder ou retirar o papel de Master de um usuário.
 - Último Master ativo: o sistema rejeita (`409`) qualquer tentativa de excluir, desativar ou
   rebaixar a última conta de Administrador Master ativa, mesmo quando executada por outro Master.

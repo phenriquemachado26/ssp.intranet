@@ -37,6 +37,13 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   principal (`RN-ORGANOGRAMA-022`). Mesmo padrão de leitura pública sem autenticação de
   `/api/organograma`. Somente leitura — sem `POST`/`PUT`/`DELETE` ainda (conteúdo só editável
   alterando o seed em `assets/js/mock-backend.js`).
+- `GET /api/organograma-membros` → `200 {items}` — integrantes vinculados a um cartão do Organograma
+  (`{id, organograma_item_id, membro_pai_id, nome, cargo_ssp, cargo_externo, ramal, email,
+  created_at}`). Público desde `RN-ORGANOGRAMA-045` (pop-up de integrantes na página pública do
+  Organograma) — decisão explícita do usuário ("tornar público, pois é um protótipo"), mesmo padrão
+  de leitura sem autenticação de `/api/organograma`. `POST`/`PUT`/`DELETE /api/organograma-membros/
+  <id>` continuam exigindo a permissão `organograma` (gestão restrita ao painel administrativo,
+  `RN-ORGANOGRAMA-037`/`038`).
 - `GET /api/resolucoes` → `200 {items}` — resoluções publicadas (`{id, numero, assunto, publicacao,
   descricao, pdfs?, numeroContinuo?, conjunta?}`), sem filtro de autenticação. `numeroContinuo` e
   `conjunta` (sigla da secretaria coautora) só aparecem nas resoluções de numeração contínua, a
