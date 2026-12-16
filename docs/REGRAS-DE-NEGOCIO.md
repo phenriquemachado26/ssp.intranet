@@ -1617,6 +1617,15 @@ Administrador do Site.
     `reconcileSeed` casa por **nome** (não por id, independente da ordem de inserção) e só preenche
     quando o campo ainda está vazio, para não sobrescrever um contato real que o visitante já tenha
     preenchido manualmente num membro já existente.
+  - **Patentes corrigidas e três novos subordinados de Marcelo Tamashiro** (16/12/2026, a pedido do
+    usuário): Marcelo Peixoto Azevedo passa de "Tenente PM" para "**1º Tenente PM**"; Paulo Henrique
+    Machado passa de "Sargento PM" para "**2º Sargento PM**". Três novos membros, todos Assessor
+    Militar na SSP e subordinados (`membro_pai_id`) a Marcelo Tamashiro: Anderson Mascarenhas
+    Cypriano (1º Sargento PM), Diego Correa Cantarin da Silva (3º Sargento PM) e Thiago Dante Rucci
+    (Cabo PM) — ramal `4526`–`4528` e e-mail fictício, mesmo padrão dos demais. `SEED_VERSION`
+    40→41; upgrade em `reconcileSeed` casa por **nome**: a correção de patente só aplica quando o
+    valor ainda é o antigo (nunca sobrescreve edição manual para outro valor); a inclusão dos três
+    novos só insere quem ainda não existe no banco (nunca duplica).
 - **RN-ORGANOGRAMA-043** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário — "em
   organograma, crie ao lado de membros do organograma, um botão com o nome lista, o qual deve listar
   todos os membros cadastrados, por ordem alfabetica, deve possibilitar realizar busca, por nome e
@@ -1878,6 +1887,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: ajuste de dados do diretório de pessoas do cartão CGI, a pedido do usuário
+  (`RN-ORGANOGRAMA-042`): Marcelo Peixoto Azevedo passa a "1º Tenente PM" e Paulo Henrique Machado a
+  "2º Sargento PM"; incluídos três novos subordinados de Marcelo Tamashiro (Anderson Mascarenhas
+  Cypriano, Diego Correa Cantarin da Silva, Thiago Dante Rucci), todos Assessor Militar. `SEED_VERSION`
+  40→41.
 - 16/12/2026: mais dois ajustes no pop-up de integrantes do Organograma, a pedido do usuário
   (`RN-ORGANOGRAMA-045`): (1) cartões de integrante padronizados — a indentação visual/acento de
   borda por nível de hierarquia, introduzidos pouco antes no mesmo dia, foram revogados ("os cartões

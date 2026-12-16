@@ -640,8 +640,11 @@
     { key: 'paulo_ricca', organogramaKey: 'coordenadoria_de_gestao8', parentKey: null, nome: 'Paulo Fernando Silva Ricca', cargoSsp: 'Coordenador', cargoExterno: 'Cel PM', ramal: '4521', email: 'paulo.ricca@ssp.gov.br' },
     { key: 'marcelo_tamashiro', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Marcelo Tamashiro', cargoSsp: 'Assessor Militar', cargoExterno: 'Major PM', ramal: '4522', email: 'marcelo.tamashiro@ssp.gov.br' },
     { key: 'mara_pires', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'paulo_ricca', nome: 'Mara Pires', cargoSsp: 'Assessora', cargoExterno: 'Perito Criminal', ramal: '4523', email: 'mara.pires@ssp.gov.br' },
-    { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: 'Tenente PM', ramal: '4524', email: 'marcelo.azevedo@ssp.gov.br' },
-    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: 'Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
+    { key: 'marcelo_azevedo', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Marcelo Peixoto Azevedo', cargoSsp: 'Assessor Militar', cargoExterno: '1º Tenente PM', ramal: '4524', email: 'marcelo.azevedo@ssp.gov.br' },
+    { key: 'paulo_henrique_machado', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Paulo Henrique Machado', cargoSsp: 'Assessor Militar', cargoExterno: '2º Sargento PM', ramal: '4525', email: 'paulo.machado@ssp.gov.br' },
+    { key: 'anderson_cypriano', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Anderson Mascarenhas Cypriano', cargoSsp: 'Assessor Militar', cargoExterno: '1º Sargento PM', ramal: '4526', email: 'anderson.cypriano@ssp.gov.br' },
+    { key: 'diego_cantarin', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Diego Correa Cantarin da Silva', cargoSsp: 'Assessor Militar', cargoExterno: '3º Sargento PM', ramal: '4527', email: 'diego.cantarin@ssp.gov.br' },
+    { key: 'thiago_rucci', organogramaKey: 'coordenadoria_de_gestao8', parentKey: 'marcelo_tamashiro', nome: 'Thiago Dante Rucci', cargoSsp: 'Assessor Militar', cargoExterno: 'Cabo PM', ramal: '4528', email: 'thiago.rucci@ssp.gov.br' },
   ];
 
   // Resoluções/Convênios (`RN-PORTAL-016`, `RN-RESOLUCONV-001`): conteúdo só-leitura, cadastrado em
@@ -779,7 +782,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 40;
+  const SEED_VERSION = 41;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1250,6 +1253,34 @@
       if (!m.ramal) m.ramal = seedNode.ramal || '';
       if (!m.email) m.email = seedNode.email || '';
     });
+    // Upgrade: patente do Marcelo Peixoto Azevedo e do Paulo Henrique Machado corrigida para incluir
+    // a graduação (`SEED_VERSION` 40→41, a pedido do usuário, 16/12/2026) — casado por nome e só
+    // quando o valor ainda é o antigo (sem graduação), para nunca sobrescrever edição manual.
+    const CARGO_EXTERNO_UPGRADES_40_41 = { 'Marcelo Peixoto Azevedo': ['Tenente PM', '1º Tenente PM'], 'Paulo Henrique Machado': ['Sargento PM', '2º Sargento PM'] };
+    db.organograma_membros.forEach((m) => {
+      const upgrade = CARGO_EXTERNO_UPGRADES_40_41[m.nome];
+      if (upgrade && m.cargo_externo === upgrade[0]) m.cargo_externo = upgrade[1];
+    });
+    // Upgrade: três novos assessores militares cadastrados como filhos do Marcelo Tamashiro
+    // (`SEED_VERSION` 40→41, dados fornecidos pelo usuário, 16/12/2026) — casado por nome, só insere
+    // quem ainda não existe no banco, para nunca duplicar em quem já rodou esta versão.
+    const tamashiro = db.organograma_membros.find((m) => m.nome === 'Marcelo Tamashiro');
+    if (tamashiro) {
+      const NOVOS_FILHOS_TAMASHIRO_40_41 = [
+        { nome: 'Anderson Mascarenhas Cypriano', cargo_ssp: 'Assessor Militar', cargo_externo: '1º Sargento PM', ramal: '4526', email: 'anderson.cypriano@ssp.gov.br' },
+        { nome: 'Diego Correa Cantarin da Silva', cargo_ssp: 'Assessor Militar', cargo_externo: '3º Sargento PM', ramal: '4527', email: 'diego.cantarin@ssp.gov.br' },
+        { nome: 'Thiago Dante Rucci', cargo_ssp: 'Assessor Militar', cargo_externo: 'Cabo PM', ramal: '4528', email: 'thiago.rucci@ssp.gov.br' },
+      ];
+      NOVOS_FILHOS_TAMASHIRO_40_41.forEach((node) => {
+        if (db.organograma_membros.some((m) => m.nome === node.nome)) return;
+        const nextId = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+        db.organograma_membros.push({
+          id: nextId, organograma_item_id: tamashiro.organograma_item_id, membro_pai_id: tamashiro.id,
+          nome: node.nome, cargo_ssp: node.cargo_ssp, cargo_externo: node.cargo_externo,
+          ramal: node.ramal, email: node.email, created_at: nowStamp(),
+        });
+      });
+    }
     db.seq.organograma_membros = db.organograma_membros.reduce((max, i) => Math.max(max, i.id), db.seq.organograma_membros || 0);
     // Upgrade: membros cadastrados antes de existir o vínculo em cascata entre membros
     // (RN-ORGANOGRAMA-038, `SEED_VERSION` 37→38) ganham `membro_pai_id: null` — continuam no topo da

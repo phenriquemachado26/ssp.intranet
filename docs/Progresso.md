@@ -3593,3 +3593,45 @@ normalmente ao clicar. Zero erros de console.
 - **Validator**: autovalidação — remoção pontual de dois detalhes visuais introduzidos horas antes no
   mesmo dia, sem afetar lógica de ordenação, permissão do endpoint ou modelo de dados.
 - **Security Specialist**: mudança puramente de apresentação. Sem achados.
+
+## 16/12/2026 — Correção de patente e novos subordinados de Marcelo Tamashiro (CGI)
+
+A pedido do usuário, dois ajustes no diretório de pessoas (`E-ORGANOGRAMA-MEMBRO`, cartão CGI),
+em `DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros` (`assets/js/mock-backend.js`):
+
+1. "Alterar o Tenente PM do Marcelo Peixoto Azevedo, para 1º Tenente PM" e "alterar o Sargento PM
+   do Paulo Henrique Machado, para 2º Sargento PM" — corrigido o campo "Cargo/Função (em outra
+   instituição)" dos dois.
+2. "Incluir como filho do Tamashiro: Anderson Mascarenhas Cypriano (1º Sargento PM), Diego Correa
+   Cantarin da Silva (3º Sargento PM), Thiago Dante Rucci (Cabo PM), todos Assessor Militar" — três
+   novos membros inseridos como subordinados (`membro_pai_id`) de Marcelo Tamashiro, com ramal
+   (`4526`–`4528`) e e-mail fictício no mesmo padrão dos demais.
+
+`SEED_VERSION` 40→41. Upgrade em `reconcileSeed` casado por **nome**: a correção de patente só
+aplica quando o valor ainda é o antigo (nunca sobrescreve edição manual do visitante); a inclusão
+dos três novos membros só insere quem ainda não existe no banco (nunca duplica em quem já rodou
+esta versão). `node --check` validado.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-042` + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato                                  |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Ajuste de dados de seed, não de componente/padrão visual          |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` sem erros; conferido que os três
+  novos membros resolvem `membro_pai_id` para o id de Marcelo Tamashiro e que o upgrade em
+  `reconcileSeed` não duplica/sobrescreve em banco já semeado.
+- **Validator**: autovalidação — mudança restrita a dados de seed (nome/patente/vínculo), sem afetar
+  lógica, permissão de endpoint ou modelo de dados além do já existente (`membro_pai_id`).
+- **Security Specialist**: dado estático de demonstração, sem entrada de usuário nem novo endpoint.
+  Sem achados.
