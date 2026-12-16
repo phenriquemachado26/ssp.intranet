@@ -1610,15 +1610,25 @@ Administrador do Site.
     aberto**, sem fechar e reabrir, trocando o destaque (`.is-members-active`) do cartão anterior para
     o novo. Zoom, posição de rolagem e cartões expandidos/recolhidos do organograma são preservados
     (o pop-up não re-renderiza a árvore).
-  - **Nota de contraste de tema**: o cabeçalho do pop-up (`.org-members-header`) usa gradiente
-    institucional **fixo** (`#0b2d48`→`#19577f`), não as variáveis de tema dinâmicas
-    `var(--navy)`/`var(--blue-2)` — mesmo precedente já usado por `.auth-brand-panel`/`.site-header`
-    neste projeto. Motivo: o perfil visual ativo por padrão neste protótipo ("Governo Tarcísio",
-    `docs/DESIGN-SYSTEM.md`) tem `color_secondary` branco, o que deixaria texto branco ilegível sobre
-    fundo branco em qualquer elemento que usasse `var(--blue-2)` com `color:#fff` fixo. Por isso,
-    todo elemento novo deste pop-up que usa `var(--blue-2)` como fundo (selo de contagem, avatar,
-    botão "Fechar" do rodapé) usa `var(--on-secondary)` como cor do texto/ícone — a mesma variável de
-    contraste que `theme.js` já calcula e que `.button-primary` já usa —, em vez de uma cor fixa.
+  - **Nota de contraste de tema** (revista em 16/12/2026, a pedido do usuário — "no pop up, que
+    aparece as informações da equipe do setor, deve seguir as cores do perfil que esta ativo"):
+    revoga o gradiente institucional fixo descrito anteriormente nesta nota. O cabeçalho
+    (`.org-members-header`) agora segue o perfil visual ativo: fundo
+    `linear-gradient(135deg,var(--navy),color-mix(in srgb,var(--navy) 80%,black))` — os dois pontos
+    do gradiente derivam de `var(--navy)` (mistura com preto), **não** de `var(--navy)`/`var(--blue-2)`
+    misturados entre si, evitando reintroduzir o problema original: um perfil com `color_secondary`
+    quase branco (ex. "Governo Tarcísio", `docs/DESIGN-SYSTEM.md`) deixaria metade do cabeçalho clara
+    se o segundo ponto do gradiente viesse de `--blue-2`. Texto/ícone usam `var(--on-primary)` — a
+    cor de contraste que `theme.js` já calcula para `--navy` —, garantindo legibilidade em qualquer
+    perfil. Elementos translúcidos do cabeçalho (fundo do ícone, fundo/hover do botão fechar,
+    legenda "UNIDADE ORGANIZACIONAL", descrição do cartão) usam `color-mix(in srgb,var(--on-primary)
+    N%,transparent)` em vez de `rgba(255,255,255,...)`/cores fixas, para acompanhar a mesma cor de
+    contraste. O restante do pop-up (selo de contagem, avatar, botão "Fechar" do rodapé) continua
+    como antes: fundo `var(--blue-2)` com texto/ícone `var(--on-secondary)`. Verificado via
+    Playwright trocando o perfil ativo entre "Governo Tarcísio" (`color_primary` preto → cabeçalho
+    preto, texto branco) e "Paleta Padrão" (`color_primary` `#0b2d48` → cabeçalho azul-marinho igual
+    ao gradiente fixo anterior, por coincidência de valor), confirmando que o cabeçalho muda com o
+    perfil e o texto permanece legível nos dois casos.
   - **Acessibilidade**: navegação por teclado (cartão e botões focáveis, indicador visível de foco),
     `aria-label`/`role="dialog"` no painel, fechamento por ESC com retorno de foco, não depende só de
     cor para indicar que um cartão tem integrantes (ícone + número).
@@ -2065,6 +2075,15 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: cabeçalho do pop-up "Integrantes do setor" (`.org-members-header`,
+  `RN-ORGANOGRAMA-045`, nota de contraste de tema) passa a seguir o perfil visual ativo, a pedido do
+  usuário ("no pop up, que aparece as informações da equipe do setor, deve seguir as cores do perfil
+  que esta ativo"): revoga o gradiente institucional fixo anterior. Fundo agora
+  `linear-gradient(135deg,var(--navy),color-mix(in srgb,var(--navy) 80%,black))` (ambos os pontos
+  derivados só de `--navy`, não misturando com `--blue-2`, para não reintroduzir o problema de
+  contraste original); texto/ícone usam `var(--on-primary)`. Verificado via Playwright que o
+  cabeçalho muda de cor entre perfis ("Governo Tarcísio" → preto; "Paleta Padrão" → azul-marinho) e
+  o texto permanece legível nos dois.
 - 16/12/2026: corrigida quebra de linha da busca do Organograma quando o contador passa de 1 para 2
   dígitos (`RN-ORGANOGRAMA-017`), a pedido do usuário ("esses campos e botões, devem sempre estar
   alinhados horizontalmente... quando chego em 10 de 10, o botão expandir tudo desce"):

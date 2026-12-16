@@ -325,19 +325,20 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-members-panel{position:fixed;z-index:30;top:112px;right:16px;width:min(480px,calc(100vw - 32px));height:min(85vh,calc(100vh - 128px));display:flex;flex-direction:column;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;opacity:0;transform:translateX(16px)}
 .org-members-panel.is-open{opacity:1;transform:none}
 @media(prefers-reduced-motion:no-preference){.org-members-panel{transition:opacity .2s ease,transform .2s ease}}
-/* Gradiente institucional fixo, não `var(--navy)`/`var(--blue-2)`: essas variáveis são o tema de cor
-   escolhido pelo admin (`theme.js`, perfis visuais) e podem ficar claras (ex. perfil "Governo
-   Tarcísio" tem `color_secondary` quase branco) — um cabeçalho que precisa de texto branco garantido
-   usa cor fixa, mesmo precedente já usado em `.auth-brand-panel`/`.site-header` deste arquivo. */
-.org-members-header{position:relative;flex:none;display:flex;align-items:flex-start;gap:12px;padding:20px 48px 18px 18px;color:#fff;background:linear-gradient(135deg,#0b2d48,#19577f)}
-.org-members-header-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15)}
+/* Cabeçalho segue o perfil visual ativo (`var(--navy)`), com os dois pontos do gradiente derivados
+   da MESMA cor (`color-mix` com preto), não misturando `--navy`/`--blue-2`: evita o problema antigo
+   de um perfil com `color_secondary` quase branco (ex. "Governo Tarcísio") deixar metade do
+   cabeçalho clara. O texto usa `var(--on-primary)`, o contraste já calculado pelo tema para
+   `--navy`, garantindo legibilidade em qualquer perfil. */
+.org-members-header{position:relative;flex:none;display:flex;align-items:flex-start;gap:12px;padding:20px 48px 18px 18px;color:var(--on-primary);background:linear-gradient(135deg,var(--navy),color-mix(in srgb,var(--navy) 80%,black))}
+.org-members-header-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--on-primary) 15%,transparent)}
 .org-members-header-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .org-members-header-text{min-width:0;display:flex;flex-direction:column;gap:2px}
-.org-members-header-text>small{color:#cfe0ea;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.org-members-header-text>small{color:color-mix(in srgb,var(--on-primary) 78%,transparent);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .org-members-header-text>strong{font-size:20px;line-height:1.2}
-.org-members-descricao{color:#d8e4eb;font-size:12.5px;line-height:1.35}
-.org-members-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:30px;height:30px;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:50%}
-.org-members-close:hover,.org-members-close:focus-visible{background:rgba(255,255,255,.25)}
+.org-members-descricao{color:color-mix(in srgb,var(--on-primary) 82%,transparent);font-size:12.5px;line-height:1.35}
+.org-members-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:30px;height:30px;color:var(--on-primary);background:color-mix(in srgb,var(--on-primary) 12%,transparent);border:0;border-radius:50%}
+.org-members-close:hover,.org-members-close:focus-visible{background:color-mix(in srgb,var(--on-primary) 25%,transparent)}
 .org-members-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .org-members-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px}
 .org-members-team-title{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--ink)}

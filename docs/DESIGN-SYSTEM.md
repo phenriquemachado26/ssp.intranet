@@ -35,8 +35,12 @@ uma cor de texto fixa: `--on-primary` (para fundo `--navy`/`--blue`), `--on-seco
 texto/ícone sobre fundo claro (branco/`--paper`), a variável correspondente é `--secondary-on-light`/
 `--primary-on-light`/`--detail-on-light` (contraste garantido mesmo quando a cor do tema por si só
 não teria contraste suficiente). Um cabeçalho ou painel que precisa de texto branco **garantido**,
-independente do perfil ativo (ex. `.auth-brand-panel`, `.site-header`, `.org-members-header`), usa
-cor fixa (hex literal), não a variável de tema.
+independente do perfil ativo (ex. `.auth-brand-panel`, `.site-header`), usa cor fixa (hex literal),
+não a variável de tema. **Exceção (16/12/2026)**: `.org-members-header` deixou de usar cor fixa —
+agora segue o perfil ativo (`var(--navy)`, com o segundo ponto do gradiente derivado só de
+`--navy` via `color-mix` com preto, nunca misturando com `--blue-2`) e usa `var(--on-primary)` para
+texto/ícone, em vez de cor fixa + gradiente institucional. Ver nota de contraste em
+`RN-ORGANOGRAMA-045`.
 
 ## Tipografia
 
@@ -488,9 +492,10 @@ a cada abertura/troca de cartão, mesmo padrão dos demais containers do organog
 corpo rola), bottom sheet a partir de `max-width:720px`, sem *backdrop* (não bloqueia clique no
 restante do organograma — permite trocar de cartão com o painel aberto).
 
-- Cabeçalho (`.org-members-header`) com gradiente institucional **fixo** (não `var(--navy)`/
-  `var(--blue-2)` — ver nota de contraste na seção de paleta, acima): ícone do cartão, "UNIDADE
-  ORGANIZACIONAL", sigla, descrição, selo de contagem (`.org-members-count-chip`), botão fechar.
+- Cabeçalho (`.org-members-header`) com gradiente que segue o perfil visual ativo (`var(--navy)`,
+  texto/ícone em `var(--on-primary)` — ver exceção na seção de paleta, acima): ícone do cartão,
+  "UNIDADE ORGANIZACIONAL", sigla, descrição, selo de contagem (`.org-members-count-chip`), botão
+  fechar.
 - Corpo: um cartão por integrante (`.org-member-card`) — avatar com iniciais (fundo sólido
   `var(--blue-2)` + texto `var(--on-secondary)`, não um tom claro de `--blue-2` com o próprio
   `--blue-2` como cor do texto, que ficaria ilegível sob o perfil "Governo Tarcísio"), cargo externo

@@ -4174,3 +4174,70 @@ console. `node --check` validado em `organograma.js`.
   `flex-wrap:wrap`), não um ajuste cosmético superficial; não contradiz nenhuma regra `confirmada`.
 - **Security Specialist**: ajuste puramente de layout (CSS) + texto de botão; sem novo endpoint nem
   exposição de dado. Sem achados.
+
+## 16/12/2026 — Cabeçalho do pop-up "Integrantes do setor" segue o perfil visual ativo
+
+A pedido do usuário: "no pop up, que aparece as informações da equipe do setor, deve seguir as
+cores do perfil que esta ativo".
+
+**Conflito com regra `confirmada` identificado antes de implementar**: `RN-ORGANOGRAMA-045`
+("Nota de contraste de tema") documentava que `.org-members-header` usa, de propósito, um
+gradiente institucional **fixo** (`#0b2d48`→`#19577f`), não as variáveis de tema `var(--navy)`/
+`var(--blue-2)` — porque o perfil ativo por padrão neste protótipo ("Governo Tarcísio") tem
+`color_secondary` quase branco, o que deixaria texto branco ilegível se o cabeçalho usasse
+`var(--blue-2)` com `color:#fff` fixo. Parado e perguntado ao usuário (via `AskUserQuestion`) se a
+contradição podia ser resolvida seguindo o perfil ativo só no fundo, mantendo o texto sempre
+legível via a cor de contraste que o tema já calcula (`var(--on-primary)`, mesma usada por
+`.button-primary`). **Usuário confirmou**: "Sim, seguir o perfil com contraste garantido
+(Recomendado)".
+
+**Implementação** (`assets/css/styles.css`, `.org-members-header` e sub-elementos):
+
+1. Fundo: `linear-gradient(135deg,var(--navy),color-mix(in srgb,var(--navy) 80%,black))` — os dois
+   pontos do gradiente derivam **só** de `var(--navy)` (mistura com preto), não misturando
+   `--navy`/`--blue-2` entre si. Isso evita reintroduzir o problema original: se o segundo ponto
+   viesse de `--blue-2` (que pode ser quase branco em alguns perfis), metade do cabeçalho ficaria
+   clara mesmo usando `var(--on-primary)` como texto (que é calculado só para o lado `--navy`).
+2. Texto/ícone do cabeçalho: `color:var(--on-primary)` (era `#fff` fixo).
+3. Elementos translúcidos do cabeçalho — fundo do ícone, legenda "UNIDADE ORGANIZACIONAL",
+   descrição do cartão, fundo/hover do botão fechar — trocados de `rgba(255,255,255,...)`/cores
+   fixas (`#cfe0ea`, `#d8e4eb`) para `color-mix(in srgb,var(--on-primary) N%,transparent)`,
+   acompanhando a mesma cor de contraste do tema.
+4. Restante do pop-up (selo de contagem, avatar, botão "Fechar" do rodapé) não foi alterado — já
+   seguia o perfil ativo (`var(--blue-2)`/`var(--on-secondary)`) desde a implementação original.
+
+Nenhuma mudança em `assets/js/organograma.js` (a geração do pop-up não tem cor inline; toda cor vem
+de classes CSS).
+
+Testado via Playwright (`file://`, sem servidor): alternando a flag `active` do perfil visual
+ativo direto no `localStorage['sspIntranetDb']` (seed) entre "Governo Tarcísio"
+(`color_primary:'#000000'`) e "Paleta Padrão" (`color_primary:'#0b2d48'`) e reabrindo o pop-up em
+cada caso — cabeçalho fica preto sob "Governo Tarcísio" e azul-marinho (visualmente idêntico ao
+gradiente fixo anterior, por coincidência de valor) sob "Paleta Padrão", confirmando que o
+cabeçalho agora muda com o perfil; texto permanece branco/legível nos dois casos (confirmado via
+`getComputedStyle` e screenshot). Zero erros de console.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | `RN-ORGANOGRAMA-045` (nota de contraste de tema revista) + linha no Histórico |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — ajuste é só client-side        |
+| `docs/DESIGN-SYSTEM.md`  | atualizado    | Nota de paleta (exceção `.org-members-header`) e descrição do cabeçalho do pop-up atualizadas |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente (reaproveita descoberta já registrada sobre perfis visuais) |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright alternando o perfil visual ativo e reabrindo o pop-up em cada
+  um, com `getComputedStyle` e screenshot confirmando mudança de cor + legibilidade. Nenhum arquivo
+  JS alterado, sem necessidade de `node --check`.
+- **Validator**: autovalidação — mudança puramente de CSS (variáveis de tema em vez de cor fixa);
+  contradição com `RN-ORGANOGRAMA-045` identificada antes de implementar, usuário consultado e
+  aprovou o approach antes de qualquer edição de código.
+- **Security Specialist**: ajuste puramente visual (cor de fundo/texto); sem novo endpoint, sem
+  exposição de dado adicional. Sem achados.
