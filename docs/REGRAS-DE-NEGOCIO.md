@@ -285,6 +285,14 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   os conectores daquele quadro, pela mesma lógica de "não desmontar a estrutura" já usada na árvore
   principal. Quando há resultado em ambas as seções, a rolagem vai para o primeiro cartão em ordem
   de aparição na página (árvore principal antes dos quadros).
+  - **Busca também pelo nome de um integrante cadastrado** (16/12/2026, a pedido do usuário — "no
+    campo de busca hoje busca por sigla e por descrição, incluir também a busca por nome do membro
+    cadastrado"): `organogramaNodeHtml` (árvore principal) passa a incluir o nome de cada integrante
+    vinculado (`orgMembrosByItem`, `RN-ORGANOGRAMA-045`) no `data-organograma-search` do próprio
+    cartão — só do cartão onde o integrante está cadastrado, não propaga para pai/filho na
+    hierarquia de cartões. **Não** se aplica à seção "Quadros complementares" (quadros não têm
+    integrantes vinculados neste modelo). Placeholder do campo atualizado para "Buscar por sigla,
+    descrição ou integrante…".
 - **RN-ORGANOGRAMA-034** `confirmada`: Ajusta `RN-ORGANOGRAMA-017`/`023`. A pedido do usuário
   (12/12/2026), o campo de busca e o botão "Recolher" (`.organograma-search-row`) deixam de ficar
   centralizados sob o título "Organograma" e passam a **flutuar fixos no canto superior esquerdo da
@@ -1295,6 +1303,13 @@ Administrador do Site.
     continua sendo um `<dialog>` empilhado por cima, no mesmo padrão dos demais formulários do
     Organograma — a mudança pedida pelo usuário foi só na etapa de escolher o local, não no
     formulário em si.
+  - **Busca da lista de cartões também pelo nome de um integrante** (16/12/2026, a pedido do
+    usuário — "no campo de busca hoje busca por sigla e por descrição, incluir também a busca por
+    nome do membro cadastrado"): o campo de busca da lista "locais" (à esquerda) passa a casar
+    também com o nome de qualquer integrante já cadastrado naquele cartão, além de sigla/descrição —
+    assim o administrador encontra o cartão certo digitando o nome de uma pessoa, sem precisar saber
+    a sigla do setor dela de cor. Placeholder atualizado para "Buscar por sigla, descrição ou nome
+    de um integrante...".
   - **Exclusão em cascata**: excluir um cartão do organograma (o próprio ou qualquer descendente,
     `RN-ORGANOGRAMA-006`) também exclui os membros vinculados a ele — nunca fica um membro órfão
     apontando para um cartão inexistente. O texto de confirmação de exclusão de cartão
@@ -1939,6 +1954,11 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 16/12/2026: busca por nome de integrante cadastrado, a pedido do usuário ("no campo de busca hoje
+  busca por sigla e por descrição, incluir também a busca por nome do membro cadastrado"): aplicado
+  em dois campos — busca principal da página pública do Organograma (`RN-ORGANOGRAMA-017`) e busca
+  da lista de cartões na tela "Membros do Organograma" do admin (`RN-ORGANOGRAMA-037`). Placeholders
+  atualizados nos dois.
 - 16/12/2026: arrastar-e-soltar para reordenar integrantes na tela "Membros do Organograma" do
   admin (`RN-ORGANOGRAMA-041`), a pedido do usuário ("possibilitar arrastar e alterar a pessoa
   cadastrada de posição, conforme o padrão ja feito no site"): alça de arraste por cartão de

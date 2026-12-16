@@ -56,7 +56,11 @@ function organogramaNodeHtml(item,isOpen){
   const label=[item.sigla,item.descricao].filter(Boolean).join(' — ');
   const sigla=item.sigla?escapeOrg(item.sigla):escapeOrg(item.descricao||'—');
   const descricao=(item.sigla&&item.descricao)?`<span class="org-desc">${escapeOrg(item.descricao)}</span>`:'';
-  const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao].filter(Boolean).join(' ')));
+  // Busca do cartão passa a casar também pelo nome dos integrantes cadastrados (a pedido do
+  // usuário: "incluir também a busca por nome do membro cadastrado"), além de sigla/descrição —
+  // só no cartão-raiz do integrante (não propaga para cartões-pai/filho).
+  const membrosNomes=(orgMembrosByItem.get(item.id)||[]).map(m=>m.nome).join(' ');
+  const searchKey=escapeOrg(normalizeOrgSearch([item.sigla,item.descricao,membrosNomes].filter(Boolean).join(' ')));
   const go=item.link?`<a class="org-go" target="_blank" rel="noopener noreferrer" href="${escapeOrg(item.link)}" aria-label="Abrir página de ${escapeOrg(label)} em nova aba">${organogramaIconSvg('link')}</a>`:'';
   const toggle=organogramaChildren(item.id).length?`<button type="button" class="org-toggle" data-organograma-toggle="${item.id}" aria-expanded="${isOpen}" aria-controls="organograma-children-${item.id}" aria-label="${isOpen?'Recolher':'Expandir'} ${escapeOrg(label)}"><span>${organogramaIconSvg(isOpen?'minus':'plus')}</span></button>`:'';
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;

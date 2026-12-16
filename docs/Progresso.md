@@ -3749,3 +3749,44 @@ três arquivos alterados.
   rotas de escrita de integrantes; payload validado (`organograma_item_id`/`membro_pai_id`
   resolvidos e comparados contra o estado atual, `409` em lista desatualizada, mesmo padrão já
   auditado em `/api/organograma/reorder`). Sem achados novos.
+
+## 16/12/2026 — Busca por nome de integrante cadastrado (dois campos)
+
+A pedido do usuário: "no campo de busca hoje busca por sigla e por descrição, incluir também a
+busca por nome do membro cadastrado". Aplicado em dois lugares:
+
+1. **Página pública do Organograma** (`#organograma-search`): `organogramaNodeHtml` passa a incluir
+   o nome de cada integrante vinculado (`orgMembrosByItem`) no `data-organograma-search` do próprio
+   cartão. Não altera a seção "Quadros complementares" (sem integrantes neste modelo). Placeholder
+   atualizado para "Buscar por sigla, descrição ou integrante…".
+2. **Admin, tela "Membros do Organograma"** (`#organograma-membros-search`, lista de cartões à
+   esquerda): `renderOrganogramaMembrosLocaisList` passa a casar também com o nome de qualquer
+   integrante já cadastrado no cartão. Placeholder atualizado para "Buscar por sigla, descrição ou
+   nome de um integrante...".
+
+Testado via Playwright: busca por "Thiago Dante Rucci" na página pública destaca o cartão "CGI";
+busca por "Anderson Mascarenhas" na lista de cartões do admin filtra para mostrar só "CGI — Coordenadoria
+de Gestão da Informação". Zero erros de console. `node --check` validado nos dois arquivos JS.
+
+**Tabela de sincronização de documentação:**
+
+| Documento                | Estado        | Motivo                                                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | Complemento de `RN-ORGANOGRAMA-017` e `RN-ORGANOGRAMA-037` + linha no Histórico |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de arquitetura/fluxo deste próprio documento      |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — busca é só client-side         |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Nenhum componente/padrão visual novo, só o critério de match       |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                      |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                               |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): Playwright nos dois campos de busca (público + admin), confirmando o match
+  por nome de integrante. `node --check` em `organograma.js`/`painel.js`.
+- **Validator**: autovalidação — mudança restrita à string usada na comparação de busca
+  (client-side), sem alterar dado persistido, endpoint ou regra de permissão.
+- **Security Specialist**: busca puramente client-side sobre dado já carregado/exibido na própria
+  tela; sem novo endpoint nem exposição de dado adicional. Sem achados.
