@@ -43,7 +43,7 @@ function resolucoesValoresDeLista(lista) {
 }
 
 function buildResolucoesPanelMarkup(convenio, idSuffix) {
-  const searchPlaceholder = convenio ? 'Buscar convênios...' : 'Buscar resoluções...';
+  const searchPlaceholder = convenio ? 'Buscar convênios...' : 'Busca de resoluções e resoluções conjuntas...';
   const searchLabel = convenio ? 'Buscar convênios por número, objeto ou município' : 'Buscar resoluções por número, assunto ou palavra-chave';
   const searchHint = convenio
     ? 'Você pode buscar por palavras-chave, como número do convênio, objeto do ajuste ou município.'
@@ -55,10 +55,13 @@ function buildResolucoesPanelMarkup(convenio, idSuffix) {
   // escolhida, já que `registro.assinatura` etc. não existem nesse conjunto), aqui o seletor só
   // aparece na aba Convênios — ver `docs/Memoria.md`.
   const dataTipoField = convenio
-    ? `<label class="resolucoes-filter-field resolucoes-data-tipo-field"><span>Filtrar período pela data de</span><input type="text" class="resolucoes-data-tipo" list="lista-data-${idSuffix}" autocomplete="off" value="Publicação"><datalist id="lista-data-${idSuffix}"><option value="Publicação"></option><option value="Assinatura"></option><option value="Início da vigência"></option><option value="Encerramento da vigência"></option></datalist></label>`
+    ? `<label class="resolucoes-filter-field resolucoes-data-tipo-field"><span>Filtrar período pela data de</span><input type="text" class="resolucoes-data-tipo" list="lista-data-${idSuffix}" autocomplete="off" placeholder="Escolha o tipo de data"><datalist id="lista-data-${idSuffix}"><option value="Publicação"></option><option value="Assinatura"></option><option value="Início da vigência"></option><option value="Encerramento da vigência"></option></datalist></label>`
     : '';
   const tipoField = convenio
     ? `<label class="resolucoes-filter-field"><span>Tipo de ajuste</span><input type="text" class="resolucoes-tipo" list="lista-tipo-${idSuffix}" autocomplete="off" placeholder="Todos os tipos"><datalist class="resolucoes-tipo-list" id="lista-tipo-${idSuffix}"></datalist></label>`
+    : '';
+  const interessadoField = convenio
+    ? `<label class="resolucoes-filter-field"><span>Interessado</span><input type="text" class="resolucoes-interessado" list="lista-interessado-${idSuffix}" autocomplete="off" placeholder="Todos os interessados"><datalist class="resolucoes-interessado-list" id="lista-interessado-${idSuffix}"></datalist></label>`
     : '';
   const municipioField = convenio
     ? `<label class="resolucoes-filter-field"><span>Município</span><input type="text" class="resolucoes-municipio" list="lista-municipio-${idSuffix}" autocomplete="off" placeholder="Todos os municípios"><datalist class="resolucoes-municipio-list" id="lista-municipio-${idSuffix}"></datalist></label>`
@@ -77,6 +80,7 @@ function buildResolucoesPanelMarkup(convenio, idSuffix) {
         <label class="resolucoes-filter-field"><span>${anoLabel}</span><input type="text" class="resolucoes-ano" list="lista-ano-${idSuffix}" autocomplete="off" placeholder="Todos os anos"><datalist class="resolucoes-ano-list" id="lista-ano-${idSuffix}"></datalist></label>
         <label class="resolucoes-filter-field"><span>${mesLabel}</span><input type="text" class="resolucoes-mes" list="lista-mes-${idSuffix}" autocomplete="off" placeholder="Todos os meses"><datalist class="resolucoes-mes-list" id="lista-mes-${idSuffix}"></datalist></label>
         ${tipoField}
+        ${interessadoField}
         ${municipioField}
       </div>
       <div class="resolucoes-form-actions">
@@ -183,6 +187,7 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
   const anoInput = painel.querySelector('.resolucoes-ano');
   const mesInput = painel.querySelector('.resolucoes-mes');
   const tipoInput = painel.querySelector('.resolucoes-tipo');
+  const interessadoInput = painel.querySelector('.resolucoes-interessado');
   const municipioInput = painel.querySelector('.resolucoes-municipio');
   const tamanhoSelect = painel.querySelector('.resolucoes-tamanho');
   const limparBtn = painel.querySelector('.resolucoes-limpar');
@@ -196,11 +201,14 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
   const listaAno = painel.querySelector('.resolucoes-ano-list');
   const listaMes = painel.querySelector('.resolucoes-mes-list');
   const listaTipo = painel.querySelector('.resolucoes-tipo-list');
+  const listaInteressado = painel.querySelector('.resolucoes-interessado-list');
   const listaMunicipio = painel.querySelector('.resolucoes-municipio-list');
 
   listaMes.innerHTML = MESES_RESOLUCOES.map((nome) => `<option value="${nome}"></option>`).join('');
   if (convenio) {
     listaTipo.innerHTML = tiposAjusteFixos.map((tipo) => `<option value="${escapeResolucoes(tipo)}"></option>`).join('');
+    const interessados = [...new Set(registros.map((r) => r.interessado))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    listaInteressado.innerHTML = interessados.map((nome) => `<option value="${escapeResolucoes(nome)}"></option>`).join('');
     const municipios = [...new Set(registros.map((r) => r.municipio))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     listaMunicipio.innerHTML = municipios.map((nome) => `<option value="${escapeResolucoes(nome)}"></option>`).join('');
   }
@@ -224,7 +232,10 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
     const termos = normalizeResolucoes(filtros.termo).trim().split(/\s+/).filter(Boolean);
     return registros.filter((registro) => {
       const [ano, mes] = registro[filtros.data].split('-');
-      const texto = normalizeResolucoes([registro.numero, registro.assunto, registro.descricao, registro.objeto, registro.municipio, registro.conjunta].filter(Boolean).join(' '));
+      const partesTexto = Object.values(registro).filter((valor) => typeof valor === 'string');
+      if (registro.assunto !== undefined) partesTexto.push(tituloResolucaoHtml(registro));
+      if (registro.pdfs) partesTexto.push(...registro.pdfs.map((pdf) => pdf.nome));
+      const texto = normalizeResolucoes(partesTexto.join(' '));
       const [numero, anoRegistro] = registro.numero.split('/');
       return termos.every((termo) => {
         if (/^\d+\/\d{4}$/.test(termo)) {
@@ -236,6 +247,7 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
         && (!filtros.ano || filtros.ano === ano)
         && (!filtros.mes || filtros.mes === mes)
         && (!filtros.tipo || filtros.tipo === registro.tipo)
+        && (!filtros.interessado || filtros.interessado === registro.interessado)
         && (!filtros.municipio || filtros.municipio === registro.municipio);
     }).sort((a, b) => b[filtros.data].localeCompare(a[filtros.data]));
   }
@@ -248,6 +260,7 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
       ano: resolucoesResolverValor(resolucoesValoresDeLista(listaAno), anoInput.value),
       mes: resolucoesResolverRotulo(ROTULOS_MES_RESOLUCOES, mesInput.value) || '',
       tipo: convenio ? resolucoesResolverValor(tiposAjusteFixos, tipoInput.value) : '',
+      interessado: convenio ? resolucoesResolverValor(resolucoesValoresDeLista(listaInteressado), interessadoInput.value) : '',
       municipio: convenio ? resolucoesResolverValor(resolucoesValoresDeLista(listaMunicipio), municipioInput.value) : '',
     };
     encontrados = filtrar(filtros);
@@ -286,15 +299,16 @@ function montarPainelResolucoes(painel, registros, convenio, tiposAjusteFixos) {
 
   termoInput.addEventListener('input', buscar);
   searchBtn.addEventListener('click', buscar);
-  [anoInput, mesInput, tipoInput, municipioInput].filter(Boolean).forEach((input) => input.addEventListener('input', buscar));
+  [anoInput, mesInput, tipoInput, interessadoInput, municipioInput].filter(Boolean).forEach((input) => input.addEventListener('input', buscar));
   if (dataTipoInput) dataTipoInput.addEventListener('input', () => { atualizarAnos(); buscar(); });
   tamanhoSelect.addEventListener('change', () => { pagina = 1; renderizar(); });
   limparBtn.addEventListener('click', () => {
     termoInput.value = '';
-    if (dataTipoInput) dataTipoInput.value = 'Publicação';
+    if (dataTipoInput) dataTipoInput.value = '';
     anoInput.value = '';
     mesInput.value = '';
     if (tipoInput) tipoInput.value = '';
+    if (interessadoInput) interessadoInput.value = '';
     if (municipioInput) municipioInput.value = '';
     atualizarAnos();
     buscar();

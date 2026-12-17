@@ -636,14 +636,20 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   Avisos/Organograma) em vez do CSS próprio do protótipo-fonte.
 - **RN-RESOLUCONV-002** `confirmada`: Duas abas (`role="tab"`, navegação por `ArrowLeft`/
   `ArrowRight`/`Home`/`End`, ativação imediata ao mover o foco): "Resoluções" e "Convênios
-  firmados", cada uma com seu próprio campo de busca, filtros, lista de resultados e paginação
-  independentes (`assets/js/resolucoes.js`, função `montarPainelResolucoes`).
+  diversos" (renomeada de "Convênios firmados" em 17/12/2026, a pedido do usuário, espelhando o
+  protótipo-fonte atualizado), cada uma com seu próprio campo de busca, filtros, lista de
+  resultados e paginação independentes (`assets/js/resolucoes.js`, função
+  `montarPainelResolucoes`). Título da página (`<h1>`) e texto introdutório também trocaram
+  "firmados" por "diversos" (`resolucoes.html`).
 - **RN-RESOLUCONV-003** `confirmada`: Busca por palavra-chave (sem acento/caixa, normalizada),
   dividida em termos (todos devem casar — "E" lógico); um termo no formato `NNN/AAAA` casa pelo
   número+ano exato do registro (`numero`), ignorando os demais campos de texto para aquele termo.
-  Campos pesquisados: número, assunto/objeto, descrição, município e, nas resoluções conjuntas
-  (`RN-RESOLUCONV-009`), a sigla da secretaria coautora (`conjunta`) — **não** inclui o campo
-  `interessado` dos convênios (fiel ao protótipo-fonte, que também não o pesquisa).
+  Campo de busca da aba Resoluções com placeholder "Busca de resoluções e resoluções
+  conjuntas...". A partir de 17/12/2026 (a pedido do usuário, espelhando versão mais nova do
+  protótipo-fonte), a busca textual cobre **qualquer campo de texto do cadastro** — todo valor
+  string do registro (inclusive `interessado` e `id`), mais o título renderizado da resolução e os
+  nomes dos PDFs anexados — em vez de uma lista fixa de campos. Revoga a limitação anterior desta
+  regra, que excluía deliberadamente `interessado` por fidelidade ao protótipo-fonte antigo.
   - Para resoluções de numeração contínua (`numeroContinuo: true`, `RN-RESOLUCONV-009`), cujo
     `numero` não tem a forma `NNN/AAAA` (ex.: `"01"`), uma busca como `01/2027` **não encontra** o
     registro — o filtro de número+ano só reconhece o formato antigo. Comportamento herdado
@@ -651,10 +657,15 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
 - **RN-RESOLUCONV-004** `confirmada`: Filtros — Ano e Mês (dinâmicos, construídos a partir dos
   dados reais retornados pela API, não uma lista fixa); na aba Convênios, adicionalmente: "Filtrar
   período pela data de" (Publicação/Assinatura/Início da vigência/Encerramento da vigência — ao
-  trocar, o filtro de Ano/Mês passa a considerar a data escolhida), "Tipo de ajuste" (lista fixa de
-  31 valores, idêntica ao protótipo-fonte) e "Município" (dinâmico, município únicos presentes nos
-  dados, ordenados por `localeCompare('pt-BR')`). "Limpar filtros" restaura todos os campos
-  (inclusive a data escolhida, de volta a "Publicação") e refaz a busca.
+  trocar, o filtro de Ano/Mês passa a considerar a data escolhida; campo em branco por padrão, com
+  texto de apoio "Escolha o tipo de data", desde 17/12/2026 — antes vinha preenchido com
+  "Publicação"; o filtro continua caindo em `publicacao` quando vazio), "Tipo de ajuste" (lista
+  fixa de 31 valores, idêntica ao protótipo-fonte), "Interessado" (novo em 17/12/2026, dinâmico, a
+  pedido do usuário — nomes únicos presentes nos dados, ordenados por `localeCompare('pt-BR')`,
+  posicionado entre "Tipo de ajuste" e "Município", espelhando a ordem do protótipo-fonte) e
+  "Município" (dinâmico, município únicos presentes nos dados, ordenados por
+  `localeCompare('pt-BR')`). "Limpar filtros" restaura todos os campos (a data escolhida volta a
+  ficar em branco, não mais para "Publicação") e refaz a busca.
   - **Divergência deliberada do protótipo-fonte** (`⚠ inferida` tratada como bug, não regra): no
     protótipo, o seletor "Filtrar período pela data de" é compartilhado pelas duas abas mesmo as
     Resoluções só tendo o campo `publicacao` — escolher qualquer outra opção ali quebraria o filtro
@@ -3090,3 +3101,21 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   que passou a usar o novo banner largo e voltou a ficar ativo no carrossel — evitando duplicidade
   de avisos sobre o mesmo tema. `AcessoRapido.png` também foi removido do disco (não estava em uso
   por nenhum aviso) e retirado do manifesto. SEED_VERSION 18->19.
+- 17/12/2026: a pedido do usuário, ajustes na página `resolucoes.html` espelhando mudanças feitas
+  por ele mesmo no protótipo-fonte mais recente (`phenriquemachado26/prototipo_dtp`, pasta `dist`,
+  lido via API pública do GitHub para confirmar o texto exato antes de implementar). Mudanças
+  (`RN-RESOLUCONV-002`, `RN-RESOLUCONV-003`, `RN-RESOLUCONV-004`): (1) aba e título/texto
+  introdutório "Convênios firmados" → "Convênios diversos"; (2) novo filtro "Interessado" na aba
+  Convênios, entre "Tipo de ajuste" e "Município" (dado `interessado` já existia no seed desde
+  12/12/2026, só faltava o controle de filtro); (3) campo "Filtrar período pela data de" deixou de
+  vir preenchido com "Publicação", passando a ficar em branco com o texto de apoio "Escolha o tipo
+  de data" (comportamento do filtro não muda: vazio continua caindo em `publicacao`); (4) busca
+  textual passou a cobrir qualquer campo de texto do cadastro (antes era uma lista fixa de campos,
+  que deliberadamente excluía `interessado`); (5) placeholder do campo de busca da aba Resoluções
+  → "Busca de resoluções e resoluções conjuntas...". Grid de filtros da aba Convênios
+  (`.resolucoes-filter-fields.is-agreement`) ajustado de 5 para 3 colunas iguais, para acomodar o
+  6º campo em 2 linhas equilibradas. `resolucoes.html`, `assets/js/resolucoes.js`,
+  `assets/css/styles.css`. Validado por leitura de código e `node -c` (sintaxe); sem ferramenta de
+  navegador disponível nesta sessão para teste visual interativo — recomenda-se conferência manual
+  rápida (troca de aba, filtro "Interessado", busca por um termo presente só em `interessado`) na
+  próxima sessão com acesso a browser.

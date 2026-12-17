@@ -4241,3 +4241,37 @@ cabeçalho agora muda com o perfil; texto permanece branco/legível nos dois cas
   aprovou o approach antes de qualquer edição de código.
 - **Security Specialist**: ajuste puramente visual (cor de fundo/texto); sem novo endpoint, sem
   exposição de dado adicional. Sem achados.
+
+## 17/12/2026 — Resoluções/Convênios: "Convênios diversos", filtro Interessado, busca ampliada
+
+A pedido do usuário, replicadas na Intranet as mesmas mudanças que ele já havia feito no protótipo-
+fonte (`phenriquemachado26/prototipo_dtp`, pasta `dist`, conferido via API pública do GitHub antes
+de implementar, para garantir o texto exato): (1) aba/título "Convênios firmados" → "Convênios
+diversos"; (2) novo filtro "Interessado" na aba Convênios; (3) campo "Filtrar período pela data de"
+passa a ficar em branco com texto de apoio "Escolha o tipo de data" em vez de pré-preenchido;
+(4) busca textual passa a cobrir qualquer campo de texto do cadastro; (5) placeholder de busca da
+aba Resoluções → "Busca de resoluções e resoluções conjuntas...". Detalhes em
+`docs/REGRAS-DE-NEGOCIO.md` (`RN-RESOLUCONV-002`, `RN-RESOLUCONV-003`, `RN-RESOLUCONV-004`).
+
+| Documento                | Estado        | Motivo                                                             |
+| ------------------------- | ------------- | ------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | `RN-RESOLUCONV-002/003/004` revisadas + linha no Histórico          |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Página de Resoluções/Convênios não muda de posição no fluxo geral |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Mesmos dois endpoints (`GET /api/resolucoes`, `GET /api/convenios`); mudança é só client-side |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Reaproveita a classe `.resolucoes-filter-field` já documentada; só o grid de colunas mudou |
+| `docs/Auth.md`           | sem alteração | Página pública, sem autenticação                                   |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                       |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                                |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): `node -c assets/js/resolucoes.js` sem erros de sintaxe. Sem ferramenta de
+  navegador disponível nesta sessão para teste visual interativo (troca de aba, filtro
+  "Interessado", busca ampliada) — recomenda-se conferência manual na próxima sessão com acesso a
+  browser.
+- **Validator**: autovalidação — mudanças de texto/filtro fiéis ao protótipo-fonte confirmado via
+  leitura de código (`app.js`/`index.html` da pasta `dist`), sem efeito em endpoints ou dados.
+- **Security Specialist**: busca ampliada ainda passa pelo mesmo `escapeResolucoes` na renderização
+  dos cartões; nenhum campo novo é exibido sem escape. Sem achados.
