@@ -4385,3 +4385,37 @@ aparece hoje). Não se aplica a cartões sem nome completo (só sigla). Detalhes
   string local, sem I/O externo) e replica, no mock-backend, o mesmo padrão 409 já usado por
   `organograma_quadro_categorias`; `escapeHtml` aplicado ao renderizar as sugestões, sem risco de
   XSS. Nenhum endpoint novo, nenhum dado sensível exposto. Sem achados.
+
+## 17/12/2026 — Organograma: corrige contraste do hover em "Voltar para Organograma"
+
+Bug reportado pelo usuário: o botão "← Voltar para Organograma" (telas "Membros do Organograma" e
+"Lista de Membros do Organograma") ficava com texto praticamente invisível ao passar o mouse. Causa:
+`.view-back-link:hover` usava `var(--blue-2)`, setada em `theme.js` direto para a cor secundária crua
+do perfil visual ativo, sem ajuste de contraste contra o fundo claro da página — com um perfil de cor
+secundária clara, o hover ficava "lavado". Trocado para `var(--secondary-on-light)`, mesma variável
+já usada por outros componentes do Organograma para garantir contraste mínimo contra fundo claro.
+Detalhes em `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-047`, nova).
+
+| Documento                 | Estado        | Motivo                                                             |
+| -------------------------- | ------------- | ------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`| atualizado    | `RN-ORGANOGRAMA-047` criada + linha no Histórico                    |
+| `docs/ARQUITETURA.md`      | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                |
+| `docs/Organograma.md`      | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento          |
+| `docs/Infraestrutura.md`   | n/a           | Projeto sem Docker/deploy                                          |
+| `docs/API.md`              | sem alteração | Nenhuma mudança de rota/contrato — ajuste é só CSS                 |
+| `docs/DESIGN-SYSTEM.md`    | sem alteração | Reaproveita variável de tema já documentada (`--secondary-on-light`) |
+| `docs/Auth.md`             | sem alteração | Nenhuma mudança de autenticação/autorização                        |
+| `docs/RAG.md`              | n/a           | Não aplicável a este projeto                                       |
+| `docs/Progresso.md`        | atualizado    | Esta entrada                                                        |
+| `docs/Memoria.md`          | sem alteração | Nenhum aprendizado novo de ambiente                                 |
+| `docs/Harness.md`          | n/a           | Não aplicável a este projeto                                       |
+
+- **Tester** (eu mesmo): mudança de 1 linha de CSS (troca de variável); sem sintaxe JS para validar.
+  Sem ferramenta de navegador disponível nesta sessão para confirmar visualmente com um perfil de
+  cor secundária clara — recomenda-se conferência manual na próxima sessão com acesso a browser.
+- **Validator**: autovalidação — `var(--secondary-on-light)` é exatamente a variável calculada em
+  `theme.js` (`themeVisibleOn`) para este cenário (texto sobre fundo claro), mesmo padrão já usado em
+  outros componentes do Organograma; escopo da classe `.view-back-link` confirmado restrito às duas
+  telas de Membros do Organograma (`painel.html`), sem efeito colateral em outras telas.
+- **Security Specialist**: ajuste puramente visual (cor de texto em hover); sem novo dado exposto,
+  sem endpoint alterado. Sem achados.

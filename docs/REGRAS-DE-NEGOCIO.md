@@ -1091,6 +1091,17 @@ Administrador do Site.
   detectar duplicidade, nunca normaliza ou reescreve o texto armazenado. `painel.html`
   (`#organograma-descricao-suggestions`), `assets/js/painel.js`, `assets/js/mock-backend.js`,
   `assets/css/styles.css` (`.organograma-descricao-suggestions`).
+- **RN-ORGANOGRAMA-047** `confirmada` (17/12/2026, correção de bug reportada pelo usuário — "o botão
+  voltar para organograma, o efeito hover, esta claro, fazendo com que não seja visto ao passar o
+  mouse"): o botão "← Voltar para Organograma" (`.view-back-link`, telas "Membros do Organograma" e
+  "Lista de Membros do Organograma") tinha seu `hover` pintado com `var(--blue-2)` — variável setada
+  em `theme.js` direto para a cor secundária crua do perfil visual ativo, sem nenhuma garantia de
+  contraste contra o fundo claro da página (`--paper`/branco). Com um perfil cuja cor secundária seja
+  clara, o texto do hover ficava praticamente invisível sobre o fundo. Trocado para
+  `var(--secondary-on-light)` — mesma variável (`themeVisibleOn`, `theme.js`) já usada por outros
+  componentes do Organograma (ex.: borda de foco da busca pública) para garantir contraste mínimo
+  contra fundo claro, caindo para uma cor de texto segura quando a cor secundária do perfil não tiver
+  contraste suficiente. `assets/css/styles.css` (`.view-back-link:hover`).
 - **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar é dividido em duas seções rotuladas
   ("Identificação", "Hierarquia", `.dialog-section-label`); dentro de "Identificação", sigla e cor
   do cartão ficam lado a lado na mesma linha, no topo (`.organograma-top-row`) — sigla num campo
@@ -3195,3 +3206,10 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   (sintaxe) nos dois arquivos JS; sem ferramenta de navegador disponível nesta sessão para teste
   visual interativo — recomenda-se conferência manual (digitar um nome já existente e um
   duplicado, inclusive em maiúsculas) na próxima sessão com acesso a browser.
+- 17/12/2026: corrigido bug de contraste reportado pelo usuário no `hover` do botão "← Voltar para
+  Organograma" (`RN-ORGANOGRAMA-047`, nova) — ficava ilegível sobre o fundo claro quando o perfil
+  visual ativo usa uma cor secundária clara, por usar `var(--blue-2)` (cor crua do perfil, sem ajuste
+  de contraste) em vez de `var(--secondary-on-light)` (variável já calculada para garantir contraste
+  mínimo contra fundo claro). `assets/css/styles.css`. Validado por leitura da cadeia de variáveis em
+  `theme.js` (`themeVisibleOn`); sem ferramenta de navegador disponível nesta sessão para confirmar
+  visualmente com um perfil de cor secundária clara.

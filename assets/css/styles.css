@@ -202,7 +202,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-membros-local-heading h2{margin:0;font-size:20px}
 .organograma-membros-local-subtitle{margin:4px 0 0;color:var(--muted);font-size:12px}
 .view-back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;padding:0;color:var(--muted);background:none;border:0;font-size:13px;font-weight:700}
-.view-back-link:hover{color:var(--blue-2)}
+.view-back-link:hover{color:var(--secondary-on-light)}
 .organograma-membros-layout{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:22px;align-items:start;margin-top:30px}
 .organograma-membros-locais{position:sticky;top:20px;padding:16px;background:white;border:1px solid var(--line);border-radius:var(--radius)}
 .organograma-membros-locais .organograma-membros-search{max-width:none;margin:0 0 12px}
