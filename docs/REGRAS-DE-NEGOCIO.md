@@ -1076,6 +1076,21 @@ Administrador do Site.
   tem rótulo visível **"Nome completo"** (ex.: "Secretaria da Segurança Pública"), mais claro que o
   nome técnico do dado — mensagem de validação correspondente: "Informe ao menos a sigla ou o nome
   completo."
+- **RN-ORGANOGRAMA-046** `confirmada` (17/12/2026, a pedido do usuário): Ao digitar o "Nome
+  completo" (`descricao`) no pop-up de criar/editar cartão, uma lista flutuante abaixo do campo
+  mostra em tempo real os nomes de cartões **já cadastrados** que contenham o texto digitado
+  (até 6, com a sigla do cartão como legenda quando houver) — clicar num item preenche o campo com
+  aquele nome, para o administrador perceber e reaproveitar um cartão existente em vez de duplicá-lo.
+  Cadastro de um nome completo **duplicado é bloqueado**, tanto no cliente (antes de chamar a API)
+  quanto no servidor (`POST`/`PUT` `/api/organograma`, HTTP 409): "Já existe um cartão cadastrado
+  com este nome completo." A comparação ignora maiúsculas/minúsculas e espaços nas pontas, mas **não
+  avalia sigla nem hierarquia** (nomes repetidos em cartões-pai diferentes também são bloqueados) e
+  **não se aplica a cartões sem nome completo** (só sigla) — dois cartões com `descricao` vazia não
+  colidem entre si. Confirmado pelo usuário: mesmo que o nome tenha sido digitado inteiramente em
+  maiúsculas, a grafia exibida no cartão/lista continua a já existente hoje — a comparação é só para
+  detectar duplicidade, nunca normaliza ou reescreve o texto armazenado. `painel.html`
+  (`#organograma-descricao-suggestions`), `assets/js/painel.js`, `assets/js/mock-backend.js`,
+  `assets/css/styles.css` (`.organograma-descricao-suggestions`).
 - **RN-ORGANOGRAMA-005** `confirmada`: O pop-up de criar/editar é dividido em duas seções rotuladas
   ("Identificação", "Hierarquia", `.dialog-section-label`); dentro de "Identificação", sigla e cor
   do cartão ficam lado a lado na mesma linha, no topo (`.organograma-top-row`) — sigla num campo
@@ -3170,3 +3185,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   normal do botão em qualquer perfil visual. `assets/css/styles.css`. Validado por leitura de
   código (cadeia de variáveis em `theme.js`/`styles.css`); sem ferramenta de navegador disponível
   nesta sessão para confirmar visualmente em cada perfil.
+- 17/12/2026: pop-up de criar/editar cartão do Organograma (`RN-ORGANOGRAMA-046`, nova) passa a
+  buscar, em tempo real, os nomes completos já cadastrados enquanto o usuário digita, e a bloquear
+  nome completo duplicado (cliente + servidor, HTTP 409), a pedido do usuário. Comparação
+  case-insensitive só para detectar duplicidade — confirmado com o usuário que a grafia exibida
+  continua a mesma já usada hoje, mesmo que o cadastro tenha sido feito todo em maiúsculas; nenhuma
+  normalização foi aplicada ao texto armazenado/exibido. `painel.html`, `assets/js/painel.js`,
+  `assets/js/mock-backend.js`, `assets/css/styles.css`. Validado por leitura de código e `node -c`
+  (sintaxe) nos dois arquivos JS; sem ferramenta de navegador disponível nesta sessão para teste
+  visual interativo — recomenda-se conferência manual (digitar um nome já existente e um
+  duplicado, inclusive em maiúsculas) na próxima sessão com acesso a browser.

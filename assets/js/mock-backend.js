@@ -2069,6 +2069,7 @@
       const sigla = String(data.sigla || '').trim();
       const descricao = String(data.descricao || '').trim();
       if (!sigla && !descricao) return [400, { error: 'Informe ao menos a sigla ou a descrição.' }];
+      if (descricao && db.organograma_items.some((i) => i.descricao && i.descricao.trim().toLowerCase() === descricao.toLowerCase())) return [409, { error: 'Já existe um cartão cadastrado com este nome completo.' }];
       const link = String(data.link || '').trim();
       if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
       const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);
@@ -2303,6 +2304,7 @@
       const sigla = String(data.sigla || '').trim();
       const descricao = String(data.descricao || '').trim();
       if (!sigla && !descricao) return [400, { error: 'Informe ao menos a sigla ou a descrição.' }];
+      if (descricao && db.organograma_items.some((i) => i.id !== id && i.descricao && i.descricao.trim().toLowerCase() === descricao.toLowerCase())) return [409, { error: 'Já existe um cartão cadastrado com este nome completo.' }];
       const link = String(data.link || '').trim();
       if (link && !safeUrl(link)) return [400, { error: 'Use um link iniciado por https://, http://, / ou #.' }];
       const parentId = data.parent_id === undefined || data.parent_id === null || data.parent_id === '' ? null : Number(data.parent_id);

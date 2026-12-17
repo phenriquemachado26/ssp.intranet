@@ -95,7 +95,10 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   `"lateral"` (incluindo ausente/inválido) cai para `"arvore"`, nunca rejeita o cadastro; `parent_id`
   deve apontar para um cartão existente e não pode criar um laço (um cartão não pode virar pai de si
   mesmo nem de um
-  de seus próprios descendentes — `400` nos dois casos). `PUT /api/organograma/reorder` recebe
+  de seus próprios descendentes — `400` nos dois casos). `descricao` não vazia precisa ser única
+  entre todos os cartões (comparação sem diferenciar maiúsculas/minúsculas, excluindo o próprio
+  cartão no `PUT`) — `409 {error}` em caso de duplicidade; cartões com `descricao` vazia nunca
+  colidem entre si. `PUT /api/organograma/reorder` recebe
   `{parent_id, ids}` e reordena só os irmãos
   daquele `parent_id` (grupo), não a lista inteira. `DELETE` remove o cartão **e toda a sua
   descendência** (exclusão em cascata), sem exigir que a lista de filhos esteja vazia antes.

@@ -4345,3 +4345,43 @@ aberto, como antes. Detalhes em `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-017
   nenhum dado novo exposto, nenhum endpoint alterado, `escapeOrg` já usado em todos os atributos
   continua intacto (só foi adicionado `data-organograma-item-id`, que é só o `id`/chave interna do
   item, já presente em outros atributos do mesmo cartão). Sem achados.
+
+## 17/12/2026 — Organograma: busca incremental e bloqueio de nome completo duplicado ao cadastrar cartão
+
+A pedido do usuário: ao digitar o "Nome completo" no pop-up de criar/editar cartão do Organograma
+(painel), uma lista flutuante abaixo do campo passa a sugerir, em tempo real, os nomes de cartões já
+cadastrados que batem com o texto (clicar preenche o campo). Cadastro de nome completo duplicado
+passa a ser bloqueado, tanto no cliente (antes de chamar a API) quanto no servidor (mock, HTTP 409)
+— comparação sem diferenciar maiúsculas/minúsculas, mas sem normalizar a grafia armazenada/exibida
+(confirmado com o usuário: mesmo um nome digitado todo em maiúsculas continua exibido como já
+aparece hoje). Não se aplica a cartões sem nome completo (só sigla). Detalhes em
+`docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-046`, nova).
+
+| Documento                 | Estado        | Motivo                                                             |
+| -------------------------- | ------------- | ------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`| atualizado    | `RN-ORGANOGRAMA-046` criada + linha no Histórico                    |
+| `docs/ARQUITETURA.md`      | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                |
+| `docs/Organograma.md`      | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento          |
+| `docs/Infraestrutura.md`   | n/a           | Projeto sem Docker/deploy                                          |
+| `docs/API.md`              | atualizado    | `POST`/`PUT` `/api/organograma` ganham validação 409 de duplicidade |
+| `docs/DESIGN-SYSTEM.md`    | sem alteração | Reaproveita tokens/cores já existentes (`--danger`, `--line`, `--paper`) |
+| `docs/Auth.md`             | sem alteração | Nenhuma mudança de autenticação/autorização                        |
+| `docs/RAG.md`              | n/a           | Não aplicável a este projeto                                       |
+| `docs/Progresso.md`        | atualizado    | Esta entrada                                                        |
+| `docs/Memoria.md`          | sem alteração | Nenhum aprendizado novo de ambiente                                 |
+| `docs/Harness.md`          | n/a           | Não aplicável a este projeto                                       |
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` e `node --check
+  assets/js/mock-backend.js` sem erros de sintaxe. Sem ferramenta de navegador disponível nesta
+  sessão para testar interativamente o fluxo completo (digitar nome parcial → ver sugestões →
+  clicar → tentar salvar duplicado → bloqueio) — recomenda-se conferência manual na próxima sessão
+  com acesso a browser, incluindo o caso de nome digitado em maiúsculas.
+- **Validator**: autovalidação — a validação de duplicidade só dispara com `descricao` não vazia
+  (cartões só-sigla continuam livres de colisão) e exclui o próprio cartão ao editar (compara por
+  `id`, mesmo padrão já usado em `organogramaWouldCycle`); mensagem de erro em português, consistente
+  com as demais validações do formulário; nenhuma normalização de grafia aplicada ao valor salvo —
+  aderente ao pedido do usuário.
+- **Security Specialist**: mudança adiciona uma checagem de validação de entrada (comparação de
+  string local, sem I/O externo) e replica, no mock-backend, o mesmo padrão 409 já usado por
+  `organograma_quadro_categorias`; `escapeHtml` aplicado ao renderizar as sugestões, sem risco de
+  XSS. Nenhum endpoint novo, nenhum dado sensível exposto. Sem achados.
