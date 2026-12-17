@@ -156,8 +156,8 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .organograma-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:50%;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
 .organograma-search-clear:hover,.organograma-search-clear:focus-visible{background:color-mix(in srgb,var(--muted) 18%,white);color:var(--ink)}
 /* Navegação entre resultados da busca (RN-ORGANOGRAMA-017): setas ‹ › + contador "N de M" (estilo
-   "pill", mesmo padrão visual do selo de contagem dos cartões, `.org-members-badge`), aparece só
-   com busca ativa e ao menos 1 resultado — mesmo padrão de "localizar" do navegador. */
+   "pill"), aparece só com busca ativa e ao menos 1 resultado — mesmo padrão de "localizar" do
+   navegador. */
 .organograma-search-nav{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 4px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .organograma-search-nav button{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;color:var(--secondary-on-light);background:none;border:0;border-radius:50%;cursor:pointer;transition:background .15s,color .15s}
 .organograma-search-nav button svg{width:16px;height:16px}
@@ -320,8 +320,6 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
    próprio `theme.js` já calcula para garantir contraste sobre fundo claro. */
 .org-node.has-members:focus-visible{outline:2px solid var(--secondary-on-light);outline-offset:3px}
 .org-node.is-members-active{outline:2px solid var(--gold);outline-offset:3px}
-.org-members-badge{position:absolute;top:-8px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;color:var(--on-secondary);background:var(--blue-2);border-radius:999px;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(11,45,72,.3)}
-.org-members-badge svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .org-members-panel{position:fixed;z-index:30;top:112px;right:16px;width:min(480px,calc(100vw - 32px));height:min(85vh,calc(100vh - 128px));display:flex;flex-direction:column;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;opacity:0;transform:translateX(16px)}
 .org-members-panel.is-open{opacity:1;transform:none}
 @media(prefers-reduced-motion:no-preference){.org-members-panel{transition:opacity .2s ease,transform .2s ease}}
@@ -379,7 +377,7 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-members-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:var(--paper)}
 .org-members-footer>span{color:var(--muted);font-size:11.5px}
 .org-members-footer-close{height:36px;padding:0 16px;color:var(--on-secondary);background:var(--blue-2);border:0;border-radius:8px;font-size:12.5px;font-weight:700}
-.org-members-footer-close:hover{background:var(--navy)}
+.org-members-footer-close:hover{background:var(--secondary-hover);color:var(--on-secondary-hover)}
 @media(max-width:720px){
   .org-members-panel{top:auto;right:0;left:0;bottom:0;width:100%;height:min(85vh,calc(100vh - 40px));border-radius:16px 16px 0 0;transform:translateY(100%)}
   .org-members-panel.is-open{transform:none}

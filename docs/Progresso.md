@@ -4275,3 +4275,35 @@ aba Resoluções → "Busca de resoluções e resoluções conjuntas...". Detalh
   leitura de código (`app.js`/`index.html` da pasta `dist`), sem efeito em endpoints ou dados.
 - **Security Specialist**: busca ampliada ainda passa pelo mesmo `escapeResolucoes` na renderização
   dos cartões; nenhum campo novo é exibido sem escape. Sem achados.
+
+## 17/12/2026 — Organograma: remove selo de contagem do cartão; corrige hover sem texto no "Fechar"
+
+A pedido do usuário: (1) o selo de contagem (ícone + número) que o cartão do organograma exibia
+quando tinha integrantes cadastrados foi removido — cartão continua clicável/focável normalmente;
+(2) corrigido bug de contraste no `hover` do botão "Fechar" do rodapé do pop-up de integrantes, que
+deixava o texto do botão ilegível (mesma cor do fundo) em perfis visuais onde a cor primária e a
+secundária exigem texto de contraste oposto. Detalhes em `docs/REGRAS-DE-NEGOCIO.md`
+(`RN-ORGANOGRAMA-045`).
+
+| Documento                | Estado        | Motivo                                                             |
+| ------------------------- | ------------- | ------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md` | atualizado | `RN-ORGANOGRAMA-045` revisada + linha no Histórico                 |
+| `docs/ARQUITETURA.md`    | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural              |
+| `docs/Organograma.md`    | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento         |
+| `docs/Infraestrutura.md` | n/a           | Projeto sem Docker/deploy                                         |
+| `docs/API.md`            | sem alteração | Nenhuma mudança de rota/contrato — ajuste é só client-side        |
+| `docs/DESIGN-SYSTEM.md`  | sem alteração | Reaproveita os pares de hover já documentados (`--secondary-hover`/`--on-secondary-hover`) |
+| `docs/Auth.md`           | sem alteração | Nenhuma mudança de autenticação/autorização                       |
+| `docs/RAG.md`            | n/a           | Não aplicável a este projeto                                      |
+| `docs/Progresso.md`      | atualizado    | Esta entrada                                                       |
+| `docs/Memoria.md`        | sem alteração | Nenhum aprendizado novo de ambiente                                |
+| `docs/Harness.md`        | n/a           | Não aplicável a este projeto                                      |
+
+- **Tester** (eu mesmo): `node -c assets/js/organograma.js` sem erros de sintaxe; busca confirmou
+  que `.org-members-badge` não é mais referenciada em nenhum HTML/JS do projeto. Sem ferramenta de
+  navegador disponível nesta sessão para confirmar visualmente o hover corrigido em cada perfil.
+- **Validator**: autovalidação — causa raiz identificada na cadeia de variáveis `theme.js`/
+  `styles.css` (par fundo/texto de hover inconsistente); correção reaproveita um par de variáveis já
+  usado e documentado em outro componente (`.button-primary:hover`), sem introduzir token novo.
+- **Security Specialist**: ajustes puramente visuais (remoção de selo, correção de cor de hover);
+  sem novo endpoint, sem exposição de dado adicional. Sem achados.

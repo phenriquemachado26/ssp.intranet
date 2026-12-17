@@ -1566,14 +1566,16 @@ Administrador do Site.
     e-mail e ramal de pessoas reais já cadastradas (`RN-ORGANOGRAMA-042`) ficam visíveis a qualquer
     visitante do site sem login — adequado a um protótipo de demonstração, a reconsiderar caso o
     projeto evolua para um ambiente de produção real.
-  - **Cartão com integrante(s) cadastrado(s)** (`organogramaNodeHtml`): ganha selo de contagem
-    (ícone de pessoas + número, `.org-members-badge`), fica clicável e focável por teclado
-    (`tabindex`, `role="button"`, ativa também com Enter/Espaço), cursor `pointer`, destaque sutil de
-    `hover`. O tooltip do cartão (`.org-node-tooltip`, `RN-ORGANOGRAMA-040`) **não** ganha texto extra
-    sobre o pop-up (ajuste de 16/12/2026, a pedido do usuário — a versão original acrescentava "Clique
-    para visualizar os integrantes do setor" numa segunda linha; removido, tooltip volta a mostrar só
+  - **Cartão com integrante(s) cadastrado(s)** (`organogramaNodeHtml`): fica clicável e focável por
+    teclado (`tabindex`, `role="button"`, ativa também com Enter/Espaço), cursor `pointer`, destaque
+    sutil de `hover`. **Sem selo de contagem no próprio cartão** (ícone de pessoas + número,
+    `.org-members-badge`, removido em 17/12/2026 a pedido do usuário — "não exibir esse ícone de
+    destaque"; classe CSS correspondente também removida de `styles.css` por ficar sem uso). O
+    tooltip do cartão (`.org-node-tooltip`, `RN-ORGANOGRAMA-040`) **não** ganha texto extra sobre o
+    pop-up (ajuste de 16/12/2026, a pedido do usuário — a versão original acrescentava "Clique para
+    visualizar os integrantes do setor" numa segunda linha; removido, tooltip volta a mostrar só
     sigla/descrição, igual a qualquer outro cartão). Cartão sem nenhum integrante não muda em nada
-    (sem selo, sem cursor, sem pop-up, todas as demais funcionalidades preservadas).
+    (sem cursor, sem pop-up, todas as demais funcionalidades preservadas).
   - **Conflito de área de clique resolvido**: cartão com filhos no organograma já usa o cartão
     inteiro como botão de expandir/recolher (`.org-toggle{inset:0}`), o que tomaria toda a área de
     clique de um cartão que também tenha integrantes. Resolvido só para essa combinação: a área
@@ -1634,8 +1636,15 @@ Administrador do Site.
     perfil. Elementos translúcidos do cabeçalho (fundo do ícone, fundo/hover do botão fechar,
     legenda "UNIDADE ORGANIZACIONAL", descrição do cartão) usam `color-mix(in srgb,var(--on-primary)
     N%,transparent)` em vez de `rgba(255,255,255,...)`/cores fixas, para acompanhar a mesma cor de
-    contraste. O restante do pop-up (selo de contagem, avatar, botão "Fechar" do rodapé) continua
-    como antes: fundo `var(--blue-2)` com texto/ícone `var(--on-secondary)`. Verificado via
+    contraste. O restante do pop-up (avatar, botão "Fechar" do rodapé) continua como antes: fundo
+    `var(--blue-2)` com texto/ícone `var(--on-secondary)`; o `hover` do botão "Fechar" do rodapé usa
+    `var(--secondary-hover)`/`var(--on-secondary-hover)` (corrigido em 17/12/2026 — antes usava
+    `var(--navy)` no fundo sem trocar a cor do texto, o mesmo par usado no `hover` de
+    `.button-secondary`, de contraste calculado para `color_primary`; como o texto normal do botão é
+    `var(--on-secondary)` — contraste calculado para `color_secondary` — um perfil em que as duas
+    cores exigem texto de contraste oposto deixava o texto ilegível sobre o fundo no `hover`; agora
+    usa o par `--secondary-hover`/`--on-secondary-hover`, mesmo usado em `.button-primary:hover`, que
+    mantém o par fundo/texto coerente com o estado normal do botão). Verificado via
     Playwright trocando o perfil ativo entre "Governo Tarcísio" (`color_primary` preto → cabeçalho
     preto, texto branco) e "Paleta Padrão" (`color_primary` `#0b2d48` → cabeçalho azul-marinho igual
     ao gradiente fixo anterior, por coincidência de valor), confirmando que o cabeçalho muda com o
@@ -3119,3 +3128,19 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   navegador disponível nesta sessão para teste visual interativo — recomenda-se conferência manual
   rápida (troca de aba, filtro "Interessado", busca por um termo presente só em `interessado`) na
   próxima sessão com acesso a browser.
+- 17/12/2026: dois ajustes no pop-up de integrantes do Organograma (`RN-ORGANOGRAMA-045`), a pedido
+  do usuário. (1) Removido o selo de contagem (ícone de pessoas + número) exibido no cartão do
+  organograma quando ele tem integrantes cadastrados — cartão continua clicável/focável
+  normalmente, só o selo visual saiu; classe `.org-members-badge`, sem mais uso, removida de
+  `styles.css` (comentário de `.organograma-search-nav` que citava essa classe como referência de
+  estilo também ajustado, para não apontar para uma classe inexistente). `assets/js/organograma.js`,
+  `assets/css/styles.css`. (2) Corrigido bug de contraste no `hover` do botão "Fechar" do rodapé do
+  pop-up (`.org-members-footer-close`): o estado normal usa fundo `--blue-2`/texto `--on-secondary`
+  (cores da cor secundária do perfil), mas o `hover` trocava só o fundo para `--navy` (cor primária)
+  sem trocar a cor do texto — em um perfil onde `color_primary`/`color_secondary` exigem texto de
+  contraste oposto, o texto ficava da mesma cor do fundo no `hover` (reportado pelo usuário como "o
+  botão fica sem texto"). Troca para o par já usado em `.button-primary:hover`
+  (`--secondary-hover`/`--on-secondary-hover`), que mantém o par fundo/texto coerente com o estado
+  normal do botão em qualquer perfil visual. `assets/css/styles.css`. Validado por leitura de
+  código (cadeia de variáveis em `theme.js`/`styles.css`); sem ferramenta de navegador disponível
+  nesta sessão para confirmar visualmente em cada perfil.
