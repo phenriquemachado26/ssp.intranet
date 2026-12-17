@@ -29,6 +29,13 @@ let organogramaSearchActive=false;
 let organogramaSearchMatches=[];
 let organogramaSearchActiveIndex=null;
 let organogramaSearchLastTerm=null;
+// RN-ORGANOGRAMA (a pedido do usuário): toda busca nova começa com a árvore inteira expandida
+// (`forceOpen`), mas clicar em "Recolher" durante uma busca deve recolher de verdade — não só
+// ficar sem efeito porque a busca força tudo aberto. Esta flag é a chave: quando `true`, os ramos
+// continuam sendo forçados abertos pela busca (comportamento de hoje); quando `false` (usuário
+// clicou em "Recolher"), os ramos voltam a obedecer `organogramaPublicOpen`/`organogramaQuadrosOpen`
+// normalmente, e clicar num resultado da busca reabre só o caminho até ele antes de rolar a tela.
+let organogramaSearchExpandOverride=true;
 // Conteúdo mostrado na lista de resultados abaixo do campo de busca, paralelo a
 // `organogramaSearchMatches` (mesmo índice) — `{icon,primary,secondary}`: nome do integrante que
 // bateu com o termo (+ nome do cartão como legenda, para não perder o "onde está localizado") ou,
@@ -95,7 +102,7 @@ function organogramaNodeHtml(item,isOpen){
   const membersAttrs=hasMembers?` data-organograma-membros-item="${item.id}" tabindex="0" role="button" aria-label="Ver integrantes de ${escapeOrg(label)}"`:'';
   // RN-ORGANOGRAMA-040: tooltip nativo do navegador (`title`) trocado por um balão próprio, no mesmo
   // padrão visual já usado pelo tooltip do ícone de informação (`.organograma-info-tooltip`).
-  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}"${membrosRawAttr} data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
+  return `<div class="org-node${hasMembers?' has-members':''}" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}" data-organograma-item-id="${item.id}"${membrosRawAttr} data-org-ink="${escapeOrg(theme.ink)}" style="${style}"${membersAttrs}><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricao}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 // RN-ORGANOGRAMA-018/019: cartão "lateral" sem filhos próprios sai da fileira/empilhado padrão e,
@@ -250,11 +257,21 @@ function updateOrganogramaCollapseAllButton(){
   const hint=document.querySelector('#organograma-hint');
   const ids=organogramaBranchIdsWithChildren();
   if(!btn) return;
-  const hasOpen=organogramaPublicOpen.size>0;
+  // Durante uma busca, a árvore já começa toda expandida (`organogramaSearchExpandOverride`,
+  // RN-ORGANOGRAMA — a pedido do usuário: "se eu clicar em recolher, deve recolher o
+  // organograma"); o botão passa a controlar essa flag em vez de `organogramaPublicOpen`, senão
+  // "Recolher" não tinha efeito nenhum (a busca forçava tudo aberto de qualquer jeito).
+  const hasOpen=organogramaSearchActive?organogramaSearchExpandOverride:organogramaPublicOpen.size>0;
   btn.hidden=!ids.length;
   btn.textContent=hasOpen?'Recolher':'Expandir';
   btn.setAttribute('aria-label',hasOpen?'Recolher toda a árvore do organograma':'Expandir toda a árvore do organograma');
   btn.onclick=()=>{
+    if(organogramaSearchActive){
+      organogramaSearchExpandOverride=!organogramaSearchExpandOverride;
+      if(!organogramaSearchExpandOverride){organogramaPublicOpen.clear();organogramaQuadrosOpen.clear();}
+      renderOrganogramaTree();renderOrganogramaQuadros();
+      return;
+    }
     if(hasOpen) organogramaPublicOpen.clear();
     else ids.forEach(id=>organogramaPublicOpen.add(id));
     renderOrganogramaTree();
@@ -479,7 +496,8 @@ function renderOrganogramaTree(){
     updateOrganogramaCollapseAllButton();
     return;
   }
-  wrap.innerHTML=`<div class="org-tree-canvas">${roots.map(item=>`<div class="org-branch">${organogramaBranchHtml(item,organogramaSearchActive)}</div>`).join('')}</div>`;
+  const forceOpen=organogramaSearchActive&&organogramaSearchExpandOverride;
+  wrap.innerHTML=`<div class="org-tree-canvas">${roots.map(item=>`<div class="org-branch">${organogramaBranchHtml(item,forceOpen)}</div>`).join('')}</div>`;
   bindOrganogramaToggles(wrap);
   bindOrgMembersCardClicks(wrap);
   updateOrganogramaCollapseAllButton();
@@ -508,6 +526,9 @@ function applyOrganogramaSearch(term,skipReopen){
   wrap.classList.toggle('is-searching',organogramaSearchActive);
   if(quadrosWrap) quadrosWrap.classList.toggle('is-searching',organogramaSearchActive);
   if(!skipReopen&&organogramaSearchActive!==wasActive){
+    // Toda busca nova começa com a árvore inteira expandida, mesmo que o usuário tenha recolhido
+    // numa busca anterior.
+    if(organogramaSearchActive) organogramaSearchExpandOverride=true;
     renderOrganogramaTree();renderOrganogramaQuadros();
     if(!organogramaSearchActive){organogramaSearchMatches=[];organogramaSearchMatchEntries=[];organogramaSearchActiveIndex=null;organogramaSearchLastTerm=null;organogramaSearchWindowStart=0;renderOrganogramaSearchNav(false)}
     return;
@@ -611,26 +632,53 @@ function renderOrganogramaSearchNav(scrollToActive){
   renderOrganogramaSearchResultsList();
 }
 
-// Navega para o resultado seguinte/anterior, com volta ao início/fim (mesmo padrão de "localizar"
-// do navegador — nunca deixa a seta "morta" num extremo da lista).
-function goToOrganogramaSearchMatch(delta){
+// Acha os cartões-pai (no mesmo conjunto — árvore principal ou quadro complementar) de um
+// resultado de busca e os marca como abertos, para que um resultado dentro de um ramo recolhido
+// (`organogramaSearchExpandOverride===false`, usuário clicou em "Recolher" durante a busca) fique
+// visível antes de rolar a tela até ele — "clicar em algum resultado, abre e direciona para o
+// local" (a pedido do usuário).
+function organogramaExpandAncestorsForMatch(card){
+  if(!card) return;
+  const idAttr=card.dataset.organogramaItemId;
+  if(idAttr==null) return;
+  if(card.closest('#organograma-quadros')){
+    let item=organogramaQuadrosItems.find(i=>i.id===idAttr);
+    while(item&&item.parent_id!=null){
+      organogramaQuadrosOpen.add(item.parent_id);
+      item=organogramaQuadrosItems.find(i=>i.id===item.parent_id);
+    }
+  }else{
+    let item=organogramaItems.find(i=>i.id===+idAttr);
+    while(item&&item.parent_id!=null){
+      organogramaPublicOpen.add(item.parent_id);
+      item=organogramaItems.find(i=>i.id===item.parent_id);
+    }
+  }
+}
+
+// Ponto único de navegação entre resultados (setas ‹ › e clique na lista): troca o índice ativo,
+// reabre o caminho até o cartão quando a árvore estiver recolhida e só então rola a tela.
+function organogramaFocusSearchMatch(index){
   const total=organogramaSearchMatches.length;
   if(!total) return;
-  organogramaSearchActiveIndex=(organogramaSearchActiveIndex+delta+total)%total;
+  organogramaSearchActiveIndex=((index%total)+total)%total;
   organogramaSearchEnsureWindow();
+  if(!organogramaSearchExpandOverride){
+    organogramaExpandAncestorsForMatch(organogramaSearchMatches[organogramaSearchActiveIndex]);
+    renderOrganogramaTree();
+    renderOrganogramaQuadros();
+  }
   renderOrganogramaSearchNav(true);
 }
-document.querySelector('#organograma-search-prev').onclick=()=>goToOrganogramaSearchMatch(-1);
-document.querySelector('#organograma-search-next').onclick=()=>goToOrganogramaSearchMatch(1);
+document.querySelector('#organograma-search-prev').onclick=()=>organogramaFocusSearchMatch(organogramaSearchActiveIndex-1);
+document.querySelector('#organograma-search-next').onclick=()=>organogramaFocusSearchMatch(organogramaSearchActiveIndex+1);
 // Clicar num item da lista de resultados pula direto para ele (confirmado com o usuário).
 document.querySelector('#organograma-search-results').addEventListener('click',e=>{
   const btn=e.target.closest('.organograma-search-result-item');
   if(!btn) return;
   const idx=Number(btn.dataset.index);
   if(Number.isNaN(idx)||idx<0||idx>=organogramaSearchMatches.length) return;
-  organogramaSearchActiveIndex=idx;
-  organogramaSearchEnsureWindow();
-  renderOrganogramaSearchNav(true);
+  organogramaFocusSearchMatch(idx);
 });
 
 document.querySelector('#organograma-info').onclick=e=>{
@@ -689,7 +737,7 @@ function organogramaQuadroNodeHtml(item,isOpen){
   const style=`--org-light:${theme.light};--org-accent:${theme.accent};--org-ink:${theme.ink}`;
   // RN-ORGANOGRAMA-040: mesmo balão de tooltip dos demais cartões (não mais `title` nativo), para que
   // os quadros complementares (Autarquia/Fundos/Grupos) sigam o mesmo padrão visual da árvore principal.
-  return `<div class="org-node" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
+  return `<div class="org-node" data-organograma-search="${searchKey}" data-organograma-label="${escapeOrg(label)}" data-organograma-item-id="${item.id}" data-org-ink="${escapeOrg(theme.ink)}" style="${style}"><span class="org-badge">${organogramaIconSvg(icon)}</span><div><strong>${sigla}</strong>${descricaoHtml}${leiHtml}</div>${go}${toggle}<span class="org-node-tooltip" role="tooltip">${escapeOrg(label)}</span></div>`;
 }
 
 function organogramaQuadroBranchHtml(item,forceOpen){
@@ -719,7 +767,8 @@ function renderOrganogramaQuadros(){
   const roots=organogramaQuadrosChildren(null);
   if(!roots.length){wrap.hidden=true;return}
   wrap.hidden=false;
-  wrap.innerHTML=roots.map(item=>`<div class="organograma-quadro"><div class="organograma-quadro-tree"><div class="org-tree-canvas"><div class="org-branch">${organogramaQuadroBranchHtml(item,organogramaSearchActive)}</div></div></div></div>`).join('');
+  const forceOpen=organogramaSearchActive&&organogramaSearchExpandOverride;
+  wrap.innerHTML=roots.map(item=>`<div class="organograma-quadro"><div class="organograma-quadro-tree"><div class="org-tree-canvas"><div class="org-branch">${organogramaQuadroBranchHtml(item,forceOpen)}</div></div></div></div>`).join('');
   bindOrganogramaQuadroToggles();
   const redraw=()=>wrap.querySelectorAll('.organograma-quadro-tree').forEach(drawOrganogramaLines);
   requestAnimationFrame(redraw);

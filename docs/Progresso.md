@@ -4307,3 +4307,41 @@ secundária exigem texto de contraste oposto. Detalhes em `docs/REGRAS-DE-NEGOCI
   usado e documentado em outro componente (`.button-primary:hover`), sem introduzir token novo.
 - **Security Specialist**: ajustes puramente visuais (remoção de selo, correção de cor de hover);
   sem novo endpoint, sem exposição de dado adicional. Sem achados.
+
+## 17/12/2026 — Organograma: "Recolher" volta a funcionar durante uma busca ativa
+
+A pedido do usuário: antes, uma busca ativa sempre forçava a árvore inteira do organograma a
+aparecer expandida, e o botão global "Recolher" não tinha nenhum efeito nesse estado (a busca
+sobrepunha). Agora o botão passa a controlar diretamente esse "forçar aberto"
+(`organogramaSearchExpandOverride`): clicar em "Recolher" com a busca ativa recolhe de verdade a
+árvore; clicar num resultado da busca (seta ‹ › ou item da lista) com a árvore recolhida reabre só
+o caminho até aquele cartão antes de rolar a tela até ele. Toda busca nova volta a forçar tudo
+aberto, como antes. Detalhes em `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-017`/`036`).
+
+| Documento                 | Estado        | Motivo                                                             |
+| -------------------------- | ------------- | ------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`| atualizado    | `RN-ORGANOGRAMA-017`/`036` ajustadas + linha no Histórico           |
+| `docs/ARQUITETURA.md`      | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural               |
+| `docs/Organograma.md`      | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento          |
+| `docs/Infraestrutura.md`   | n/a           | Projeto sem Docker/deploy                                          |
+| `docs/API.md`              | sem alteração | Nenhuma mudança de rota/contrato — ajuste é só client-side         |
+| `docs/DESIGN-SYSTEM.md`    | sem alteração | Nenhum token/componente visual novo, só lógica de estado           |
+| `docs/Auth.md`             | sem alteração | Nenhuma mudança de autenticação/autorização                        |
+| `docs/RAG.md`              | n/a           | Não aplicável a este projeto                                       |
+| `docs/Progresso.md`        | atualizado    | Esta entrada                                                        |
+| `docs/Memoria.md`          | sem alteração | Nenhum aprendizado novo de ambiente                                 |
+| `docs/Harness.md`          | n/a           | Não aplicável a este projeto                                       |
+
+- **Tester** (eu mesmo): `node --check assets/js/organograma.js` sem erros de sintaxe. Sem
+  ferramenta de navegador disponível nesta sessão para testar interativamente o fluxo completo
+  (buscar → recolher → clicar num resultado → reabre e direciona) — recomenda-se conferência manual
+  na próxima sessão com acesso a browser.
+- **Validator**: autovalidação — revisado o fluxo de estados (`organogramaSearchExpandOverride`
+  resetado a `true` ao iniciar nova busca e ao transicionar de inativa→ativa; preservado ao só
+  editar o termo de uma busca já ativa; `organogramaExpandAncestorsForMatch` percorre
+  `parent_id`/`organogramaQuadrosItems` para reabrir só os ancestrais do cartão alvo, sem mexer nos
+  demais ramos) contra o pedido do usuário — aderente.
+- **Security Specialist**: mudança é só de estado de UI (quais cartões ficam visíveis/ocultos);
+  nenhum dado novo exposto, nenhum endpoint alterado, `escapeOrg` já usado em todos os atributos
+  continua intacto (só foi adicionado `data-organograma-item-id`, que é só o `id`/chave interna do
+  item, já presente em outros atributos do mesmo cartão). Sem achados.

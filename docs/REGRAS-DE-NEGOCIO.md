@@ -272,10 +272,10 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   esconde os cartões que não combinam com a busca (removeria estrutura da árvore) — em vez disso,
   **destaca** visualmente o(s) cartão(ões) correspondente(s) (contorno de destaque) e esmaece os
   demais enquanto houver termo digitado, rolando a tela até o primeiro resultado. Desde
-  `RN-ORGANOGRAMA-023` (árvore recolhida por padrão), uma busca ativa **força a árvore inteira a
-  aparecer expandida** temporariamente (sem alterar o estado de expandir/recolher que o usuário já
-  tinha escolhido manualmente) — senão um cartão em ramo fechado nunca apareceria na busca. Campo
-  vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar. Desde 12/12/2026,
+  `RN-ORGANOGRAMA-023` (árvore recolhida por padrão), toda busca nova **força a árvore inteira a
+  aparecer expandida** temporariamente — senão um cartão em ramo fechado nunca apareceria na busca.
+  Campo vazio volta ao estado de expandir/recolher que o usuário tinha antes de buscar. Desde
+  12/12/2026,
   o campo mostra um botão "×" dentro dele (só quando há texto digitado) para limpar a busca com um
   clique — equivalente a apagar o texto manualmente, aciona a mesma lógica de campo vazio. Desde
   12/12/2026 (ajuste adicional, a pedido do usuário), a busca também alcança os cartões da seção
@@ -285,6 +285,22 @@ leitura integral do código-fonte atual (`assets/js/mock-backend.js`, `main.js`,
   os conectores daquele quadro, pela mesma lógica de "não desmontar a estrutura" já usada na árvore
   principal. Quando há resultado em ambas as seções, a rolagem vai para o primeiro cartão em ordem
   de aparição na página (árvore principal antes dos quadros).
+  - **"Recolher" durante uma busca ativa agora recolhe de verdade** (17/12/2026, a pedido do
+    usuário — "se eu clicar em recolher, deve recolher o organograma, aí se eu clicar em algum
+    resultado, abre e direciona para o local"; ajusta também `RN-ORGANOGRAMA-036`). Antes, o botão
+    global "Recolher"/"Expandir" não tinha efeito nenhum durante uma busca, porque a busca já forçava
+    a árvore inteira aberta independentemente do estado desse botão. Agora o botão controla
+    diretamente esse "forçar aberto" (`organogramaSearchExpandOverride`): clicar em "Recolher" com a
+    busca ativa fecha a árvore inteira (volta a obedecer o estado normal de expandir/recolher, só a
+    raiz visível) e o botão passa a mostrar "Expandir"; clicar de novo força tudo aberto outra vez.
+    **Clicar num resultado da busca (seta ‹ ›, ou item da lista abaixo do campo) com a árvore
+    recolhida reabre só o caminho (cartões-pai) até aquele resultado**, antes de rolar a tela até
+    ele — os demais ramos permanecem fechados. Toda busca **nova** (campo vazio → texto digitado)
+    volta a forçar a árvore inteira aberta, mesmo que o usuário tivesse clicado em "Recolher" numa
+    busca anterior; editar o termo de uma busca já em andamento preserva a escolha
+    aberto/recolhido feita com o botão. `assets/js/organograma.js`
+    (`organogramaSearchExpandOverride`, `updateOrganogramaCollapseAllButton`,
+    `organogramaExpandAncestorsForMatch`, `organogramaFocusSearchMatch`).
   - **Busca também pelo nome de um integrante cadastrado** (16/12/2026, a pedido do usuário — "no
     campo de busca hoje busca por sigla e por descrição, incluir também a busca por nome do membro
     cadastrado"): `organogramaNodeHtml` (árvore principal) passa a incluir o nome de cada integrante
@@ -2095,6 +2111,16 @@ todo Administrador não-Master, só ilustra o padrão semeado.
 
 ## Histórico
 
+- 17/12/2026: botão global "Recolher"/"Expandir" do Organograma público passa a funcionar também
+  durante uma busca ativa (`RN-ORGANOGRAMA-017`/`036`), a pedido do usuário ("quando eu pesquiso
+  algo no organograma e abre expandi todo o organograma, se eu clicar em recolher, deve recolher o
+  organograma, aí se eu clicar em algum resultado, abre e direciona para o local"). Antes, a busca
+  forçava a árvore inteira aberta independentemente do botão, então "Recolher" não tinha efeito
+  nenhum enquanto havia termo digitado. Nova flag `organogramaSearchExpandOverride` controla esse
+  "forçar aberto"; o botão agora alterna essa flag durante a busca (em vez de
+  `organogramaPublicOpen`); clicar num resultado (seta ‹ › ou item da lista) com a árvore recolhida
+  reabre só o caminho até aquele cartão (`organogramaExpandAncestorsForMatch`) antes de rolar até
+  ele. Toda busca nova volta a forçar tudo aberto. `assets/js/organograma.js`.
 - 16/12/2026: cabeçalho do pop-up "Integrantes do setor" (`.org-members-header`,
   `RN-ORGANOGRAMA-045`, nota de contraste de tema) passa a seguir o perfil visual ativo, a pedido do
   usuário ("no pop up, que aparece as informações da equipe do setor, deve seguir as cores do perfil
