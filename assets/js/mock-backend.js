@@ -528,20 +528,20 @@
     { key: 'secretaria_executiva', sigla: '', descricao: 'Secretaria Executiva', parent: 'secretaria_da_seguranca' },
     { key: 'ouvidoria_da_secretaria', sigla: '', descricao: 'Ouvidoria da Secretaria da Segurança Pública', parent: 'secretaria_da_seguranca' },
     { key: 'ouvidoria_da_policia', sigla: '', descricao: 'Ouvidoria da Polícia do Estado de São Paulo', parent: 'secretaria_da_seguranca', link: 'https://www.ssp.sp.gov.br/ouvidoria/' },
-    { key: 'unidade_de_gestao', sigla: '', descricao: 'Unidade de Gestão da Integridade', parent: 'secretaria_da_seguranca' },
-    { key: 'assessoria_tecnica_de', sigla: '', descricao: 'Assessoria Técnica de Gabinete', parent: 'secretaria_da_seguranca' },
+    { key: 'unidade_de_gestao', sigla: 'UGI', descricao: 'Unidade de Gestão da Integridade', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_tecnica_de', sigla: 'ATG', descricao: 'Assessoria Técnica de Gabinete', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_de_inteligencia', sigla: '', descricao: 'Assessoria de Inteligência', parent: 'secretaria_da_seguranca' },
-    { key: 'assessoria_de_estudo', sigla: '', descricao: 'Assessoria de Estudo e Pesquisa em Segurança Pública', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_de_estudo', sigla: 'ASSESP', descricao: 'Assessoria de Estudo e Pesquisa em Segurança Pública', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_de_direitos', sigla: '', descricao: 'Assessoria de Direitos Humanos', parent: 'secretaria_da_seguranca' },
     { key: 'assessoria_de_relacoes', sigla: '', descricao: 'Assessoria de Relações Internacionais', parent: 'secretaria_da_seguranca' },
     { key: 'centro_integrado_de', sigla: 'CICC', descricao: 'Centro Integrado de Comando e Controle', parent: 'secretaria_da_seguranca' },
     { key: 'centro_integrado_de2', sigla: 'CIISP-SP', descricao: 'Centro Integrado de Inteligência de Segurança Pública do Estado de São Paulo', parent: 'secretaria_da_seguranca' },
     { key: 'chefia_de_gabinete', sigla: '', descricao: 'Chefia de Gabinete', parent: 'secretaria_da_seguranca' },
-    { key: 'consultoria_juridica', sigla: '', descricao: 'Consultoria Jurídica', parent: 'chefia_de_gabinete' },
+    { key: 'consultoria_juridica', sigla: 'CJ', descricao: 'Consultoria Jurídica', parent: 'chefia_de_gabinete' },
     { key: 'divisao_de_comunicacao', sigla: '', descricao: 'Divisão de Comunicação', parent: 'chefia_de_gabinete' },
     { key: 'divisao_do_museu', sigla: '', descricao: 'Divisão do Museu da Polícia Militar', parent: 'chefia_de_gabinete' },
-    { key: 'subsecretaria_de_gestao', sigla: '', descricao: 'Subsecretaria de Gestão Corporativa', parent: 'secretaria_da_seguranca' },
-    { key: 'assessoria_adjunta_da', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Gestão Corporativa', parent: 'subsecretaria_de_gestao' },
+    { key: 'subsecretaria_de_gestao', sigla: 'SGC', descricao: 'Subsecretaria de Gestão Corporativa', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_adjunta_da', sigla: 'AASGC', descricao: 'Assessoria Adjunta da Subsecretaria de Gestão Corporativa', parent: 'subsecretaria_de_gestao' },
     { key: 'divisao_de_apoio', sigla: '', descricao: 'Divisão de Apoio Administrativo, Protocolo e Expediente do Gabinete do Secretário', parent: 'subsecretaria_de_gestao' },
     { key: 'diretoria_de_administracao', sigla: '', descricao: 'Diretoria de Administração', parent: 'subsecretaria_de_gestao' },
     { key: 'coordenadoria_de_gestao', sigla: '', descricao: 'Coordenadoria de Gestão de Finanças', parent: 'diretoria_de_administracao' },
@@ -566,17 +566,17 @@
     { key: 'divisao_de_tecnologia', sigla: '', descricao: 'Divisão de Tecnologia da Informação', parent: 'coordenadoria_de_gestao2' },
     { key: 'servicos_de_contratos', sigla: '', descricao: 'Serviços de Contratos de Tecnologia da Informação', parent: 'divisao_de_tecnologia' },
     { key: 'servico_de_suporte', sigla: '', descricao: 'Serviço de Suporte e Gestão em Tecnologia da Informação', parent: 'divisao_de_tecnologia' },
-    { key: 'diretoria_de_recursos', sigla: '', descricao: 'Diretoria de Recursos Humanos', parent: 'subsecretaria_de_gestao' },
+    { key: 'diretoria_de_recursos', sigla: 'DRH', descricao: 'Diretoria de Recursos Humanos', parent: 'subsecretaria_de_gestao' },
     { key: 'coordenadoria_de_gestao3', sigla: '', descricao: 'Coordenadoria de Gestão de Pessoas', parent: 'diretoria_de_recursos' },
     { key: 'divisao_de_indenizacoes', sigla: '', descricao: 'Divisão de Indenizações', parent: 'coordenadoria_de_gestao3' },
     { key: 'servico_de_apoio2', sigla: '', descricao: 'Serviço de Apoio ao CCI', parent: 'coordenadoria_de_gestao3' },
     { key: 'coordenadoria_de_gestao4', sigla: '', descricao: 'Coordenadoria de Gestão Funcional', parent: 'diretoria_de_recursos' },
     { key: 'divisao_de_cadastro', sigla: '', descricao: 'Divisão de Cadastro', parent: 'coordenadoria_de_gestao4' },
-    { key: 'diretoria_de_relacoes', sigla: '', descricao: 'Diretoria de Relações Governamentais e Parlamentares', parent: 'subsecretaria_de_gestao' },
+    { key: 'diretoria_de_relacoes', sigla: 'DRGP', descricao: 'Diretoria de Relações Governamentais e Parlamentares', parent: 'subsecretaria_de_gestao' },
     { key: 'coordenadoria_tecnico_parlamentar', sigla: '', descricao: 'Coordenadoria Técnico Parlamentar', parent: 'diretoria_de_relacoes' },
     { key: 'coordenadoria_de_relacoes', sigla: '', descricao: 'Coordenadoria de Relações Governamentais', parent: 'diretoria_de_relacoes' },
-    { key: 'diretoria_tecnico_policial', sigla: '', descricao: 'Diretoria Técnico Policial', parent: 'subsecretaria_de_gestao' },
-    { key: 'coordenadoria_de_gestao5', sigla: '', descricao: 'Coordenadoria de Gestão Técnico-administrativa e Demandas – Municipais e Parlamentares', parent: 'diretoria_tecnico_policial' },
+    { key: 'diretoria_tecnico_policial', sigla: 'DTP', descricao: 'Diretoria Técnico Policial', parent: 'subsecretaria_de_gestao' },
+    { key: 'coordenadoria_de_gestao5', sigla: '', descricao: 'Coordenadoria de Gestão Técnico-administrativa e Demandas Municipais e Parlamentares', parent: 'diretoria_tecnico_policial' },
     { key: 'divisao_de_demandas', sigla: '', descricao: 'Divisão de Demandas Parlamentares', parent: 'coordenadoria_de_gestao5' },
     { key: 'coordenadoria_dos_colegiados', sigla: '', descricao: 'Coordenadoria dos Colegiados Policiais', parent: 'diretoria_tecnico_policial' },
     { key: 'coordenadoria_de_planejamento', sigla: '', descricao: 'Coordenadoria de Planejamento, Orçamento e Finanças Públicas', parent: 'subsecretaria_de_gestao' },
@@ -587,30 +587,30 @@
     { key: 'divisao_de_gestao2', sigla: '', descricao: 'Divisão de Gestão de Recursos Próprios Estaduais', parent: 'coordenadoria_de_planejamento' },
     { key: 'servico_de_recuperacao', sigla: '', descricao: 'Serviço de Recuperação de Ativos', parent: 'divisao_de_gestao2' },
     { key: 'servico_de_avaliacao', sigla: '', descricao: 'Serviço de Avaliação e Alienação de Bens', parent: 'divisao_de_gestao2' },
-    { key: 'diretoria_dos_conselhos', sigla: '', descricao: 'Diretoria dos Conselhos Comunitários de Segurança', parent: 'secretaria_da_seguranca' },
+    { key: 'diretoria_dos_conselhos', sigla: 'DCONSEG', descricao: 'Diretoria dos Conselhos Comunitários de Segurança', parent: 'secretaria_da_seguranca' },
     { key: 'coordenadoria_de_gestao6', sigla: '', descricao: 'Coordenadoria de Gestão dos Conselhos Comunitários de Segurança Regionais', parent: 'diretoria_dos_conselhos' },
     { key: 'coordenadoria_de_politicas', sigla: '', descricao: 'Coordenadoria de Políticas de Segurança Comunitária para Minorias', parent: 'diretoria_dos_conselhos' },
-    { key: 'subsecretaria_de_politicas', sigla: '', descricao: 'Subsecretaria de Políticas e Planejamento Estratégico', parent: 'secretaria_da_seguranca' },
-    { key: 'assessoria_adjunta_da2', sigla: '', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'subsecretaria_de_politicas' },
+    { key: 'subsecretaria_de_politicas', sigla: 'SPPE', descricao: 'Subsecretaria de Políticas e Planejamento Estratégico', parent: 'secretaria_da_seguranca' },
+    { key: 'assessoria_adjunta_da2', sigla: 'AASPPE', descricao: 'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico', parent: 'subsecretaria_de_politicas' },
     { key: 'divisao_de_apoio2', sigla: '', descricao: 'Divisão de Apoio Administrativo', parent: 'subsecretaria_de_politicas' },
     { key: 'diretoria_de_consolidacao', sigla: 'DCDE', descricao: 'Diretoria de Consolidação de Dados Estatísticos', parent: 'subsecretaria_de_politicas' },
-    { key: 'coordenadoria_de_consolidacao', sigla: '', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'diretoria_de_consolidacao' },
+    { key: 'coordenadoria_de_consolidacao', sigla: 'CCDC', descricao: 'Coordenadoria de Consolidação de Dados Criminais', parent: 'diretoria_de_consolidacao' },
     { key: 'divisao_de_fusao', sigla: '', descricao: 'Divisão de Fusão de Dados do Programa Muralha Paulista', parent: 'coordenadoria_de_consolidacao' },
-    { key: 'coordenadoria_de_divulgacao', sigla: '', descricao: 'Coordenadoria de Divulgação de Transparência de Dados', parent: 'diretoria_de_consolidacao' },
-    { key: 'coordenadoria_de_monitoramento', sigla: '', descricao: 'Coordenadoria de Monitoramento e Avaliação de Políticas', parent: 'diretoria_de_consolidacao' },
+    { key: 'coordenadoria_de_divulgacao', sigla: 'CDTD', descricao: 'Coordenadoria de Divulgação de Transparência de Dados', parent: 'diretoria_de_consolidacao' },
+    { key: 'coordenadoria_de_monitoramento', sigla: 'CMAP', descricao: 'Coordenadoria de Monitoramento e Avaliação de Políticas', parent: 'diretoria_de_consolidacao' },
     { key: 'divisao_de_gestao3', sigla: '', descricao: 'Divisão de Gestão da Bonificação por Resultados', parent: 'coordenadoria_de_monitoramento' },
     { key: 'diretoria_de_gestao', sigla: 'DGIP', descricao: 'Diretoria de Gestão de Informações e Projetos', parent: 'subsecretaria_de_politicas' },
-    { key: 'coordenadoria_de_gestao7', sigla: '', descricao: 'Coordenadoria de Gestão de Projetos e Processos', parent: 'diretoria_de_gestao' },
+    { key: 'coordenadoria_de_gestao7', sigla: 'CGPP', descricao: 'Coordenadoria de Gestão de Projetos e Processos', parent: 'diretoria_de_gestao' },
     { key: 'divisao_de_projetos', sigla: '', descricao: 'Divisão de Projetos', parent: 'coordenadoria_de_gestao7' },
     { key: 'divisao_de_processos', sigla: '', descricao: 'Divisão de Processos', parent: 'coordenadoria_de_gestao7' },
     { key: 'coordenadoria_de_gestao8', sigla: 'CGI', descricao: 'Coordenadoria de Gestão da Informação', parent: 'diretoria_de_gestao' },
     { key: 'divisao_de_infraestrutura', sigla: '', descricao: 'Divisão de Infraestrutura e Operações de Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
     { key: 'divisao_de_estrategia', sigla: '', descricao: 'Divisão de Estratégia e Inovação em Tecnologia da Informação', parent: 'coordenadoria_de_gestao8' },
-    { key: 'diretoria_de_formulacao', sigla: '', descricao: 'Diretoria de Formulação e Implementação de Políticas de Segurança Pública', parent: 'subsecretaria_de_politicas' },
+    { key: 'diretoria_de_formulacao', sigla: 'DFIPSP', descricao: 'Diretoria de Formulação e Implementação de Políticas de Segurança Pública', parent: 'subsecretaria_de_politicas' },
     { key: 'servico_de_apoio4', sigla: '', descricao: 'Serviço de Apoio Administrativo', parent: 'diretoria_de_formulacao' },
-    { key: 'coordenadoria_de_identificacao', sigla: '', descricao: 'Coordenadoria de Identificação e Análise de Problemas Criminais', parent: 'diretoria_de_formulacao' },
-    { key: 'coordenadoria_de_formulacao', sigla: '', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
-    { key: 'coordenadoria_de_implementacao', sigla: '', descricao: 'Coordenadoria de Implementação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_identificacao', sigla: 'CIAPC', descricao: 'Coordenadoria de Identificação e Análise de Problemas Criminais', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_formulacao', sigla: 'CFPSP', descricao: 'Coordenadoria de Formulação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
+    { key: 'coordenadoria_de_implementacao', sigla: 'CIPSP', descricao: 'Coordenadoria de Implementação de Políticas de Segurança Pública', parent: 'diretoria_de_formulacao' },
   ];
 
   // Quadros complementares do Organograma: "Autarquia", "Fundos" e "Grupos" — unidades sem
@@ -621,7 +621,7 @@
   // seed inicial, não mais uma lista fixa de validação.
   const DEMO_ORGANOGRAMA_QUADRO_CATEGORIAS_SEED = ['Autarquia', 'Fundos', 'Grupos'];
   const DEMO_ORGANOGRAMA_QUADROS_SEED = [
-    { categoria: 'Autarquia', sigla: '', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74', link: 'https://www.cbpm.sp.gov.br/cbpm' },
+    { categoria: 'Autarquia', sigla: 'CBPMESP', descricao: 'Caixa Beneficente da Polícia Militar', lei: 'Lei 452/74', link: 'https://www.cbpm.sp.gov.br/cbpm' },
     { categoria: 'Fundos', sigla: 'FUNDESP', descricao: 'Fundo Estadual de Segurança Pública', lei: 'Lei 17219/2019' },
     { categoria: 'Fundos', sigla: 'FISP', descricao: 'Fundo de Incentivo à Segurança Pública', lei: 'Lei 10328/1999' },
     { categoria: 'Grupos', sigla: 'GSPOFP', descricao: 'Grupo Setorial de Planejamento, Orçamento e Finanças Públicas', lei: '' },
@@ -803,7 +803,7 @@
   // novos, para que navegadores
   // que já tinham dados salvos (localStorage antigo) recebam os itens novos automaticamente, sem
   // apagar usuários/avisos/menus/perfis/cartões que o visitante já tiver criado ou alterado.
-  const SEED_VERSION = 45;
+  const SEED_VERSION = 46;
   // Incrementar sempre que a estrutura institucional do Organograma (DEMO_ORGANOGRAMA_SEED) for
   // substituída por completo, e não apenas ampliada — dispara a troca integral dos cartões em
   // `reconcileSeed`, mesmo em bancos já semeados (ver uso abaixo). Versão 1 = transcrição provisória
@@ -1227,9 +1227,47 @@
       'Diretoria de Gestão de Informações e Projetos': 'DGIP',
       'Coordenadoria de Gestão da Informação': 'CGI',
       'Diretoria de Consolidação de Dados Estatísticos': 'DCDE',
+      // 18/12/2026, transcrição de siglas fornecida pelo usuário para os cartões que ainda estavam
+      // sem sigla (`SEED_VERSION` 45→46) — preenche só quando a sigla ainda está vazia, mesmo padrão
+      // acima.
+      'Unidade de Gestão da Integridade': 'UGI',
+      'Assessoria Técnica de Gabinete': 'ATG',
+      'Assessoria de Estudo e Pesquisa em Segurança Pública': 'ASSESP',
+      'Consultoria Jurídica': 'CJ',
+      'Subsecretaria de Gestão Corporativa': 'SGC',
+      'Assessoria Adjunta da Subsecretaria de Gestão Corporativa': 'AASGC',
+      'Diretoria de Recursos Humanos': 'DRH',
+      'Diretoria de Relações Governamentais e Parlamentares': 'DRGP',
+      'Diretoria Técnico Policial': 'DTP',
+      'Diretoria dos Conselhos Comunitários de Segurança': 'DCONSEG',
+      'Subsecretaria de Políticas e Planejamento Estratégico': 'SPPE',
+      'Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico': 'AASPPE',
+      'Coordenadoria de Consolidação de Dados Criminais': 'CCDC',
+      'Coordenadoria de Divulgação de Transparência de Dados': 'CDTD',
+      'Coordenadoria de Monitoramento e Avaliação de Políticas': 'CMAP',
+      'Coordenadoria de Gestão de Projetos e Processos': 'CGPP',
+      'Diretoria de Formulação e Implementação de Políticas de Segurança Pública': 'DFIPSP',
+      'Coordenadoria de Identificação e Análise de Problemas Criminais': 'CIAPC',
+      'Coordenadoria de Formulação de Políticas de Segurança Pública': 'CFPSP',
+      'Coordenadoria de Implementação de Políticas de Segurança Pública': 'CIPSP',
     };
     db.organograma_items.forEach((i) => {
       const sigla = ORGANOGRAMA_SIGLA_UPGRADES[i.descricao];
+      if (sigla && !i.sigla) i.sigla = sigla;
+    });
+    // Upgrade: corrige transcrição antiga com travessão indevido entre "Demandas" e "Municipais"
+    // (`SEED_VERSION` 45→46, a pedido do usuário) — renomeia só quando a descrição ainda é exatamente
+    // a antiga (nunca sobrescreve edição manual para outro texto).
+    db.organograma_items.forEach((i) => {
+      if (i.descricao === 'Coordenadoria de Gestão Técnico-administrativa e Demandas – Municipais e Parlamentares') {
+        i.descricao = 'Coordenadoria de Gestão Técnico-administrativa e Demandas Municipais e Parlamentares';
+      }
+    });
+    // Upgrade: sigla da Caixa Beneficente da Polícia Militar, fornecida pelo usuário junto com o lote
+    // acima (`SEED_VERSION` 45→46) — preenche só quando a sigla ainda está vazia.
+    const ORGANOGRAMA_QUADROS_SIGLA_UPGRADES = { 'Caixa Beneficente da Polícia Militar': 'CBPMESP' };
+    db.organograma_quadros.forEach((i) => {
+      const sigla = ORGANOGRAMA_QUADROS_SIGLA_UPGRADES[i.descricao];
       if (sigla && !i.sigla) i.sigla = sigla;
     });
     // Upgrade: a pedido do usuário, o cartão-raiz "Secretaria da Segurança Pública" (SSP) ganha o

@@ -4607,3 +4607,59 @@ o diff menor e de menor risco.
 - **Security Specialist**: remoção de funcionalidade, não adição — superfície de ataque só diminui
   (menos campos de entrada, menos lógica de reatribuição em lote no backend). Permissão `organograma`
   inalterada nos endpoints que permanecem. Sem achados.
+
+## 18/12/2026 — Organograma: preenchimento de siglas a partir de lista enviada pelo usuário
+
+A pedido do usuário, comparada uma lista de 92 cartões/quadros com sigla (enviada pelo usuário) contra
+o cadastro atual do Organograma (`RN-ORGANOGRAMA-052`, nova), antes de qualquer alteração — conforme
+pedido explícito ("se houver divergências, informe na tela antes de implementar"). Comparação feita
+por script Node descartável, item a item na mesma ordem: 21 siglas estavam vazias e passaram a ser
+preenchidas (Unidade de Gestão da Integridade/UGI, Assessoria Técnica de Gabinete/ATG, Assessoria de
+Estudo e Pesquisa em Segurança Pública/ASSESP, Consultoria Jurídica/CJ, Subsecretaria de Gestão
+Corporativa/SGC, Assessoria Adjunta da Subsecretaria de Gestão Corporativa/AASGC, Diretoria de
+Recursos Humanos/DRH, Diretoria de Relações Governamentais e Parlamentares/DRGP, Diretoria Técnico
+Policial/DTP, Diretoria dos Conselhos Comunitários de Segurança/DCONSEG, Subsecretaria de Políticas e
+Planejamento Estratégico/SPPE, Assessoria Adjunta da Subsecretaria de Políticas e Planejamento
+Estratégico/AASPPE, Coordenadoria de Consolidação de Dados Criminais/CCDC, Coordenadoria de
+Divulgação de Transparência de Dados/CDTD, Coordenadoria de Monitoramento e Avaliação de
+Políticas/CMAP, Coordenadoria de Gestão de Projetos e Processos/CGPP, Diretoria de Formulação e
+Implementação de Políticas de Segurança Pública/DFIPSP, Coordenadoria de Identificação e Análise de
+Problemas Criminais/CIAPC, Coordenadoria de Formulação de Políticas de Segurança Pública/CFPSP,
+Coordenadoria de Implementação de Políticas de Segurança Pública/CIPSP, e o quadro complementar Caixa
+Beneficente da Polícia Militar/CBPMESP); zero siglas já cadastradas divergiam da lista enviada; zero
+itens da lista ficaram sem correspondência no cadastro. Uma divergência de texto foi encontrada e
+reportada antes de implementar — o cartão "Coordenadoria de Gestão Técnico-administrativa e Demandas
+Municipais e Parlamentares" estava cadastrado com um travessão indevido entre "Demandas" e
+"Municipais" — confirmada com o usuário via `AskUserQuestion` (removido o travessão). `SEED_VERSION`
+45→46 (`assets/js/mock-backend.js`): seed de novos bancos já nasce com as siglas/descrição corretas;
+bancos já existentes recebem via upgrade (`ORGANOGRAMA_SIGLA_UPGRADES` estendido,
+`ORGANOGRAMA_QUADROS_SIGLA_UPGRADES` novo, renomeação pontual de descrição), sempre preenchendo só
+campo vazio/valor antigo exato, nunca sobrescrevendo edição manual do visitante.
+
+| Documento                   | Estado        | Motivo                                                              |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`  | atualizado    | `RN-ORGANOGRAMA-052` criada + linha no Histórico                       |
+| `docs/ARQUITETURA.md`        | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                   |
+| `docs/Organograma.md`        | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento             |
+| `docs/Infraestrutura.md`     | n/a           | Projeto sem Docker/deploy                                             |
+| `docs/API.md`                | sem alteração | Campo `sigla` já documentado; só mudou o dado semeado, não o contrato  |
+| `docs/DESIGN-SYSTEM.md`      | sem alteração | Nenhuma mudança de padrão visual/componente                           |
+| `docs/Auth.md`               | sem alteração | Nenhuma mudança de autenticação/autorização                           |
+| `docs/RAG.md`                | n/a           | Não aplicável a este projeto                                          |
+| `docs/Progresso.md`          | atualizado    | Esta entrada                                                           |
+| `docs/Memoria.md`            | sem alteração | Nenhum aprendizado novo de ambiente                                    |
+| `docs/Harness.md`            | n/a           | Não aplicável a este projeto                                          |
+
+- **Tester** (eu mesmo): `node --check assets/js/mock-backend.js` sem erro de sintaxe; script Node
+  descartável recarregando `DEMO_ORGANOGRAMA_SEED`/`DEMO_ORGANOGRAMA_QUADROS_SEED` do próprio arquivo,
+  confirmando 31 itens com sigla (10 já existentes + 21 novos) e 61 sem sigla, e zero ocorrência do
+  caractere de travessão nas descrições; simulação isolada do bloco de migração contra um banco
+  "antigo" sintético (sigla vazia, sigla já manual, descrição com travessão), confirmando
+  preenchimento correto e preservação de edição manual. Sem ferramenta de navegador disponível nesta
+  sessão — recomenda-se conferência manual (abrir a página pública e o painel, conferir as 21 siglas
+  novas e a descrição corrigida) na próxima sessão com acesso a browser.
+- **Validator**: autovalidação — comparação feita contra os 92 itens reais do cadastro antes de
+  qualquer edição; nenhuma sigla já cadastrada foi sobrescrita (zero conflitos); única divergência
+  textual parada e confirmada com o usuário antes de implementar, conforme pedido explícito.
+- **Security Specialist**: mudança de dado semeado (siglas/descrição), sem código de validação ou
+  permissão alterado. Sem achados.

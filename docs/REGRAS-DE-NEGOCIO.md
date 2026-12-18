@@ -1888,6 +1888,47 @@ Administrador do Site.
     ordem DFS pai-antes-dos-filhos); sem navegador disponível nesta sessão — recomenda-se
     conferência manual (abrir/editar/criar/excluir membro, arrastar para reordenar, mover de setor,
     conferir pop-up público) na próxima sessão com acesso a browser.
+- **RN-ORGANOGRAMA-052** `confirmada` (18/12/2026, a pedido do usuário — lista de 92 cartões/quadros
+  com sigla, enviada para comparação com o cadastro atual): preenchidas 21 siglas que estavam vazias
+  em `DEMO_ORGANOGRAMA_SEED`/`DEMO_ORGANOGRAMA_QUADROS_SEED` — Unidade de Gestão da Integridade
+  (UGI), Assessoria Técnica de Gabinete (ATG), Assessoria de Estudo e Pesquisa em Segurança Pública
+  (ASSESP), Consultoria Jurídica (CJ), Subsecretaria de Gestão Corporativa (SGC), Assessoria Adjunta
+  da Subsecretaria de Gestão Corporativa (AASGC), Diretoria de Recursos Humanos (DRH), Diretoria de
+  Relações Governamentais e Parlamentares (DRGP), Diretoria Técnico Policial (DTP), Diretoria dos
+  Conselhos Comunitários de Segurança (DCONSEG), Subsecretaria de Políticas e Planejamento
+  Estratégico (SPPE), Assessoria Adjunta da Subsecretaria de Políticas e Planejamento Estratégico
+  (AASPPE), Coordenadoria de Consolidação de Dados Criminais (CCDC), Coordenadoria de Divulgação de
+  Transparência de Dados (CDTD), Coordenadoria de Monitoramento e Avaliação de Políticas (CMAP),
+  Coordenadoria de Gestão de Projetos e Processos (CGPP), Diretoria de Formulação e Implementação de
+  Políticas de Segurança Pública (DFIPSP), Coordenadoria de Identificação e Análise de Problemas
+  Criminais (CIAPC), Coordenadoria de Formulação de Políticas de Segurança Pública (CFPSP),
+  Coordenadoria de Implementação de Políticas de Segurança Pública (CIPSP) e, no quadro complementar
+  "Autarquia", Caixa Beneficente da Polícia Militar (CBPMESP). Ajusta `RN-ORGANOGRAMA-006` (entidade
+  cartão, campo `sigla`), sem mudar o modelo de dados nem a validação — campo já existia e já era
+  opcional.
+  - **Conferência prévia obrigatória**: a lista enviada foi comparada item a item, na mesma ordem, com
+    os 92 cartões/quadros já cadastrados (87 da árvore principal + 5 dos quadros complementares,
+    `RN-ORGANOGRAMA-006`/`035`), via script Node descartável — nenhuma sigla já cadastrada divergia da
+    enviada (zero conflitos) e nenhum item da lista ficou sem correspondência no cadastro (zero itens
+    novos). Antes de implementar, uma divergência de texto foi reportada ao usuário e confirmada por
+    `AskUserQuestion`: o cartão "Coordenadoria de Gestão Técnico-administrativa e Demandas Municipais
+    e Parlamentares" estava cadastrado com um travessão indevido ("Demandas **–** Municipais") — não
+    presente na lista enviada, nem no texto oficial da Lei 17.211/2019 que criou a estrutura. O usuário
+    confirmou remover o travessão (opção recomendada); corrigido nesta mesma regra.
+  - **Migração** (`SEED_VERSION` 45→46, `assets/js/mock-backend.js`): estende o mapa
+    `ORGANOGRAMA_SIGLA_UPGRADES` já existente (mesmo padrão de DGIP/CGI/DCDE, `RN-ORGANOGRAMA-010`
+    e correções pontuais anteriores) com as 21 siglas acima, mais um novo
+    `ORGANOGRAMA_QUADROS_SIGLA_UPGRADES` (CBPMESP) e uma renomeação pontual de descrição (travessão) —
+    todos casados por `descricao` exata e aplicados só quando o campo ainda está no valor antigo/vazio,
+    nunca sobrescrevendo edição manual do visitante.
+  - Validado por `node --check` (sintaxe) e por script Node descartável que recarrega
+    `DEMO_ORGANOGRAMA_SEED`/`DEMO_ORGANOGRAMA_QUADROS_SEED` do próprio arquivo e confirma: 31 itens com
+    sigla (10 já existentes + 21 novos) e 61 sem sigla (itens que não vieram com sigla na lista
+    enviada, mantidos vazios); zero ocorrência do caractere de travessão nas descrições; simulação
+    isolada do novo bloco de migração contra um banco "antigo" sintético confirma preenchimento
+    correto e preservação de sigla/descrição já editada manualmente.
+  - Arquivos: `assets/js/mock-backend.js` (`DEMO_ORGANOGRAMA_SEED`, `DEMO_ORGANOGRAMA_QUADROS_SEED`,
+    `ORGANOGRAMA_SIGLA_UPGRADES`, `ORGANOGRAMA_QUADROS_SIGLA_UPGRADES`, `SEED_VERSION`).
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -3464,3 +3505,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   ferramenta de navegador disponível nesta sessão — recomenda-se conferência manual (criar/editar/
   excluir membro, arrastar para reordenar, mover de setor, conferir pop-up público e tela Lista) na
   próxima sessão com acesso a browser.
+- 18/12/2026: preenchidas 21 siglas que estavam vazias no cadastro do Organograma
+  (`RN-ORGANOGRAMA-052`, nova), a partir de uma lista de 92 cartões/quadros com sigla enviada pelo
+  usuário para comparação com o cadastro atual. Conferência prévia via script Node descartável:
+  zero conflitos de sigla, zero itens sem correspondência; uma divergência de texto encontrada
+  (travessão indevido em "Demandas – Municipais") reportada e confirmada com o usuário via
+  `AskUserQuestion` antes de corrigir. `SEED_VERSION` 45→46 (`assets/js/mock-backend.js`), estendendo
+  o mapa `ORGANOGRAMA_SIGLA_UPGRADES` já existente, mais `ORGANOGRAMA_QUADROS_SIGLA_UPGRADES` (novo)
+  para a sigla do quadro "Caixa Beneficente da Polícia Militar". Validado por `node --check` e por
+  script Node confirmando a contagem final (31 cartões/quadros com sigla, 61 sem) e simulando a
+  migração contra um banco "antigo" sintético.
