@@ -471,10 +471,14 @@ correspondente, não ao final da lista.
   conjunto de filtros ativos). Um único botão "Limpar filtros" (não um por dimensão).
 - **Campo de escopo condicional no diálogo compartilhado**: quando o diálogo de edição não tem
   contexto de item-pai pré-selecionado (aberto a partir da Lista, não da tela mestre-detalhe), ganha
-  um campo extra visível só nesse caso (`<div hidden>` alternado por uma flag de módulo, ex.
-  `organogramaMembroDialogFromList`), com `datalist` de todos os itens-pai possíveis (mesmo padrão
+  um campo extra visível (`<div hidden>` alternado por uma flag de módulo, ex.
+  `organogramaMembroSetorEditable`), com `datalist` de todos os itens-pai possíveis (mesmo padrão
   exato-por-texto dos demais seletores por texto do painel). Na tela mestre-detalhe original esse
-  campo continua oculto e auto-preenchido, sem nenhuma mudança de comportamento lá.
+  campo continua oculto e auto-preenchido só ao **criar** um registro novo; ao **editar** um já
+  existente, o campo também aparece ali, permitindo mover o registro para outro item-pai sem excluir
+  e recadastrar (`RN-ORGANOGRAMA-049`, 18/12/2026) — a flag passou de "veio da Lista" para "campo é
+  editável" (`organogramaMembroDialogFromList || !!registro`), condição mais ampla que inclui edição
+  em qualquer tela.
 - **Exportação CSV**: botão próprio, exporta o resultado **atualmente filtrado/buscado** (não o
   total irrestrito). Separador `;` (não `,`, por causa do `,` decimal do Excel em `pt-BR`), BOM UTF-8
   prefixado (`﻿`) para acentos abrirem corretamente, `Blob`+`URL.createObjectURL`+`<a download>`

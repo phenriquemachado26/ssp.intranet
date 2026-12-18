@@ -1723,6 +1723,37 @@ Administrador do Site.
   - Arquivos: `assets/js/organograma.js` (`orgMemberContactItemHtml`, `orgMemberCardHtml`),
     `assets/css/styles.css` (remove `.org-member-cargo-externo.is-empty` e
     `.org-member-contact-item.is-empty`, sem uso após a mudança).
+- **RN-ORGANOGRAMA-049** `confirmada` (18/12/2026, a pedido do usuário — "dentro do cadastro de
+  membros do organograma, possibilitar mover um membro de um setor para o outro, sem necessidade de
+  excluir de um setor e incluir em outro"): ajusta `RN-ORGANOGRAMA-037`. O campo "Cartão/Setor" do
+  pop-up de cadastro/edição de membro — que, antes desta regra, só aparecia quando o pop-up era
+  aberto a partir da tela "Lista" (`RN-ORGANOGRAMA-043`), ficando oculto e travado no cartão já
+  selecionado quando aberto a partir da tela mestre-detalhe "Membros do Organograma"
+  (`RN-ORGANOGRAMA-037`) — passa a aparecer **também** ao editar um membro já existente a partir da
+  mestre-detalhe, permitindo trocar o cartão/setor do membro diretamente no próprio cadastro, em vez
+  de excluir o membro de um cartão e recriá-lo do zero em outro.
+  - **Escopo da mudança**: só ao **editar** um membro já existente. Ao **criar** um membro novo a
+    partir da mestre-detalhe, o campo continua oculto e preenchido automaticamente pelo cartão já
+    selecionado na tela (atalho mantido — criar um membro já pressupõe que o cartão certo está
+    selecionado). A tela "Lista" não muda em nada — já mostrava o campo em criação e edição, por não
+    ter um cartão de contexto.
+  - **Reaproveita inteiramente a lógica já existente** da tela "Lista" para trocar de cartão
+    (`RN-ORGANOGRAMA-038`: ao mudar o "Cartão/Setor", a lista de "Membro superior" é recalculada
+    para o novo cartão e a escolha anterior é descartada, já que um membro só pode ter como
+    superior outro membro do mesmo cartão) e do backend (`PUT /api/organograma-membros/:id`: ao
+    mudar de cartão e/ou de superior, o membro vai para o fim do novo grupo de irmãos, mesmo
+    `display_order` já usado na criação) — nenhuma mudança de modelo de dados ou de validação, só a
+    tela mestre-detalhe passa a expor um campo que já existia e já funcionava a partir da Lista.
+  - Nova variável `organogramaMembroSetorEditable` (`assets/js/painel.js`), substitui o uso de
+    `organogramaMembroDialogFromList` como condição de exibir/validar o campo "Cartão/Setor" —
+    `organogramaMembroSetorEditable = organogramaMembroDialogFromList || !!membro` (editável quando
+    vem da Lista **ou** quando é edição de um membro já existente, de qualquer tela).
+  - Mover um membro para outro cartão pela mestre-detalhe faz com que ele deixe de aparecer na
+    lista do cartão de origem (continua selecionado na tela) assim que o diálogo fecha — mesmo
+    comportamento já esperado ao mudar de cartão pela Lista, só que visível de imediato por já
+    estar olhando para o cartão de origem.
+  - Arquivos: `assets/js/painel.js` (`openOrganogramaMembro`, listener de `#organograma-membro-setor`,
+    `onsubmit` de `#organograma-membro-form`).
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -1917,8 +1948,10 @@ Administrador do Site.
     campo novo, "Cartão/Setor" (`#organograma-membro-setor-row`), com `datalist` de todos os cartões
     (mesmo padrão exato-por-texto já usado pelo campo "Membro superior") — visível só quando o
     diálogo é aberto a partir da Lista (flag `organogramaMembroDialogFromList`); na tela
-    mestre-detalhe continua oculto e auto-preenchido pelo cartão já selecionado lá, **sem nenhuma
-    mudança de comportamento** nessa tela (verificado por teste de regressão dedicado). Trocar o
+    mestre-detalhe continua oculto e auto-preenchido pelo cartão já selecionado lá **ao criar um
+    membro novo**, mas passa a aparecer também ali **ao editar um membro já existente** (texto
+    original revogado em 18/12/2026 por `RN-ORGANOGRAMA-049` — "sem nenhuma mudança de
+    comportamento nessa tela" valia só para criação, a partir desta data). Trocar o
     Cartão/Setor limpa e restringe de novo as opções de "Membro superior" ao novo cartão escolhido.
     Nenhuma mudança de API/backend foi necessária: o endpoint `GET /api/organograma-membros` já
     retornava todos os membros de todos os cartões, e `PUT /api/organograma-membros/:id` já permitia
@@ -3238,3 +3271,18 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   `.org-member-contact-item.is-empty`, sem uso). Validado por `node --check` (sintaxe); sem
   ferramenta de navegador disponível nesta sessão para confirmar visualmente — recomenda-se
   conferência manual (membro com campos vazios) na próxima sessão com acesso a browser.
+- 18/12/2026: no cadastro de Membros do Organograma, possibilitado mover um membro de um cartão/setor
+  para outro direto no próprio cadastro (`RN-ORGANOGRAMA-049`, nova, ajusta `RN-ORGANOGRAMA-037`), a
+  pedido do usuário — sem precisar mais excluir o membro de um cartão e recriá-lo em outro. O campo
+  "Cartão/Setor" do pop-up de edição, que antes só aparecia vindo da tela "Lista"
+  (`RN-ORGANOGRAMA-043`), passa a aparecer também ao **editar** um membro já existente a partir da
+  tela mestre-detalhe "Membros do Organograma" — continua oculto só ao **criar** um membro novo
+  nessa tela (atalho de auto-preencher pelo cartão já selecionado, mantido). Reaproveita 100% da
+  lógica e validação já existentes (troca de cartão invalida "Membro superior" de outro cartão;
+  backend já permitia mudar `organograma_item_id` livremente, recalculando `display_order` para o
+  fim do novo grupo). Nova variável `organogramaMembroSetorEditable` substitui
+  `organogramaMembroDialogFromList` como condição de exibir/validar o campo.
+  `assets/js/painel.js` (`openOrganogramaMembro`, listener do campo, `onsubmit` do formulário).
+  Validado por `node --check` (sintaxe); sem ferramenta de navegador disponível nesta sessão para
+  confirmar visualmente — recomenda-se conferência manual (editar um membro na mestre-detalhe e
+  trocar o Cartão/Setor) na próxima sessão com acesso a browser.

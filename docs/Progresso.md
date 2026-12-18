@@ -4457,3 +4457,42 @@ administrativo de membros não muda.
 - **Security Specialist**: mudança puramente de exibição condicional no cliente; nenhum dado novo
   exposto (os mesmos campos já eram lidos publicamente desde `RN-ORGANOGRAMA-045`), nenhum endpoint
   alterado. Sem achados.
+
+## 18/12/2026 — Cadastro de Membros do Organograma: mover membro entre cartões/setores
+
+A pedido do usuário ("dentro do cadastro de membros do organograma, possibilitar mover um membro de
+um setor para o outro, sem necessidade de excluir de um setor e incluir em outro"): o campo
+"Cartão/Setor" do pop-up de edição de membro, que já existia e já funcionava a partir da tela
+"Lista" (`RN-ORGANOGRAMA-043`), passa a aparecer também ao **editar** um membro já existente a
+partir da tela mestre-detalhe "Membros do Organograma" — continua oculto só ao **criar** um membro
+novo nessa tela (mantém o atalho de auto-preencher pelo cartão já selecionado). Nenhuma mudança de
+modelo de dados, validação ou endpoint: o backend (`PUT /api/organograma-membros/:id`) já aceitava
+trocar `organograma_item_id` livremente desde a RN-043, e a troca de cartão já invalidava/recalculava
+"Membro superior" e `display_order` corretamente. Nova `RN-ORGANOGRAMA-049` em
+`docs/REGRAS-DE-NEGOCIO.md`, ajustando `RN-ORGANOGRAMA-037`.
+
+| Documento                   | Estado        | Motivo                                                              |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`  | atualizado    | `RN-ORGANOGRAMA-049` criada + linha no Histórico                       |
+| `docs/ARQUITETURA.md`        | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                   |
+| `docs/Organograma.md`        | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento             |
+| `docs/Infraestrutura.md`     | n/a           | Projeto sem Docker/deploy                                             |
+| `docs/API.md`                | sem alteração | Nenhuma mudança de rota/contrato — endpoint já aceitava o campo        |
+| `docs/DESIGN-SYSTEM.md`      | sem alteração | Reaproveita campo/layout já documentado da tela "Lista"                |
+| `docs/Auth.md`               | sem alteração | Nenhuma mudança de autenticação/autorização                           |
+| `docs/RAG.md`                | n/a           | Não aplicável a este projeto                                          |
+| `docs/Progresso.md`          | atualizado    | Esta entrada                                                           |
+| `docs/Memoria.md`            | sem alteração | Nenhum aprendizado novo de ambiente                                    |
+| `docs/Harness.md`            | n/a           | Não aplicável a este projeto                                          |
+
+- **Tester** (eu mesmo): `node --check assets/js/painel.js` sem erro de sintaxe. Sem ferramenta de
+  navegador disponível nesta sessão para confirmar visualmente — recomenda-se conferência manual
+  (editar um membro na tela mestre-detalhe, trocar o Cartão/Setor, confirmar que ele some da lista
+  do cartão de origem e aparece no cartão de destino) na próxima sessão com acesso a browser.
+- **Validator**: autovalidação — mudança restrita a `openOrganogramaMembro`, ao listener de
+  `#organograma-membro-setor` e ao `onsubmit` de `#organograma-membro-form`
+  (`assets/js/painel.js`); criação de membro novo pela mestre-detalhe não foi alterada (campo
+  continua oculto); tela "Lista" não foi tocada (já tinha o campo sempre visível).
+- **Security Specialist**: mudança de UI/fluxo de edição dentro do painel administrativo, atrás da
+  mesma permissão `organograma` já existente; nenhum novo dado exposto, nenhuma validação de
+  backend enfraquecida (o servidor já validava cartão/superior antes desta mudança). Sem achados.
