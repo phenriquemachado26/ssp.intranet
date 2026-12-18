@@ -4548,3 +4548,62 @@ ao criar um membro novo. Nenhuma mudança de modelo de dados nem de validação 
   mesmo endpoint já validado — nenhuma rota nova, nenhum dado novo exposto, nenhuma validação
   contornada (cada chamada em lote passa pelas mesmas checagens de cartão/superior/ciclo do
   endpoint). Sem achados.
+
+## 18/12/2026 — Cadastro de Membros: remoção completa do vínculo/hierarquia entre membros
+
+A pedido do usuário ("não teremos mais vínculos"), revertido todo o conceito de vínculo/hierarquia
+**entre membros** introduzido por `RN-ORGANOGRAMA-038` e estendido por `RN-ORGANOGRAMA-050` — ambas
+revogadas nesta data (`RN-ORGANOGRAMA-051`, nova). Cadastro de membro volta aos 5 campos originais de
+`RN-ORGANOGRAMA-037` (Nome completo, Cargo/Função na SSP, Cargo/Função externo, Ramal, E-mail
+corporativo). Removidos: campo "Membro superior", lista de checkboxes "Membros subordinados",
+confirmação ao mover membro com vínculos, exclusão em cascata entre membros, lista em árvore
+recolhível (volta a ser lista plana). **Mantidos sem alteração de comportamento**: mover membro
+entre cartões/setores (`RN-ORGANOGRAMA-049`) e arrastar-e-soltar para reordenar
+(`RN-ORGANOGRAMA-041`/`042`), este último com o escopo do grupo de irmãos simplificado de "mesmo
+cartão + mesmo `membro_pai_id`" para só "mesmo cartão". Pop-up público de integrantes
+(`RN-ORGANOGRAMA-045`) volta a ordenar por `display_order` simples (`orgMembersSortFlat`), em vez de
+respeitar hierarquia (`orgMembersSortHierarchical`, removida). Migração de dados (`SEED_VERSION`
+44→45, `assets/js/mock-backend.js`) achata a ordem de cada cartão em profundidade (pai antes dos
+próprios filhos) antes de apagar `membro_pai_id`, preservando a ordem já exibida para quem já tinha
+vínculos cadastrados; código histórico de seed (`DEMO_ORGANOGRAMA_MEMBROS_SEED`/
+`buildDemoOrganogramaMembros`, upgrades `SEED_VERSION` 37→44) não foi reescrito, por ser neutralizado
+de qualquer forma pela nova etapa de achatamento ao final da cadeia — decisão deliberada para manter
+o diff menor e de menor risco.
+
+| Documento                   | Estado        | Motivo                                                              |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`  | atualizado    | `RN-ORGANOGRAMA-038`/`050` revogadas; `RN-ORGANOGRAMA-051` criada; `041`/`042`/`045` ajustadas; linha no Histórico |
+| `docs/ARQUITETURA.md`        | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                   |
+| `docs/Organograma.md`        | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento             |
+| `docs/Infraestrutura.md`     | n/a           | Projeto sem Docker/deploy                                             |
+| `docs/API.md`                | atualizado    | Removido `membro_pai_id` do `GET`; `id` removido do `POST`; reorder sem `membro_pai_id` no corpo |
+| `docs/DESIGN-SYSTEM.md`      | atualizado    | Removida a seção "lista de checkboxes para vários vínculos" (feature revogada) |
+| `docs/Auth.md`               | sem alteração | Nenhuma mudança de autenticação/autorização                           |
+| `docs/RAG.md`                | n/a           | Não aplicável a este projeto                                          |
+| `docs/Progresso.md`          | atualizado    | Esta entrada                                                           |
+| `docs/Memoria.md`            | sem alteração | Nenhum aprendizado novo de ambiente                                    |
+| `docs/Harness.md`            | n/a           | Não aplicável a este projeto                                          |
+
+- **Tester** (eu mesmo): `node --check` sem erro de sintaxe nos três arquivos JS alterados
+  (`assets/js/painel.js`, `assets/js/mock-backend.js`, `assets/js/organograma.js`); grep de
+  confirmação de zero referências remanescentes a `membro_pai_id`/`organogramaMembroChildren`/
+  `organogramaMembroCodeMap`/`organogramaMembroDescendantIds`/`organogramaMembroAncestorIds`/
+  `organogramaMembroOrderedDescendants`/`organogramaMembroOptionText`/`organogramaMembroPaiTextToId`/
+  `organogramaMembroReassignBody`/`organogramaMembroCurrentScopeItemId`/
+  `populateOrganogramaMembroPaiOptions`/`populateOrganogramaMembroFilhosOptions`/
+  `organogramaMembrosCollapsed`/`#organograma-membro-pai`/`#organograma-membro-filhos` em
+  `painel.js`/`painel.html` (encontrada e corrigida uma referência residual a
+  `organogramaMembroDescendantIds` na tela "Lista", `bindOrganogramaMembrosListaActions`, antes de
+  concluir); teste de lógica isolado em Node da migração de achatamento, reproduzindo a árvore real
+  do cartão CGI (Paulo Ricca → Tamashiro, Mara Pires; Tamashiro → Azevedo, Anderson, Paulo Henrique,
+  Diego, Thiago), confirmando ordem DFS pai-antes-dos-filhos. Sem ferramenta de navegador disponível
+  nesta sessão para testar a UI — recomenda-se conferência manual na próxima sessão com acesso a
+  browser: criar/editar/excluir membro (campos reduzidos a 5, sem seção "Hierarquia"), arrastar para
+  reordenar, mover de setor, pop-up público e tela "Lista" exibindo ordem plana.
+- **Validator**: autovalidação — mudança remove código, não adiciona comportamento novo; escopo
+  conferido campo a campo contra o pedido do usuário (5 campos, sem vínculo, mantém arraste e mover
+  de setor); `RN-ORGANOGRAMA-038`/`050` marcadas `revogada` com data/motivo, nunca apagadas, igual ao
+  padrão já usado no projeto para revogações anteriores.
+- **Security Specialist**: remoção de funcionalidade, não adição — superfície de ataque só diminui
+  (menos campos de entrada, menos lógica de reatribuição em lote no backend). Permissão `organograma`
+  inalterada nos endpoints que permanecem. Sem achados.

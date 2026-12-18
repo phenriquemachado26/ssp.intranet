@@ -1463,7 +1463,9 @@ Administrador do Site.
     `assets/css/styles.css` (`.view-heading-actions`, `.organograma-membros-layout`,
     `.organograma-membros-locais`, `.organograma-membros-local-item`,
     `.organograma-membros-local-heading`, `.view-back-link`).
-- **RN-ORGANOGRAMA-038** `E-ORGANOGRAMA-MEMBRO` `confirmada` (15/12/2026, a pedido do usuário):
+- **RN-ORGANOGRAMA-038** `E-ORGANOGRAMA-MEMBRO` `revogada` (18/12/2026, a pedido do usuário — "não
+  teremos mais vínculos"; revogação registrada em `RN-ORGANOGRAMA-051`). Texto original, mantido só
+  para histórico (15/12/2026, a pedido do usuário):
   Membros passam a poder ser **vinculados em cascata a outro membro** (`membro_pai_id`), formando uma
   hierarquia interna por cartão — mesmo padrão já usado pelos cartões do organograma (`parent_id`,
   `RN-ORGANOGRAMA-006`), aplicado desta vez à lista de pessoas de um cartão, não aos próprios
@@ -1642,7 +1644,9 @@ Administrador do Site.
     externo, ramal, e-mail, sem acento/maiúscula) só aparece quando o setor tem mais de 5
     integrantes, com contagem de resultados e mensagem "Nenhum integrante encontrado" quando a busca
     não casa com nada; rodapé fixo ("Diretório institucional" + botão "Fechar").
-  - **Ordem dos integrantes respeita a hierarquia em cascata já cadastrada** (`membro_pai_id`,
+  - **Ordem dos integrantes** (`orgMembersSortFlat`, revertido para ordem plana em 18/12/2026 por
+    `RN-ORGANOGRAMA-051` — texto original abaixo mantido só para histórico): respeitava a hierarquia
+    em cascata já cadastrada (`membro_pai_id`,
     `RN-ORGANOGRAMA-038`) — ajuste de 16/12/2026, a pedido do usuário ("como os integrantes são
     cadastrados em forma de cascata... exibir respeitando essa hierarquia, mostre os pais, depois os
     filhos"), revogando **só para este pop-up** a decisão anterior de lista alfabética simples (sem
@@ -1661,6 +1665,9 @@ Administrador do Site.
     cujo `membro_pai_id` apontar para um id fora do próprio cartão — não deveria acontecer, dado o
     escopo do vínculo em `RN-ORGANOGRAMA-038` — vira raiz em vez de desaparecer da lista, por
     segurança. A busca continua filtrando a lista plana, sem reconstruir a hierarquia dos resultados.
+    **A partir de `RN-ORGANOGRAMA-051`**: sem `membro_pai_id`, a ordem volta a ser só por
+    `display_order` por cartão (com empate alfabético), igual à tela "Lista" — `orgMembersSortFlat`
+    substitui `orgMembersSortHierarchical`.
   - **Fecha** no botão X do cabeçalho, no botão "Fechar" do rodapé ou na tecla ESC, devolvendo o foco
     ao cartão que abriu o pop-up. **Clicar em outro cartão com integrantes atualiza o painel já
     aberto**, sem fechar e reabrir, trocando o destaque (`.is-members-active`) do cartão anterior para
@@ -1754,7 +1761,9 @@ Administrador do Site.
     estar olhando para o cartão de origem.
   - Arquivos: `assets/js/painel.js` (`openOrganogramaMembro`, listener de `#organograma-membro-setor`,
     `onsubmit` de `#organograma-membro-form`).
-- **RN-ORGANOGRAMA-050** `confirmada` (18/12/2026, a pedido do usuário): dois ajustes no cadastro de
+- **RN-ORGANOGRAMA-050** `revogada` (18/12/2026, a pedido do usuário — "não teremos mais vínculos";
+  revogação registrada em `RN-ORGANOGRAMA-051`, no mesmo dia em que esta regra foi criada). Texto
+  original, mantido só para histórico: dois ajustes no cadastro de
   membro, ambos em `#organograma-membro-dialog`.
   - **(1) Confirmação ao mover um membro com vínculos para outro cartão** (ajusta
     `RN-ORGANOGRAMA-049`, a pedido do usuário — "quando for mover um membro de setor e ele possuir
@@ -1816,6 +1825,69 @@ Administrador do Site.
     exclusão de candidatos, sem navegador disponível nesta sessão) — recomenda-se conferência manual
     (mover um membro com filhos e netos escolhendo as duas opções; marcar/desmarcar "Membros
     subordinados" criando e editando) na próxima sessão com acesso a browser.
+- **RN-ORGANOGRAMA-051** `E-ORGANOGRAMA-MEMBRO` `confirmada` (18/12/2026, a pedido do usuário —
+  "analise o cadastro de membros, vamos deixar apenas Nome completo, Cargo/Função na ssp, Cargo/
+  Função externo, Ramal e Email corporativo. Não teremos mais vínculos. Manteremos a possibilidade
+  de arrastar e definir a posição que irá aparecer. Manteremos também a possibilidade de alterar o
+  membro de setor"): simplifica o cadastro de membro do Organograma, removendo por completo o
+  conceito de vínculo/hierarquia **entre membros** (campo `membro_pai_id`) introduzido por
+  `RN-ORGANOGRAMA-038` e estendido por `RN-ORGANOGRAMA-050` — ambas revogadas nesta data, pelo mesmo
+  motivo. **Não afeta** a hierarquia própria dos **cartões** do organograma (`parent_id` em
+  `organograma_items`, `RN-ORGANOGRAMA-006`), que é uma entidade diferente e continua existindo sem
+  qualquer mudança.
+  - **Campos do membro voltam a ser só os 5 originais** de `RN-ORGANOGRAMA-037`: Nome completo,
+    Cargo/Função na SSP, Cargo/Função externo, Ramal, E-mail corporativo. Removidos do pop-up de
+    cadastro/edição (`#organograma-membro-dialog`): o campo "Membro superior" (`RN-ORGANOGRAMA-038`)
+    e a lista de checkboxes "Membros subordinados" (`RN-ORGANOGRAMA-050`), incluindo a seção
+    "Hierarquia" que os agrupava.
+  - **Removida a confirmação de "mover com vínculos"** (`RN-ORGANOGRAMA-050`, item 1): mudar o
+    Cartão/Setor de um membro (`RN-ORGANOGRAMA-049`, que continua existindo sem alteração) não pede
+    mais confirmação nem move/orfaniza ninguém — não há mais filhos/vínculos para considerar.
+  - **Removida a exclusão em cascata entre membros** (`RN-ORGANOGRAMA-038`): excluir um membro exclui
+    só ele mesmo. Continua existindo, sem alteração, a exclusão em cascata de `RN-ORGANOGRAMA-037`
+    (excluir um **cartão** remove os membros vinculados a ele).
+  - **Lista de membros de um cartão volta a ser plana**, não mais árvore recolhível: todo membro de
+    um cartão é "irmão" de todos os demais, ordenados só por `display_order` (ver abaixo). Removido
+    o recolher/expandir (`organogramaMembrosEnsureCollapsedInit` e relacionados).
+  - **Arrastar-e-soltar (`RN-ORGANOGRAMA-041`) e `display_order` (`RN-ORGANOGRAMA-042`) são
+    mantidos**, só com o escopo do grupo de irmãos simplificado: antes, "mesmo cartão + mesmo
+    `membro_pai_id`" (podendo haver vários grupos de irmãos dentro do mesmo cartão, um por nível);
+    agora, só "mesmo cartão" — um único grupo por cartão, já que não há mais níveis. Endpoint `PUT
+    /api/organograma-membros/reorder` ajustado para não receber/considerar mais
+    `organograma_item_id` de filho algum (`docs/API.md`).
+  - **Pop-up público de integrantes (`RN-ORGANOGRAMA-045`)**: a ordenação hierárquica
+    (`orgMembersSortHierarchical`, pai antes dos filhos) é revertida para ordenação plana por
+    `display_order` (`orgMembersSortFlat`), igual à tela "Lista" (`RN-ORGANOGRAMA-043`) — que nunca
+    teve hierarquia e não muda nesta regra.
+  - **Migração de dados** (`assets/js/mock-backend.js`, `SEED_VERSION` 44→45): para não "embaralhar"
+    a ordem já exibida de quem já tinha membros cadastrados com vínculo, a migração primeiro achata a
+    árvore de cada cartão em ordem de profundidade (pai antes dos próprios filhos, por
+    `display_order` entre irmãos do mesmo nível como critério de desempate) atribuindo um novo
+    `display_order` sequencial por cartão, e só então remove o campo `membro_pai_id` de todos os
+    membros. Um cartão sem nenhum vínculo cadastrado (a maioria dos casos) mantém exatamente a mesma
+    ordem de antes. Executa incondicionalmente para bancos novos e já existentes. As funções de seed
+    histórico (`DEMO_ORGANOGRAMA_MEMBROS_SEED`/`buildDemoOrganogramaMembros`, upgrades de
+    `SEED_VERSION` 37→44) **não foram reescritas** — continuam construindo `membro_pai_id`
+    internamente durante a migração; a nova etapa de achatamento, ao rodar por último, neutraliza o
+    campo de qualquer forma, tornando reescrever o histórico desnecessário e mais arriscado que
+    simplificar no fim da cadeia.
+  - **Funções/campos removidos**: `assets/js/painel.js` (`organogramaMembroChildren`,
+    `organogramaMembroCodeMap`, `organogramaMembroDescendantIds`, `organogramaMembroAncestorIds`,
+    `organogramaMembroOrderedDescendants`, `organogramaMembroOptionText`,
+    `organogramaMembrosCollapsed`, `organogramaMembrosEnsureCollapsedInit`,
+    `organogramaMembroPaiTextToId`, `populateOrganogramaMembroPaiOptions`,
+    `populateOrganogramaMembroFilhosOptions`, `organogramaMembroCurrentScopeItemId`,
+    `organogramaMembroReassignBody`), `assets/js/mock-backend.js` (`organogramaMembroWouldCycle`,
+    `organogramaMembroDescendantIds`, `membro_pai_id` em `organograma_membros`, `id` no retorno do
+    `POST /api/organograma-membros`), `assets/js/organograma.js` (`orgMembersSortHierarchical`,
+    substituída por `orgMembersSortFlat`), `painel.html` (`#organograma-membro-pai`,
+    `#organograma-membro-pai-options`, `#organograma-membro-filhos-row`,
+    `#organograma-membro-filhos-list`), `assets/css/styles.css` (`.organograma-membro-filhos-list`).
+  - Validado via `node --check` nos três arquivos JS alterados e verificação de lógica isolada em
+    Node da migração de achatamento (árvore sintética reproduzindo o cartão CGI real, confirmando
+    ordem DFS pai-antes-dos-filhos); sem navegador disponível nesta sessão — recomenda-se
+    conferência manual (abrir/editar/criar/excluir membro, arrastar para reordenar, mover de setor,
+    conferir pop-up público) na próxima sessão com acesso a browser.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -1885,7 +1957,9 @@ Administrador do Site.
     site"): cada cartão de integrante ganha alça de arraste (`.drag-handle`, mesmo ícone/estilo já
     usado no cadastro de cartões do organograma e de menu/avisos/acessos rápidos) e `draggable="true"`
     (`data-organograma-membro-row`); arrastar e soltar entre irmãos do mesmo grupo (mesmo cartão +
-    mesmo `membro_pai_id`) persiste a nova ordem via `display_order` (`RN-ORGANOGRAMA-042`),
+    mesmo `membro_pai_id` — escopo por `membro_pai_id` revogado em 18/12/2026 por
+    `RN-ORGANOGRAMA-051`: sem vínculo entre membros, o grupo de irmãos passa a ser **todo** membro do
+    mesmo cartão) persiste a nova ordem via `display_order` (`RN-ORGANOGRAMA-042`),
     reaproveitando o padrão exato de `bindOrganogramaDrag`/`bindOrganogramaQuadroDrag` (mesma
     sequência `confirmAction` → `PUT .../reorder` → `refreshData`) com seletores próprios
     (`.organograma-membros-group`/`[data-organograma-membro-row]`) para não cruzar com o
@@ -1941,7 +2015,9 @@ Administrador do Site.
   - **Campo `display_order` em `organograma_membros`** (16/12/2026, a pedido do usuário — "cadastrar
     os filhos de marcelo tamashiro, na seguinte ordem: azevedo, mascarenhas, paulo henrique, diego,
     rucci"): novo campo numérico, sequencial por grupo de irmãos (mesmo cartão + mesmo
-    `membro_pai_id`), substitui o `id`/ordem alfabética como critério de ordenação — ver uso em
+    `membro_pai_id` — escopo por `membro_pai_id` revogado em 18/12/2026 por `RN-ORGANOGRAMA-051`,
+    junto com o campo em si; a partir de então o campo é sequencial só por cartão, já que todo membro
+    do cartão é irmão de todos os demais), substitui o `id`/ordem alfabética como critério de ordenação — ver uso em
     `RN-ORGANOGRAMA-045` (pop-up público) e no painel administrativo (`organogramaMembroChildren`,
     `assets/js/painel.js`). Filhos de Marcelo Tamashiro passam a `display_order` 1–5 na ordem acima:
     Azevedo, Anderson Mascarenhas Cypriano, Paulo Henrique Machado, Diego Correa Cantarin da Silva,
@@ -3369,3 +3445,22 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   (sintaxe); sem ferramenta de navegador disponível nesta sessão para confirmar visualmente —
   recomenda-se conferência manual (mover membro com filhos e netos nas duas opções; marcar/desmarcar
   subordinados criando e editando) na próxima sessão com acesso a browser.
+- 18/12/2026: simplificado o cadastro de membro do Organograma (`RN-ORGANOGRAMA-051`, nova), a pedido
+  do usuário — "não teremos mais vínculos". Revogadas `RN-ORGANOGRAMA-038` e `RN-ORGANOGRAMA-050`:
+  removido por completo o conceito de vínculo/hierarquia entre membros (`membro_pai_id`, campos
+  "Membro superior"/"Membros subordinados", confirmação de mover-com-vínculos, exclusão em cascata
+  entre membros, lista em árvore recolhível). Cartão de membro volta aos 5 campos originais de
+  `RN-ORGANOGRAMA-037`. **Mantidos sem alteração de comportamento**: mover membro entre cartões/
+  setores (`RN-ORGANOGRAMA-049`) e arrastar-e-soltar para reordenar (`RN-ORGANOGRAMA-041`/`042`),
+  este último com o escopo do grupo de irmãos simplificado para "todo membro do mesmo cartão" (antes,
+  também segmentado por `membro_pai_id`). Pop-up público de integrantes (`RN-ORGANOGRAMA-045`) volta
+  a ordenar só por `display_order` (`orgMembersSortFlat`), em vez de respeitar hierarquia
+  (`orgMembersSortHierarchical`, removida). Migração (`SEED_VERSION` 44→45) achata a ordem de cada
+  cartão em profundidade antes de remover `membro_pai_id`, preservando a ordem já exibida para quem
+  já tinha vínculos cadastrados. `assets/js/painel.js`, `assets/js/mock-backend.js`,
+  `assets/js/organograma.js`, `painel.html`, `assets/css/styles.css`. Validado por `node --check`
+  (sintaxe) nos três arquivos JS, grep de confirmação de zero referências remanescentes aos
+  identificadores removidos, e teste de lógica isolado em Node da migração de achatamento; sem
+  ferramenta de navegador disponível nesta sessão — recomenda-se conferência manual (criar/editar/
+  excluir membro, arrastar para reordenar, mover de setor, conferir pop-up público e tela Lista) na
+  próxima sessão com acesso a browser.

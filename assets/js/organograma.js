@@ -294,32 +294,12 @@ function bindOrganogramaToggles(wrap){
 }
 
 // RN-ORGANOGRAMA-045: pop-up de integrantes do cartão, só na página pública do Organograma.
-// Agrupamento por cartão, respeitando a hierarquia em cascata já cadastrada entre membros
-// (`membro_pai_id`, `RN-ORGANOGRAMA-038`) — pai aparece antes dos próprios filhos, em ordem de
-// profundidade (a pedido do usuário), com empate alfabético entre irmãos do mesmo nível.
-function orgMembersSortHierarchical(list){
-  const ids=new Set(list.map(m=>m.id));
-  // Pai referenciando um id fora deste mesmo cartão não deveria acontecer (RN-ORGANOGRAMA-038
-  // restringe o vínculo ao mesmo cartão), mas, por segurança, um membro assim vira raiz em vez de
-  // desaparecer silenciosamente da lista.
-  const byParent=new Map();
-  list.forEach(m=>{
-    const pid=(m.membro_pai_id!=null&&ids.has(m.membro_pai_id))?m.membro_pai_id:null;
-    if(!byParent.has(pid)) byParent.set(pid,[]);
-    byParent.get(pid).push(m);
-  });
-  // Ordem manual (`display_order`, definida no cadastro administrativo) tem prioridade; só quando
-  // nenhum dos dois irmãos tem o campo (dado antigo, anterior a este campo existir) cai para ordem
-  // alfabética, para nunca exibir a lista em ordem arbitrária de cadastro.
-  byParent.forEach(arr=>arr.sort((a,b)=>(a.display_order||0)-(b.display_order||0)||a.nome.localeCompare(b.nome,'pt-BR')));
-  const result=[];
-  (function walk(parentId,depth){
-    (byParent.get(parentId)||[]).forEach(m=>{
-      result.push(Object.assign({},m,{_depth:depth}));
-      walk(m.id,depth+1);
-    });
-  })(null,0);
-  return result;
+// Agrupamento por cartão, em ordem manual (`display_order`, definida no cadastro administrativo,
+// RN-ORGANOGRAMA-042) — sem vínculo entre membros (RN-ORGANOGRAMA-038/050, revogadas 18/12/2026 a
+// pedido do usuário — "não teremos mais vínculos"), todo membro do cartão é irmão de todos os
+// demais. Empate alfabético só para dado antigo sem `display_order`.
+function orgMembersSortFlat(list){
+  return list.slice().sort((a,b)=>(a.display_order||0)-(b.display_order||0)||a.nome.localeCompare(b.nome,'pt-BR'));
 }
 function buildOrgMembrosByItem(list){
   const map=new Map();
@@ -327,7 +307,7 @@ function buildOrgMembrosByItem(list){
     if(!map.has(m.organograma_item_id)) map.set(m.organograma_item_id,[]);
     map.get(m.organograma_item_id).push(m);
   });
-  map.forEach((arr,itemId)=>map.set(itemId,orgMembersSortHierarchical(arr)));
+  map.forEach((arr,itemId)=>map.set(itemId,orgMembersSortFlat(arr)));
   return map;
 }
 function orgMemberMatchesSearch(m,term){
@@ -349,9 +329,6 @@ function orgMemberCardHtml(m){
     ?`<span class="org-member-cargo-externo">${organogramaIconSvg('shield')}<span>${escapeOrg(m.cargo_externo)}</span></span>`
     :'';
   const contactHtml=orgMemberContactItemHtml('ramal',m)+orgMemberContactItemHtml('email',m);
-  // Ordem já respeita a hierarquia (`_depth`, ver `orgMembersSortHierarchical`: pai antes dos
-  // próprios filhos) — só a ordem, sem diferenciar o cartão visualmente por nível (a pedido do
-  // usuário: "os cartões podem ser padronizados, tamanho cor"), por isso `_depth` não entra no HTML.
   return `<div class="org-member-card">
     <span class="org-member-avatar">${organogramaIconSvg('person')}</span>
     <div class="org-member-info">
