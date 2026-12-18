@@ -4496,3 +4496,55 @@ trocar `organograma_item_id` livremente desde a RN-043, e a troca de cartão já
 - **Security Specialist**: mudança de UI/fluxo de edição dentro do painel administrativo, atrás da
   mesma permissão `organograma` já existente; nenhum novo dado exposto, nenhuma validação de
   backend enfraquecida (o servidor já validava cartão/superior antes desta mudança). Sem achados.
+
+## 18/12/2026 — Cadastro de Membros: confirmação ao mover vínculos + "pai de muitos"
+
+A pedido do usuário, dois ajustes no mesmo cadastro de membro (`RN-ORGANOGRAMA-050`, nova):
+(1) ao mover um membro que já tem vínculos (filhos/netos) para outro cartão/setor, o salvamento
+passa a pedir confirmação perguntando se a cadeia inteira acompanha a mudança — "Sim" move tudo
+junto mantendo os vínculos internos; "Não" move só o membro editado, e os filhos **diretos** ficam
+sem superior no cartão antigo (netos não são afetados). (2) novo campo "Membros subordinados"
+(checkboxes) no cadastro/edição: além do único "Membro superior" já existente (filho de um), marca
+de uma vez vários membros já existentes do mesmo cartão para virarem subordinados do que está sendo
+salvo (pai de muitos) — exclui o próprio membro e seus ancestrais (evita laço); marcar quem já tem
+outro superior move o vínculo automaticamente; disponível tanto ao criar quanto ao editar (ambos os
+pontos confirmados com o usuário via `AskUserQuestion` antes de implementar). `POST
+/api/organograma-membros` passou a devolver `id` na resposta (aditivo) para suportar a reatribuição
+ao criar um membro novo. Nenhuma mudança de modelo de dados nem de validação de backend — reaproveita
+`PUT /api/organograma-membros/:id` já existente (recálculo de `display_order`, defesa contra laço).
+
+| Documento                   | Estado        | Motivo                                                              |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`  | atualizado    | `RN-ORGANOGRAMA-050` criada + linha no Histórico                       |
+| `docs/ARQUITETURA.md`        | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                   |
+| `docs/Organograma.md`        | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento             |
+| `docs/Infraestrutura.md`     | n/a           | Projeto sem Docker/deploy                                             |
+| `docs/API.md`                | atualizado    | `POST /api/organograma-membros` passou a devolver `id`                 |
+| `docs/DESIGN-SYSTEM.md`      | atualizado    | Novo padrão "lista de checkboxes para vários vínculos" documentado     |
+| `docs/Auth.md`               | sem alteração | Nenhuma mudança de autenticação/autorização                           |
+| `docs/RAG.md`                | n/a           | Não aplicável a este projeto                                          |
+| `docs/Progresso.md`          | atualizado    | Esta entrada                                                           |
+| `docs/Memoria.md`            | sem alteração | Nenhum aprendizado novo de ambiente                                    |
+| `docs/Harness.md`            | n/a           | Não aplicável a este projeto                                          |
+
+- **Tester** (eu mesmo): teste de lógica isolado em Node (fora do navegador) cobrindo
+  `organogramaMembroDescendantIds`/`organogramaMembroChildren`/`organogramaMembroOrderedDescendants`/
+  `organogramaMembroAncestorIds` com uma árvore de 3 níveis (M → A,B → C) — confirmado: descendentes
+  totais, filhos diretos, ordem "pai antes do filho" ao mover, "mover apenas este" zera o superior só
+  dos filhos diretos (netos preservados), lista de candidatos a subordinado exclui corretamente o
+  próprio membro e seus ancestrais. `node --check` sem erro de sintaxe nos 3 arquivos JS alterados.
+  Sem ferramenta de navegador disponível nesta sessão para testar a UI (checkboxes, diálogo de
+  confirmação) — recomenda-se conferência manual na próxima sessão com acesso a browser: mover um
+  membro com filhos e netos escolhendo "mover todos" e, em outro teste, "mover só este"; marcar e
+  desmarcar "Membros subordinados" criando um membro novo e editando um já existente.
+- **Validator**: autovalidação — mudança isolada em `openOrganogramaMembro`, nos listeners de
+  `#organograma-membro-setor`/`#organograma-membro-pai` e no `onsubmit` de
+  `#organograma-membro-form` (`assets/js/painel.js`), mais o campo `id` aditivo no `POST` do
+  mock-backend; nenhum campo do modelo de dados mudou de nome/tipo; a defesa contra ciclo
+  (`organogramaMembroWouldCycle`) já existente no backend é reaproveitada, não contornada, para cada
+  reatribuição de subordinado.
+- **Security Specialist**: operações em lote (mover vínculos, reatribuir subordinados) rodam atrás
+  da mesma permissão `organograma` já exigida por `PUT /api/organograma-membros/:id`, chamando esse
+  mesmo endpoint já validado — nenhuma rota nova, nenhum dado novo exposto, nenhuma validação
+  contornada (cada chamada em lote passa pelas mesmas checagens de cartão/superior/ciclo do
+  endpoint). Sem achados.

@@ -487,6 +487,18 @@ correspondente, não ao final da lista.
   reaproveitar em qualquer tela futura de listagem tabular.
 - Candidato a reaproveitar em qualquer sub-cadastro futuro vinculado a um item-pai que também
   precise de uma visão cross-item, com busca, filtros e exportação.
+- **Lista de checkboxes para marcar vários vínculos de uma vez** (`RN-ORGANOGRAMA-050`,
+  18/12/2026 — "Membros subordinados", `#organograma-membro-filhos-list`): container
+  `max-height`+`overflow-y:auto` (nunca cresce com a página), cada candidato é um `.check-row`
+  (classe já existente, reaproveitada sem CSS novo por item — só o container
+  `.organograma-membro-filhos-list` é novo). Complementa um seletor de vínculo único existente
+  (`input`+`datalist`, "filho de um") com a direção oposta ("pai de vários"): candidatos excluem o
+  próprio registro e seus ancestrais (nunca os descendentes, que são candidatos válidos — sentido
+  inverso do seletor único, que exclui descendentes), recalculados a cada troca do escopo ou do
+  vínculo único durante a mesma edição. Pré-marca quem já tem o vínculo hoje; marcar alguém que já
+  está vinculado a outro registro reatribui automaticamente (sem bloquear a seleção). Candidato a
+  reaproveitar em qualquer hierarquia interna 1-para-N que precise gerenciar vários filhos de uma vez
+  a partir do registro-pai, em vez de um de cada vez a partir de cada filho.
 
 ## Pop-up de integrantes do Organograma (página pública)
 

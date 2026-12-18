@@ -2133,12 +2133,16 @@
       }
       const irmaos = db.organograma_membros.filter((m) => m.organograma_item_id === itemId && (m.membro_pai_id ?? null) === membroPaiId);
       const displayOrder = irmaos.reduce((max, m) => Math.max(max, m.display_order || 0), 0) + 1;
-      db.organograma_membros.push({
+      const novoMembro = {
         id: nextId(db, 'organograma_membros'), organograma_item_id: itemId, membro_pai_id: membroPaiId, nome, cargo_ssp: cargoSsp,
         cargo_externo: String(data.cargo_externo || '').trim(), ramal: String(data.ramal || '').trim(),
         email, display_order: displayOrder, created_at: nowStamp(),
-      });
-      return [201, { message: 'Membro incluído.' }];
+      };
+      db.organograma_membros.push(novoMembro);
+      // `id` no retorno (RN-ORGANOGRAMA-050): além de incluir um membro já como filho de outro
+      // (`membro_pai_id` acima), o cadastro agora também permite marcar vários membros já existentes
+      // como subordinados do que está sendo criado — o cliente só sabe o id deles depois do POST.
+      return [201, { message: 'Membro incluído.', id: novoMembro.id }];
     }
 
     if (method === 'POST' && path === '/api/quick-access') {

@@ -1754,6 +1754,68 @@ Administrador do Site.
     estar olhando para o cartão de origem.
   - Arquivos: `assets/js/painel.js` (`openOrganogramaMembro`, listener de `#organograma-membro-setor`,
     `onsubmit` de `#organograma-membro-form`).
+- **RN-ORGANOGRAMA-050** `confirmada` (18/12/2026, a pedido do usuário): dois ajustes no cadastro de
+  membro, ambos em `#organograma-membro-dialog`.
+  - **(1) Confirmação ao mover um membro com vínculos para outro cartão** (ajusta
+    `RN-ORGANOGRAMA-049`, a pedido do usuário — "quando for mover um membro de setor e ele possuir
+    filhos, o usuário deve ser avisado que ele possui membros vinculados, se deseja mover também
+    esses membros"): ao salvar a edição de um membro que (a) já tem ao menos um vínculo
+    (`membro_pai_id` de outro membro apontando para ele, em qualquer profundidade) e (b) teve o
+    "Cartão/Setor" alterado nesta edição, o salvamento é interrompido por uma confirmação (mesmo
+    `confirmAction` padrão do site, Sim/Não) informando quantos vínculos existem ao todo (contando
+    toda a cadeia abaixo dele) e perguntando se devem acompanhar a mudança de cartão.
+    - **"Sim" (mover todos)**: a árvore inteira — o próprio membro e todos os descendentes, em
+      qualquer profundidade — muda de cartão/setor junto, mantendo os vínculos internos intactos
+      (`membro_pai_id` de cada descendente não muda, só o `organograma_item_id`). As chamadas ao
+      backend seguem a ordem "pai antes do filho" (`organogramaMembroOrderedDescendants`, busca em
+      largura a partir do membro), já que o backend valida que "Membro superior" pertence ao mesmo
+      cartão do filho — se um filho fosse salvo antes do próprio pai ter mudado de cartão, a
+      validação falharia.
+    - **"Não" (mover só este)**: só o membro editado muda de cartão. Seus **filhos diretos** perdem o
+      superior (`membro_pai_id` vira `null`, deixado como raiz no cartão **antigo**) — exatamente o
+      pedido do usuário ("os filhos ficam sem o pai"). Vínculos mais abaixo na cadeia (netos em
+      diante) **não são tocados**: continuam apontando para o próprio pai deles (um filho direto do
+      membro movido), que não mudou de lugar nem de vínculo.
+    - Sem vínculo nenhum (nem direto nem indireto), ou sem troca de Cartão/Setor nesta edição: a
+      confirmação não aparece, comportamento idêntico ao de antes desta regra.
+  - **(2) "Membros subordinados" — incluir um membro como pai de vários de uma vez** (a pedido do
+    usuário — "possibilitar incluir ele como filho de um ou pai de muitos"): o único "Membro
+    superior" (`RN-ORGANOGRAMA-038`, continua existindo sem mudança — filho de um) ganha um campo
+    irmão, "Membros subordinados", lista de checkboxes com os demais membros do mesmo cartão/setor
+    (escopo igual ao de "Membro superior"), para marcar de uma vez vários membros **já existentes**
+    que devem passar a ter **este** membro (o que está sendo criado ou editado) como superior.
+    - **Candidatos excluídos**: o próprio membro (edição) e seus **ancestrais** — o "Membro superior"
+      escolhido nesta mesma sessão do diálogo e os ancestrais dele —, nunca os descendentes (que são
+      candidatos normais, sentido oposto do seletor "Membro superior", que exclui descendentes).
+      Marcar um ancestral como subordinado fecharia um laço (o membro viraria, ao mesmo tempo,
+      ancestral e descendente de si mesmo); recalculado a cada troca de "Cartão/Setor" **ou** de
+      "Membro superior" durante a edição, nunca só na abertura do diálogo.
+    - **Pré-marca quem já é filho direto** dele hoje, no mesmo cartão (consulta normal ao abrir o
+      diálogo); desmarcar remove o vínculo ao salvar (`membro_pai_id` vira `null`, candidato
+      permanece no mesmo cartão).
+    - **Reatribuição automática**: marcar alguém que já tem outro superior move esse vínculo para o
+      membro atual (decisão confirmada com o usuário via `AskUserQuestion`, em vez de bloquear a
+      seleção de quem já está vinculado a outra pessoa) — mesmo princípio de "mover" já usado no
+      item (1), sem precisar editar o outro membro à parte.
+    - **Criar um membro novo também suporta esta lista** (decisão confirmada com o usuário): como o
+      `id` do novo membro só existe depois do `POST`, o endpoint passou a devolver `id` no corpo da
+      resposta (`docs/API.md`, aditivo) para a reatribuição dos subordinados marcados acontecer na
+      mesma operação de salvar.
+  - Nenhuma mudança de modelo de dados (mesmos campos `organograma_item_id`/`membro_pai_id` já
+    existentes) nem de validação de backend — reaproveita inteiramente `PUT
+    /api/organograma-membros/:id` (recálculo de `display_order` ao mudar de grupo de irmãos,
+    `RN-ORGANOGRAMA-042`) e a defesa em profundidade contra laço já existente
+    (`organogramaMembroWouldCycle`), chamada uma vez por membro reatribuído.
+  - Arquivos: `assets/js/painel.js` (`organogramaMembroAncestorIds`,
+    `organogramaMembroOrderedDescendants`, `populateOrganogramaMembroFilhosOptions`,
+    `organogramaMembroCurrentScopeItemId`, `organogramaMembroReassignBody`, `onsubmit` de
+    `#organograma-membro-form`), `assets/js/mock-backend.js` (`id` no retorno do `POST
+    /api/organograma-membros`), `painel.html` (`#organograma-membro-filhos-row`), `assets/css/
+    styles.css` (`.organograma-membro-filhos-list`, reaproveita `.check-row` já existente para cada
+    item). Validado por teste de lógica isolado em Node (descendentes/ancestrais/ordem de mover/
+    exclusão de candidatos, sem navegador disponível nesta sessão) — recomenda-se conferência manual
+    (mover um membro com filhos e netos escolhendo as duas opções; marcar/desmarcar "Membros
+    subordinados" criando e editando) na próxima sessão com acesso a browser.
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -3286,3 +3348,24 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   Validado por `node --check` (sintaxe); sem ferramenta de navegador disponível nesta sessão para
   confirmar visualmente — recomenda-se conferência manual (editar um membro na mestre-detalhe e
   trocar o Cartão/Setor) na próxima sessão com acesso a browser.
+- 18/12/2026: dois ajustes no cadastro de membro do Organograma (`RN-ORGANOGRAMA-050`, nova), a
+  pedido do usuário. (1) Ajusta `RN-ORGANOGRAMA-049`: mover um membro com vínculos para outro
+  cartão/setor passa a pedir confirmação (Sim/Não) perguntando se os vínculos (toda a cadeia abaixo
+  dele) acompanham a mudança — "Sim" move a árvore inteira junto, mantendo os vínculos internos;
+  "Não" move só o membro editado, e seus filhos **diretos** ficam sem superior no cartão antigo
+  (netos não são afetados, continuam com o próprio pai deles). Escopo confirmado com o usuário via
+  `AskUserQuestion` antes de implementar. (2) Novo campo "Membros subordinados" (lista de
+  checkboxes) no cadastro/edição de membro: além do único "Membro superior" existente (filho de
+  um), permite marcar vários membros já existentes do mesmo cartão para virarem subordinados do que
+  está sendo salvo (pai de muitos) — exclui o próprio membro e seus ancestrais (evita laço); marcar
+  alguém que já tem outro superior move automaticamente o vínculo (confirmado com o usuário via
+  `AskUserQuestion`, em vez de bloquear a seleção); disponível tanto ao criar quanto ao editar
+  (confirmado com o usuário). `POST /api/organograma-membros` passou a devolver `id` no corpo da
+  resposta (`docs/API.md`, aditivo) para suportar a reatribuição ao criar um membro novo. Nenhuma
+  mudança de modelo de dados nem de validação de backend — reaproveita `PUT
+  /api/organograma-membros/:id` já existente. `assets/js/painel.js`, `assets/js/mock-backend.js`,
+  `painel.html`, `assets/css/styles.css`. Validado por teste de lógica isolado em Node (descendentes,
+  ancestrais, ordem "pai antes do filho" ao mover, exclusão de candidatos por ciclo) e `node --check`
+  (sintaxe); sem ferramenta de navegador disponível nesta sessão para confirmar visualmente —
+  recomenda-se conferência manual (mover membro com filhos e netos nas duas opções; marcar/desmarcar
+  subordinados criando e editando) na próxima sessão com acesso a browser.

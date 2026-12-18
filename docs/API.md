@@ -48,7 +48,11 @@ backend Python, para que o frontend (`main.js`, `admin.js`, `painel.js`, `avisos
   automaticamente no `POST`/`PUT` (fim do grupo) e reordenável via `PUT
   /api/organograma-membros/reorder` (requer `organograma`), que recebe `{organograma_item_id,
   membro_pai_id, ids}` e devolve `409` se a lista de `ids` não bater exatamente com os irmãos atuais
-  (mesmo padrão de `PUT /api/organograma/reorder`).
+  (mesmo padrão de `PUT /api/organograma/reorder`). `POST /api/organograma-membros` → `201 {message,
+  id}` (campo `id` novo, `RN-ORGANOGRAMA-050`) — o cliente precisa do id recém-criado para, na mesma
+  operação, marcar outros membros já existentes como subordinados dele (`membro_pai_id` deles passa a
+  apontar para esse id), aditivo e compatível com qualquer client que já ignorasse campos extras do
+  corpo da resposta.
 - `GET /api/resolucoes` → `200 {items}` — resoluções publicadas (`{id, numero, assunto, publicacao,
   descricao, pdfs?, numeroContinuo?, conjunta?}`), sem filtro de autenticação. `numeroContinuo` e
   `conjunta` (sigla da secretaria coautora) só aparecem nas resoluções de numeração contínua, a
