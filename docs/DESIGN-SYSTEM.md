@@ -499,7 +499,7 @@ restante do organograma — permite trocar de cartão com o painel aberto).
 - Corpo: um cartão por integrante (`.org-member-card`) — avatar com iniciais (fundo sólido
   `var(--blue-2)` + texto `var(--on-secondary)`, não um tom claro de `--blue-2` com o próprio
   `--blue-2` como cor do texto, que ficaria ilegível sob o perfil "Governo Tarcísio"), cargo externo
-  acima do nome (ícone escudo, "Não informado" quando ausente), nome em destaque, cargo na SSP
+  acima do nome (ícone escudo, linha some quando ausente — `RN-ORGANOGRAMA-048`), nome em destaque, cargo na SSP
   abaixo, divisor, ramal/e-mail com ícone + botão de copiar (troca o próprio ícone para um check por
   1,5s como confirmação, em vez de um toast separado). Campo de busca (`#org-members-search`, reaproveita
   `.organograma-list-search`) só aparece com mais de 5 integrantes; o resultado filtrado é um

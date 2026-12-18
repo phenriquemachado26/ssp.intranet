@@ -338,9 +338,7 @@ function orgMemberContactItemHtml(kind,m){
   const icon=kind==='ramal'?'phone':'mail';
   const label=kind==='ramal'?'Ramal':'E-mail institucional';
   const value=kind==='ramal'?m.ramal:m.email;
-  if(!value){
-    return `<div class="org-member-contact-item is-empty"><span class="org-member-contact-icon">${organogramaIconSvg(icon)}</span><div><small>${label}</small><strong>Não informado</strong></div></div>`;
-  }
+  if(!value) return '';
   const valueHtml=kind==='ramal'?`<strong>${escapeOrg(value)}</strong>`:`<a href="mailto:${escapeOrg(value)}">${escapeOrg(value)}</a>`;
   // Ramal não tem botão de copiar (a pedido do usuário) — só e-mail.
   const copyBtn=kind==='email'?`<button type="button" class="org-member-copy" data-org-member-copy="${kind}:${m.id}" title="Copiar e-mail" aria-label="Copiar e-mail">${organogramaIconSvg('copy')}</button>`:'';
@@ -349,7 +347,8 @@ function orgMemberContactItemHtml(kind,m){
 function orgMemberCardHtml(m){
   const cargoExterno=m.cargo_externo
     ?`<span class="org-member-cargo-externo">${organogramaIconSvg('shield')}<span>${escapeOrg(m.cargo_externo)}</span></span>`
-    :`<span class="org-member-cargo-externo is-empty">${organogramaIconSvg('shield')}<span>Não informado</span></span>`;
+    :'';
+  const contactHtml=orgMemberContactItemHtml('ramal',m)+orgMemberContactItemHtml('email',m);
   // Ordem já respeita a hierarquia (`_depth`, ver `orgMembersSortHierarchical`: pai antes dos
   // próprios filhos) — só a ordem, sem diferenciar o cartão visualmente por nível (a pedido do
   // usuário: "os cartões podem ser padronizados, tamanho cor"), por isso `_depth` não entra no HTML.
@@ -358,8 +357,8 @@ function orgMemberCardHtml(m){
     <div class="org-member-info">
       ${cargoExterno}
       <strong class="org-member-nome">${escapeOrg(m.nome)}</strong>
-      <span class="org-member-cargo-ssp">${escapeOrg(m.cargo_ssp||'Não informado')}</span>
-      <div class="org-member-contact">${orgMemberContactItemHtml('ramal',m)}${orgMemberContactItemHtml('email',m)}</div>
+      ${m.cargo_ssp?`<span class="org-member-cargo-ssp">${escapeOrg(m.cargo_ssp)}</span>`:''}
+      ${contactHtml?`<div class="org-member-contact">${contactHtml}</div>`:''}
     </div>
   </div>`;
 }

@@ -1637,7 +1637,8 @@ Administrador do Site.
     ícone, nome em destaque, cargo na SSP abaixo; ramal (sem botão de copiar, a pedido do usuário) em
     cima e e-mail (com botão de copiar) embaixo, exibido **por inteiro**, sem truncar — quebra linha
     dentro do cartão em vez de cortar com reticências (ajuste de 16/12/2026, a pedido do usuário);
-    campos ausentes mostram "Não informado" sem ação de cópia. Campo de busca (nome, cargo SSP, cargo
+    campos ausentes mostram "Não informado" sem ação de cópia (texto revogado em 18/12/2026 por
+    `RN-ORGANOGRAMA-048` — campo ausente passa a ocultar a linha inteira). Campo de busca (nome, cargo SSP, cargo
     externo, ramal, e-mail, sem acento/maiúscula) só aparece quando o setor tem mais de 5
     integrantes, com contagem de resultados e mensagem "Nenhum integrante encontrado" quando a busca
     não casa com nada; rodapé fixo ("Diretório institucional" + botão "Fechar").
@@ -1708,6 +1709,20 @@ Administrador do Site.
     inferior da tela; zero erros de console em todas as verificações.
   - Arquivos: `assets/js/mock-backend.js` (permissão do `GET`), `assets/js/organograma.js` (fetch,
     selo, pop-up), `organograma.html` (`#org-members-panel`), `assets/css/styles.css`.
+- **RN-ORGANOGRAMA-048** `confirmada` (18/12/2026, a pedido do usuário — "quando no cadastro de um
+  membro, não foi incluído alguma informação, na página pública, não exibir a informação de não
+  informado"): ajusta `RN-ORGANOGRAMA-045`. No cartão de integrante do painel público
+  (`#org-members-panel`), um campo não preenchido no cadastro deixa de mostrar o texto "Não
+  informado" — a linha inteira do campo some do cartão, em vez de aparecer vazia com um rótulo
+  "Não informado" (revoga, só nesta tela, o texto correspondente de `RN-ORGANOGRAMA-045`). Vale
+  para os quatro campos opcionais do membro: cargo externo (badge acima do nome), cargo na SSP,
+  ramal e e-mail institucional. Se nenhum dos dois campos de contato (ramal/e-mail) estiver
+  preenchido, o bloco de contato inteiro (com a borda superior divisória) também não aparece, para
+  não sobrar uma área vazia com borda e sem conteúdo. Cadastro administrativo de membros
+  (`RN-ORGANOGRAMA-037`/`038`/`041`/`043`) não muda — a mudança é só na exibição pública.
+  - Arquivos: `assets/js/organograma.js` (`orgMemberContactItemHtml`, `orgMemberCardHtml`),
+    `assets/css/styles.css` (remove `.org-member-cargo-externo.is-empty` e
+    `.org-member-contact-item.is-empty`, sem uso após a mudança).
 - **RN-ORGANOGRAMA-040** `confirmada` (15/12/2026, a pedido do usuário — "no organograma, ao passar
   o mouse sobre o cartão, é exibido o texto completo, melhore esse local que aparece o texto, deixe
   mais moderno, mais bonito"): troca o tooltip nativo do navegador (`title`, ver
@@ -3213,3 +3228,13 @@ todo Administrador não-Master, só ilustra o padrão semeado.
   mínimo contra fundo claro). `assets/css/styles.css`. Validado por leitura da cadeia de variáveis em
   `theme.js` (`themeVisibleOn`); sem ferramenta de navegador disponível nesta sessão para confirmar
   visualmente com um perfil de cor secundária clara.
+- 18/12/2026: no cartão de integrante do painel público do Organograma (`RN-ORGANOGRAMA-048`, nova,
+  ajusta `RN-ORGANOGRAMA-045`), a pedido do usuário, campo não preenchido no cadastro do membro
+  (cargo externo, cargo na SSP, ramal ou e-mail) deixa de mostrar "Não informado" — a linha some do
+  cartão; se ramal e e-mail estiverem ambos ausentes, o bloco de contato inteiro some junto, para não
+  sobrar borda/área vazia. Escopo confirmado via `AskUserQuestion` (contrariava texto já `confirmada`
+  de `RN-ORGANOGRAMA-045`). `assets/js/organograma.js` (`orgMemberContactItemHtml`,
+  `orgMemberCardHtml`), `assets/css/styles.css` (remove `.org-member-cargo-externo.is-empty` e
+  `.org-member-contact-item.is-empty`, sem uso). Validado por `node --check` (sintaxe); sem
+  ferramenta de navegador disponível nesta sessão para confirmar visualmente — recomenda-se
+  conferência manual (membro com campos vazios) na próxima sessão com acesso a browser.

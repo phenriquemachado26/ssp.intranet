@@ -364,7 +364,6 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
 .org-member-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .org-member-cargo-externo{display:inline-flex;align-items:center;gap:4px;width:fit-content;color:var(--muted);font-size:11px}
 .org-member-cargo-externo svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.org-member-cargo-externo.is-empty{font-style:italic;opacity:.75}
 .org-member-nome{margin-top:1px;font-size:14.5px;font-weight:700;color:var(--ink)}
 .org-member-cargo-ssp{color:var(--muted);font-size:12.5px}
 /* Ramal em cima, e-mail embaixo (a pedido do usuário) — e-mail sem truncar: `overflow-wrap:anywhere`
@@ -372,7 +371,6 @@ dialog input[readonly]{color:var(--muted);background:var(--paper);cursor:not-all
    dentro do cartão em vez de cortar com "…". */
 .org-member-contact{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .org-member-contact-item{display:flex;align-items:center;gap:8px;min-width:0}
-.org-member-contact-item.is-empty{opacity:.65}
 .org-member-contact-icon{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;color:var(--secondary-on-light);background:var(--paper);border-radius:50%}
 .org-member-contact-icon svg{width:13px;height:13px;fill:currentColor}
 .org-member-contact-item>div{min-width:0;display:flex;flex-direction:column;overflow:hidden}

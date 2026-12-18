@@ -4419,3 +4419,41 @@ Detalhes em `docs/REGRAS-DE-NEGOCIO.md` (`RN-ORGANOGRAMA-047`, nova).
   telas de Membros do Organograma (`painel.html`), sem efeito colateral em outras telas.
 - **Security Specialist**: ajuste puramente visual (cor de texto em hover); sem novo dado exposto,
   sem endpoint alterado. Sem achados.
+
+## 18/12/2026 — Organograma: campo ausente some do cartão de integrante na página pública
+
+A pedido do usuário ("quando no cadastro de um membro, não foi incluído alguma informação, na
+página pública, não exibir a informação de não informado"): no painel de integrantes
+(`#org-members-panel`), um campo de membro não preenchido (cargo externo, cargo na SSP, ramal ou
+e-mail) deixa de mostrar o texto "Não informado" — a linha inteira do campo some do cartão. Se
+ramal e e-mail estiverem ambos ausentes, o bloco de contato inteiro (com a borda divisória) também
+some, para não sobrar área vazia. Escopo confirmado com o usuário via `AskUserQuestion` antes de
+implementar, por contrariar texto já `confirmada` de `RN-ORGANOGRAMA-045`. Nova regra
+`RN-ORGANOGRAMA-048` em `docs/REGRAS-DE-NEGOCIO.md`, ajustando `RN-ORGANOGRAMA-045`. Cadastro
+administrativo de membros não muda.
+
+| Documento                   | Estado        | Motivo                                                              |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `docs/REGRAS-DE-NEGOCIO.md`  | atualizado    | `RN-ORGANOGRAMA-048` criada + linha no Histórico                       |
+| `docs/ARQUITETURA.md`        | sem alteração | Nenhuma mudança de camada/módulo/padrão arquitetural                   |
+| `docs/Organograma.md`        | sem alteração | Nenhuma mudança de fluxo/estrutura deste próprio documento             |
+| `docs/Infraestrutura.md`     | n/a           | Projeto sem Docker/deploy                                             |
+| `docs/API.md`                | sem alteração | Nenhuma mudança de rota/contrato — só exibição no cliente             |
+| `docs/DESIGN-SYSTEM.md`      | atualizado    | Linha do cartão de integrante corrigida (campo ausente não mostra mais "Não informado") |
+| `docs/Auth.md`               | sem alteração | Nenhuma mudança de autenticação/autorização                           |
+| `docs/RAG.md`                | n/a           | Não aplicável a este projeto                                          |
+| `docs/Progresso.md`          | atualizado    | Esta entrada                                                           |
+| `docs/Memoria.md`            | sem alteração | Nenhum aprendizado novo de ambiente                                    |
+| `docs/Harness.md`            | n/a           | Não aplicável a este projeto                                          |
+
+- **Tester** (eu mesmo): `node --check assets/js/organograma.js` sem erro de sintaxe. Sem ferramenta
+  de navegador disponível nesta sessão para confirmar visualmente — recomenda-se conferência manual
+  (cartão de um membro cadastrado sem ramal/e-mail/cargo externo/cargo SSP) na próxima sessão com
+  acesso a browser.
+- **Validator**: autovalidação — mudança restrita a `orgMemberContactItemHtml`/`orgMemberCardHtml`
+  (`assets/js/organograma.js`), que só afetam o painel público de integrantes; cadastro
+  administrativo (`painel.html`/`membros`) não foi tocado. CSS morto (`.is-empty` das duas classes)
+  removido por ficar sem uso após a mudança.
+- **Security Specialist**: mudança puramente de exibição condicional no cliente; nenhum dado novo
+  exposto (os mesmos campos já eram lidos publicamente desde `RN-ORGANOGRAMA-045`), nenhum endpoint
+  alterado. Sem achados.
